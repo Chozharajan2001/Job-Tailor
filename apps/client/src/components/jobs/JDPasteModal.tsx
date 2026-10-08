@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { FileText, Plus, X } from "lucide-react";
 import { api } from "../../services/api";
 import ResumeUploadModal from "../ResumeUploadModal";
+import { Modal } from "../ui/Modal";
 import { IResume } from "../../pages/jobs/jobs-shared";
 
 export function JDPasteModal({
@@ -60,14 +61,20 @@ export function JDPasteModal({
   }
 
   return (
-    <div
-      className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4"
-      onClick={(e) => e.target === e.currentTarget && onClose()}
+    <Modal
+      open
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      title="Add New Job"
+      titleSrOnly
+      showClose={false}
+      contentClassName="bg-white rounded-2xl shadow-2xl w-full max-w-2xl"
     >
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+      <div>
         <div className="p-6 border-b flex justify-between items-center bg-gray-50/50">
           <div>
-            <h2 className="text-xl font-bold">Add New Job</h2>
+            <p className="text-xl font-bold">Add New Job</p>
             <p className="text-sm text-muted-foreground mt-0.5">
               Integrate the job description and optionally attach a reference
               resume.
@@ -335,6 +342,6 @@ export function JDPasteModal({
           }}
         />
       )}
-    </div>
+    </Modal>
   );
 }
