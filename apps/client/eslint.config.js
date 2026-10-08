@@ -78,6 +78,9 @@ export default [
       "src/pages/TrackerPage.tsx",
       "src/pages/ResumeTailorPage.tsx",
       "src/pages/AnalyticsPage.tsx",
+      // Moved verbatim out of the baselined pages above; their size baseline
+      // travels with them until the dialog conversion reshapes them.
+      "src/components/jobs/JobDetailPanel.tsx",
     ],
     rules: {
       "max-lines": "off",
