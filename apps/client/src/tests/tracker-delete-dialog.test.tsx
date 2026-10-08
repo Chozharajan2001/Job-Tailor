@@ -137,8 +137,12 @@ describe("C-2 tracker delete confirmation", () => {
     await screen.findByRole("dialog");
     fireEvent.click(screen.getByRole("button", { name: /cancel/i }));
 
+    // The detail modal behind the confirmation is itself a dialog now, so
+    // assert the *confirmation* is gone, not that no dialog remains.
     await waitFor(() =>
-      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+      expect(
+        screen.queryByRole("dialog", { name: /delete this application/i }),
+      ).not.toBeInTheDocument(),
     );
     await new Promise((r) => setTimeout(r, 0));
     expect(apiMock.delete).not.toHaveBeenCalled();

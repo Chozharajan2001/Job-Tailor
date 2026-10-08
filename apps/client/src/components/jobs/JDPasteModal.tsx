@@ -69,7 +69,7 @@ export function JDPasteModal({
       title="Add New Job"
       titleSrOnly
       showClose={false}
-      contentClassName="bg-white rounded-2xl shadow-2xl w-full max-w-2xl"
+      contentClassName="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto"
     >
       <div>
         <div className="p-6 border-b flex justify-between items-center bg-gray-50/50">

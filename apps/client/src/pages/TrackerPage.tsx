@@ -4,6 +4,7 @@ import { api } from "../services/api";
 import { Download, FileText, Plus, GripVertical } from "lucide-react";
 import CreateApplicationModal from "../components/CreateApplicationModal";
 import ConfirmDialog from "../components/ConfirmDialog";
+import { Modal } from "../components/ui/Modal";
 import {
   DndContext,
   useDraggable,
@@ -627,322 +628,322 @@ function ApplicationDetailModal({
   const [offerText, setOfferText] = useState(application.offerAmount || "");
 
   return (
-    <div
-      className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4"
-      onClick={(e) => e.target === e.currentTarget && onClose()}
+    <Modal
+      open
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      title={application.jobId.jobTitle}
+      titleSrOnly
+      showClose={false}
+      contentClassName="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[85vh] overflow-hidden flex flex-col"
     >
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[85vh] overflow-hidden flex flex-col">
-        {/* Modal Header */}
-        <div className="p-5 border-b flex items-start justify-between">
-          <div>
-            <h2 className="text-xl font-bold">{application.jobId.jobTitle}</h2>
-            <p className="text-primary font-medium">
-              {application.jobId.companyName}
-            </p>
-            <div className="flex gap-2 mt-1.5 flex-wrap">
-              <span
-                className={`text-xs px-2 py-0.5 rounded-full capitalize font-medium ${statusBadgeColor(application.status)}`}
-              >
-                {application.status}
+      {/* Modal Header */}
+      <div className="p-5 border-b flex items-start justify-between">
+        <div>
+          <p className="text-xl font-bold">{application.jobId.jobTitle}</p>
+          <p className="text-primary font-medium">
+            {application.jobId.companyName}
+          </p>
+          <div className="flex gap-2 mt-1.5 flex-wrap">
+            <span
+              className={`text-xs px-2 py-0.5 rounded-full capitalize font-medium ${statusBadgeColor(application.status)}`}
+            >
+              {application.status}
+            </span>
+            {application.resumeId?.atsScore && (
+              <span className="text-xs px-2 py-0.5 bg-blue-50 text-blue-700 rounded">
+                ATS: {application.resumeId.atsScore.overallScore}/100
               </span>
-              {application.resumeId?.atsScore && (
-                <span className="text-xs px-2 py-0.5 bg-blue-50 text-blue-700 rounded">
-                  ATS: {application.resumeId.atsScore.overallScore}/100
-                </span>
-              )}
-              <span className="text-xs text-muted-foreground">
-                Applied: {formatRelativeTime(application.createdAt)}
-              </span>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            {/* Download PDF Button */}
-            {onDownloadPDF && application.resumeId && (
-              <button
-                onClick={onDownloadPDF}
-                disabled={isDownloadingPDF}
-                className="flex items-center gap-1.5 px-3 py-1.5 bg-green-600 text-white text-sm rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 cursor-pointer"
-                title="Download Resume PDF"
-              >
-                {isDownloadingPDF ? (
-                  <div className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full" />
-                ) : (
-                  <>
-                    <FileText className="w-4 h-4" />
-                    PDF
-                  </>
-                )}
-              </button>
             )}
-            <button
-              onClick={onClose}
-              className="text-gray-400 hover:text-gray-600 text-xl cursor-pointer"
-            >
-              &times;
-            </button>
+            <span className="text-xs text-muted-foreground">
+              Applied: {formatRelativeTime(application.createdAt)}
+            </span>
           </div>
         </div>
-
-        {/* Tabs */}
-        <div className="flex gap-1 p-3 bg-gray-50 border-b overflow-x-auto">
-          {[
-            { key: "details", label: "Details" },
-            {
-              key: "timeline",
-              label: `Timeline (${application.timelineEvents?.length || 0})`,
-            },
-            { key: "notes", label: "+ Note" },
-            { key: "outcomes", label: "🏁 Outcomes" },
-          ].map((tab) => (
+        <div className="flex items-center gap-2">
+          {/* Download PDF Button */}
+          {onDownloadPDF && application.resumeId && (
             <button
-              key={tab.key}
-              onClick={() => setActiveTab(tab.key as typeof activeTab)}
-              className={`px-3 py-1.5 text-sm rounded-md cursor-pointer whitespace-nowrap ${activeTab === tab.key ? "bg-white shadow-sm font-medium" : "text-muted-foreground hover:text-foreground"}`}
+              onClick={onDownloadPDF}
+              disabled={isDownloadingPDF}
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-green-600 text-white text-sm rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 cursor-pointer"
+              title="Download Resume PDF"
             >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-
-        {/* Content */}
-        <div className="flex-1 overflow-y-auto p-5 space-y-4">
-          {activeTab === "details" && (
-            <div className="space-y-3">
-              <InfoRow
-                label="Resume Used"
-                value={application.resumeId?.versionLabel || "N/A"}
-              />
-              <InfoRow
-                label="Location"
-                value={application.jobId.location || "-"}
-              />
-              <InfoRow
-                label="Work Type"
-                value={application.jobId.workType || "-"}
-              />
-
-              <div>
-                <label className="block text-sm font-medium mb-2">
-                  Move to Stage:
-                </label>
-                <div className="flex flex-wrap gap-2">
-                  {KANBAN_COLUMNS.map((col) => (
-                    <button
-                      key={col.key}
-                      onClick={() => onStatusChange(col.key)}
-                      disabled={col.key === application.status}
-                      className={`px-3 py-1.5 text-sm rounded-lg border cursor-pointer transition-colors ${col.key === application.status ? "border-transparent font-medium" : "hover:border-gray-300"} ${statusBgColor(col.key)}`}
-                    >
-                      {col.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {onDelete && (
-                <div className="pt-4 border-t mt-4">
-                  <button
-                    onClick={onDelete}
-                    disabled={isDeleting}
-                    className="px-4 py-2 bg-red-50 text-red-600 hover:bg-red-100 hover:text-red-700 text-xs font-semibold rounded-lg transition-colors cursor-pointer disabled:opacity-50"
-                  >
-                    {isDeleting
-                      ? "Deleting Application..."
-                      : "🗑️ Delete Application"}
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
-
-          {activeTab === "timeline" && (
-            <div className="space-y-3">
-              {(application.timelineEvents || []).length === 0 ? (
-                <p className="text-muted-foreground text-sm text-center py-8">
-                  No timeline events yet.
-                </p>
+              {isDownloadingPDF ? (
+                <div className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full" />
               ) : (
-                application.timelineEvents.map((event, i) => (
-                  <div key={i} className="flex gap-3 items-start">
-                    <div
-                      className={`w-2 h-2 rounded-full mt-2 shrink-0 ${timelineDotColor(event.type)}`}
-                    />
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium">{event.event}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {event.description}
-                      </p>
-                      <p className="text-[10px] text-gray-400 mt-0.5">
-                        {new Date(event.eventDate).toLocaleString()}
-                      </p>
-                    </div>
-                  </div>
-                ))
+                <>
+                  <FileText className="w-4 h-4" />
+                  PDF
+                </>
               )}
-            </div>
+            </button>
           )}
+          <button
+            onClick={onClose}
+            className="text-gray-400 hover:text-gray-600 text-xl cursor-pointer"
+          >
+            &times;
+          </button>
+        </div>
+      </div>
 
-          {activeTab === "notes" && (
-            <div className="space-y-3">
-              <textarea
-                rows={3}
-                placeholder="Add a note... (e.g., 'Spoke with recruiter Priya, follow up Friday')"
-                value={noteText}
-                onChange={(e) => setNoteText(e.target.value)}
-                className="w-full px-4 py-2.5 border rounded-lg text-sm resize-none"
+      {/* Tabs */}
+      <div className="flex gap-1 p-3 bg-gray-50 border-b overflow-x-auto">
+        {[
+          { key: "details", label: "Details" },
+          {
+            key: "timeline",
+            label: `Timeline (${application.timelineEvents?.length || 0})`,
+          },
+          { key: "notes", label: "+ Note" },
+          { key: "outcomes", label: "🏁 Outcomes" },
+        ].map((tab) => (
+          <button
+            key={tab.key}
+            onClick={() => setActiveTab(tab.key as typeof activeTab)}
+            className={`px-3 py-1.5 text-sm rounded-md cursor-pointer whitespace-nowrap ${activeTab === tab.key ? "bg-white shadow-sm font-medium" : "text-muted-foreground hover:text-foreground"}`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Content */}
+      <div className="flex-1 overflow-y-auto p-5 space-y-4">
+        {activeTab === "details" && (
+          <div className="space-y-3">
+            <InfoRow
+              label="Resume Used"
+              value={application.resumeId?.versionLabel || "N/A"}
+            />
+            <InfoRow
+              label="Location"
+              value={application.jobId.location || "-"}
+            />
+            <InfoRow
+              label="Work Type"
+              value={application.jobId.workType || "-"}
+            />
+
+            <div>
+              <label className="block text-sm font-medium mb-2">
+                Move to Stage:
+              </label>
+              <div className="flex flex-wrap gap-2">
+                {KANBAN_COLUMNS.map((col) => (
+                  <button
+                    key={col.key}
+                    onClick={() => onStatusChange(col.key)}
+                    disabled={col.key === application.status}
+                    className={`px-3 py-1.5 text-sm rounded-lg border cursor-pointer transition-colors ${col.key === application.status ? "border-transparent font-medium" : "hover:border-gray-300"} ${statusBgColor(col.key)}`}
+                  >
+                    {col.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {onDelete && (
+              <div className="pt-4 border-t mt-4">
+                <button
+                  onClick={onDelete}
+                  disabled={isDeleting}
+                  className="px-4 py-2 bg-red-50 text-red-600 hover:bg-red-100 hover:text-red-700 text-xs font-semibold rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  {isDeleting
+                    ? "Deleting Application..."
+                    : "🗑️ Delete Application"}
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {activeTab === "timeline" && (
+          <div className="space-y-3">
+            {(application.timelineEvents || []).length === 0 ? (
+              <p className="text-muted-foreground text-sm text-center py-8">
+                No timeline events yet.
+              </p>
+            ) : (
+              application.timelineEvents.map((event, i) => (
+                <div key={i} className="flex gap-3 items-start">
+                  <div
+                    className={`w-2 h-2 rounded-full mt-2 shrink-0 ${timelineDotColor(event.type)}`}
+                  />
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium">{event.event}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {event.description}
+                    </p>
+                    <p className="text-[10px] text-gray-400 mt-0.5">
+                      {new Date(event.eventDate).toLocaleString()}
+                    </p>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        )}
+
+        {activeTab === "notes" && (
+          <div className="space-y-3">
+            <textarea
+              rows={3}
+              placeholder="Add a note... (e.g., 'Spoke with recruiter Priya, follow up Friday')"
+              value={noteText}
+              onChange={(e) => setNoteText(e.target.value)}
+              className="w-full px-4 py-2.5 border rounded-lg text-sm resize-none"
+            />
+            <button
+              onClick={() => {
+                if (noteText.trim()) {
+                  onAddNote(noteText);
+                  setNoteText("");
+                }
+              }}
+              disabled={!noteText.trim()}
+              className="px-4 py-2 bg-primary text-white text-sm rounded-lg hover:bg-primary/90 disabled:opacity-50 cursor-pointer"
+            >
+              Add Note
+            </button>
+          </div>
+        )}
+
+        {activeTab === "outcomes" && (
+          <div className="space-y-5">
+            {/* Callback received */}
+            <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+              <div>
+                <p className="text-sm font-medium">Callback received</p>
+                <p className="text-xs text-muted-foreground">
+                  Recruiter or employer made contact
+                </p>
+              </div>
+              <button
+                onClick={() =>
+                  onRecordOutcome({
+                    callbackReceived: !application.callbackReceived,
+                  })
+                }
+                className={`relative w-11 h-6 rounded-full transition-colors cursor-pointer ${
+                  application.callbackReceived ? "bg-green-500" : "bg-gray-300"
+                }`}
+              >
+                <span
+                  className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform ${
+                    application.callbackReceived ? "translate-x-5" : ""
+                  }`}
+                />
+              </button>
+            </div>
+
+            {/* Rejection reason */}
+            <div className="space-y-2">
+              <label className="block text-sm font-medium">
+                Rejection reason
+              </label>
+              <input
+                type="text"
+                placeholder="e.g. overqualified, salary mismatch, role filled internally"
+                value={rejectionText}
+                onChange={(e) => setRejectionText(e.target.value)}
+                className="w-full px-3 py-2 border rounded-lg text-sm"
               />
               <button
                 onClick={() => {
-                  if (noteText.trim()) {
-                    onAddNote(noteText);
-                    setNoteText("");
-                  }
+                  if (rejectionText.trim())
+                    onRecordOutcome({ rejectedReason: rejectionText.trim() });
                 }}
-                disabled={!noteText.trim()}
-                className="px-4 py-2 bg-primary text-white text-sm rounded-lg hover:bg-primary/90 disabled:opacity-50 cursor-pointer"
+                disabled={
+                  !rejectionText.trim() ||
+                  rejectionText.trim() === application.rejectedReason
+                }
+                className="px-4 py-1.5 bg-primary text-white text-xs rounded-lg hover:bg-primary/90 disabled:opacity-40 cursor-pointer"
               >
-                Add Note
+                Save Reason
               </button>
             </div>
-          )}
 
-          {activeTab === "outcomes" && (
-            <div className="space-y-5">
-              {/* Callback received */}
-              <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                <div>
-                  <p className="text-sm font-medium">Callback received</p>
-                  <p className="text-xs text-muted-foreground">
-                    Recruiter or employer made contact
-                  </p>
-                </div>
-                <button
-                  onClick={() =>
-                    onRecordOutcome({
-                      callbackReceived: !application.callbackReceived,
-                    })
-                  }
-                  className={`relative w-11 h-6 rounded-full transition-colors cursor-pointer ${
-                    application.callbackReceived
-                      ? "bg-green-500"
-                      : "bg-gray-300"
-                  }`}
-                >
-                  <span
-                    className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform ${
-                      application.callbackReceived ? "translate-x-5" : ""
-                    }`}
-                  />
-                </button>
-              </div>
-
-              {/* Rejection reason */}
-              <div className="space-y-2">
-                <label className="block text-sm font-medium">
-                  Rejection reason
-                </label>
-                <input
-                  type="text"
-                  placeholder="e.g. overqualified, salary mismatch, role filled internally"
-                  value={rejectionText}
-                  onChange={(e) => setRejectionText(e.target.value)}
-                  className="w-full px-3 py-2 border rounded-lg text-sm"
-                />
-                <button
-                  onClick={() => {
-                    if (rejectionText.trim())
-                      onRecordOutcome({ rejectedReason: rejectionText.trim() });
-                  }}
-                  disabled={
-                    !rejectionText.trim() ||
-                    rejectionText.trim() === application.rejectedReason
-                  }
-                  className="px-4 py-1.5 bg-primary text-white text-xs rounded-lg hover:bg-primary/90 disabled:opacity-40 cursor-pointer"
-                >
-                  Save Reason
-                </button>
-              </div>
-
-              {/* Offer details */}
-              <div className="space-y-2">
-                <label className="block text-sm font-medium">
-                  Offer details
-                </label>
-                <input
-                  type="text"
-                  placeholder="e.g. £85k + 10% bonus + equity"
-                  value={offerText}
-                  onChange={(e) => setOfferText(e.target.value)}
-                  className="w-full px-3 py-2 border rounded-lg text-sm"
-                />
-                <button
-                  onClick={() => {
-                    if (offerText.trim())
-                      onRecordOutcome({ offerAmount: offerText.trim() });
-                  }}
-                  disabled={
-                    !offerText.trim() ||
-                    offerText.trim() === application.offerAmount
-                  }
-                  className="px-4 py-1.5 bg-green-600 text-white text-xs rounded-lg hover:bg-green-700 disabled:opacity-40 cursor-pointer"
-                >
-                  Save Offer
-                </button>
-              </div>
-
-              {/* Reminders */}
-              {(application.reminders || []).length > 0 && (
-                <div className="space-y-2">
-                  <p className="text-sm font-medium">Reminders</p>
-                  {application.reminders.map((r) => (
-                    <div
-                      key={r._id}
-                      className={`flex items-start justify-between gap-2 p-3 rounded-lg border ${
-                        r.isCompleted
-                          ? "bg-gray-50 border-gray-100"
-                          : "bg-orange-50 border-orange-100"
-                      }`}
-                    >
-                      <div className="min-w-0">
-                        <p
-                          className={`text-sm ${r.isCompleted ? "line-through text-muted-foreground" : "font-medium"}`}
-                        >
-                          {r.message}
-                        </p>
-                        <p className="text-xs text-muted-foreground mt-0.5">
-                          Due: {new Date(r.dueDate).toLocaleDateString()}
-                          {r.isCompleted &&
-                            r.completedAt &&
-                            ` · Done: ${new Date(r.completedAt).toLocaleDateString()}`}
-                        </p>
-                      </div>
-                      {!r.isCompleted && (
-                        <button
-                          onClick={() => onCompleteReminder(r._id)}
-                          className="shrink-0 px-2.5 py-1 text-xs bg-white border border-orange-300 text-orange-700 rounded-md hover:bg-orange-100 cursor-pointer"
-                        >
-                          ✓ Done
-                        </button>
-                      )}
-                      {r.isCompleted && (
-                        <span className="shrink-0 text-xs text-green-600 font-medium">
-                          ✓ Completed
-                        </span>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )}
-              {(application.reminders || []).length === 0 && (
-                <p className="text-sm text-muted-foreground text-center py-4">
-                  No reminders set. Add one from the timeline.
-                </p>
-              )}
+            {/* Offer details */}
+            <div className="space-y-2">
+              <label className="block text-sm font-medium">Offer details</label>
+              <input
+                type="text"
+                placeholder="e.g. £85k + 10% bonus + equity"
+                value={offerText}
+                onChange={(e) => setOfferText(e.target.value)}
+                className="w-full px-3 py-2 border rounded-lg text-sm"
+              />
+              <button
+                onClick={() => {
+                  if (offerText.trim())
+                    onRecordOutcome({ offerAmount: offerText.trim() });
+                }}
+                disabled={
+                  !offerText.trim() ||
+                  offerText.trim() === application.offerAmount
+                }
+                className="px-4 py-1.5 bg-green-600 text-white text-xs rounded-lg hover:bg-green-700 disabled:opacity-40 cursor-pointer"
+              >
+                Save Offer
+              </button>
             </div>
-          )}
-        </div>
+
+            {/* Reminders */}
+            {(application.reminders || []).length > 0 && (
+              <div className="space-y-2">
+                <p className="text-sm font-medium">Reminders</p>
+                {application.reminders.map((r) => (
+                  <div
+                    key={r._id}
+                    className={`flex items-start justify-between gap-2 p-3 rounded-lg border ${
+                      r.isCompleted
+                        ? "bg-gray-50 border-gray-100"
+                        : "bg-orange-50 border-orange-100"
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <p
+                        className={`text-sm ${r.isCompleted ? "line-through text-muted-foreground" : "font-medium"}`}
+                      >
+                        {r.message}
+                      </p>
+                      <p className="text-xs text-muted-foreground mt-0.5">
+                        Due: {new Date(r.dueDate).toLocaleDateString()}
+                        {r.isCompleted &&
+                          r.completedAt &&
+                          ` · Done: ${new Date(r.completedAt).toLocaleDateString()}`}
+                      </p>
+                    </div>
+                    {!r.isCompleted && (
+                      <button
+                        onClick={() => onCompleteReminder(r._id)}
+                        className="shrink-0 px-2.5 py-1 text-xs bg-white border border-orange-300 text-orange-700 rounded-md hover:bg-orange-100 cursor-pointer"
+                      >
+                        ✓ Done
+                      </button>
+                    )}
+                    {r.isCompleted && (
+                      <span className="shrink-0 text-xs text-green-600 font-medium">
+                        ✓ Completed
+                      </span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+            {(application.reminders || []).length === 0 && (
+              <p className="text-sm text-muted-foreground text-center py-4">
+                No reminders set. Add one from the timeline.
+              </p>
+            )}
+          </div>
+        )}
       </div>
-    </div>
+    </Modal>
   );
 }
 

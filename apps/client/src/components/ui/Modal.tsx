@@ -51,7 +51,7 @@ export function Modal({
           // Radix 1.1.15 does not render aria-modal itself; this dialog is
           // always modal, so it is declared here rather than assumed.
           aria-modal="true"
-          className={`fixed top-1/2 left-1/2 z-50 max-h-[85vh] -translate-x-1/2 -translate-y-1/2 overflow-y-auto focus:outline-none ${contentClassName}`}
+          className={`fixed top-1/2 left-1/2 z-50 -translate-x-1/2 -translate-y-1/2 focus:outline-none ${contentClassName}`}
         >
           {titleSrOnly ? (
             <>
