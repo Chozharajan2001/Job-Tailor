@@ -107,7 +107,7 @@ describe("C-2 tracker delete confirmation", () => {
     fireEvent.click(deleteButton);
 
     expect(confirmSpy).not.toHaveBeenCalled();
-    const dialog = await screen.findByRole("dialog");
+    const dialog = await screen.findByRole("alertdialog");
     expect(dialog).toHaveAccessibleName(/delete/i);
     expect(dialog).toHaveAttribute("aria-modal", "true");
 
@@ -118,11 +118,11 @@ describe("C-2 tracker delete confirmation", () => {
     const deleteButton = await openDetailWithDelete();
     fireEvent.click(deleteButton);
 
-    await screen.findByRole("dialog");
+    await screen.findByRole("alertdialog");
     expect(apiMock.delete).not.toHaveBeenCalled();
 
     fireEvent.click(
-      withinDialogConfirmButton(await screen.findByRole("dialog")),
+      withinDialogConfirmButton(await screen.findByRole("alertdialog")),
     );
 
     await waitFor(() =>
@@ -134,7 +134,7 @@ describe("C-2 tracker delete confirmation", () => {
     const deleteButton = await openDetailWithDelete();
     fireEvent.click(deleteButton);
 
-    await screen.findByRole("dialog");
+    await screen.findByRole("alertdialog");
     fireEvent.click(screen.getByRole("button", { name: /cancel/i }));
 
     // The detail modal behind the confirmation is itself a dialog now, so

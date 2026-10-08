@@ -26,7 +26,8 @@ export default function ConfirmDialog({
       <AlertDialog.Portal>
         <AlertDialog.Overlay className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[9998]" />
         <AlertDialog.Content
-          role="dialog"
+          // Radix 1.1.15 does not render aria-modal itself (same gap the
+          // shared Modal covers); a confirmation is always modal.
           aria-modal="true"
           className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[9999] w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-100 p-6"
         >
@@ -40,7 +41,7 @@ export default function ConfirmDialog({
             <AlertDialog.Cancel asChild>
               <button
                 onClick={onCancel}
-                className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-sm font-medium hover:bg-slate-50 transition-colors"
+                className="px-4 min-h-[44px] rounded-xl border border-slate-200 text-slate-600 text-sm font-medium hover:bg-slate-50 transition-colors flex items-center"
               >
                 Cancel
               </button>
@@ -48,7 +49,7 @@ export default function ConfirmDialog({
             <AlertDialog.Action asChild>
               <button
                 onClick={onConfirm}
-                className="px-4 py-2 rounded-xl bg-red-600 text-white text-sm font-semibold hover:bg-red-700 transition-colors"
+                className="px-4 min-h-[44px] rounded-xl bg-red-600 text-white text-sm font-semibold hover:bg-red-700 transition-colors flex items-center"
               >
                 {confirmLabel}
               </button>
