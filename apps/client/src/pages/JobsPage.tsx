@@ -1,20 +1,14 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "../services/api";
-import { Upload, FileText, X, Check, Plus } from "lucide-react";
+import { FileText, X, Plus } from "lucide-react";
 import ResumeUploadModal from "../components/ResumeUploadModal";
 import { GhostChip } from "../components/GhostChip";
 import { Link } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { sanitizeUrl } from "../lib/sanitizeUrl";
 import { queryKeys } from "../lib/queryKeys";
-import {
-  IParsedJD,
-  IJob,
-  IResume,
-  statusColor,
-  focusColor,
-} from "./jobs/jobs-shared";
+import { IParsedJD, IJob, IResume, statusColor } from "./jobs/jobs-shared";
 import { JobDetailPanel } from "../components/jobs/JobDetailPanel";
 
 export default function JobsPage() {

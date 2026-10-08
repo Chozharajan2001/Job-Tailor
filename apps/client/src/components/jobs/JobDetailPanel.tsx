@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
-import { Check, FileText } from "lucide-react";
+import { FileText } from "lucide-react";
 import { focusColor, IJob, IResume } from "../../pages/jobs/jobs-shared";
-
 export function JobDetailPanel({
   job,
   isParsing,
