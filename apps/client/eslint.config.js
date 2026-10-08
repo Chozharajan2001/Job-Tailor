@@ -82,6 +82,9 @@ export default [
       // travels with them until the dialog conversion reshapes them.
       "src/components/jobs/JobDetailPanel.tsx",
       "src/components/jobs/JDPasteModal.tsx",
+      // Crossed the file line when the Modal wrapper replaced the hand-rolled
+      // overlay; the function inside was already over the function line.
+      "src/components/ProfileUploadModal.tsx",
     ],
     rules: {
       "max-lines": "off",
