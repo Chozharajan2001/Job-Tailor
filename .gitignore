@@ -63,3 +63,11 @@ tmp/
 
 # Uploads
 apps/server/uploads/
+
+# ============================================
+# Local AI-tooling state (per-machine scratch, not part of the product)
+# ============================================
+.qwen/
+.zcode/
+.agents/
+.docx-build/
