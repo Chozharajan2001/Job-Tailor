@@ -58,6 +58,7 @@ coverage/
 .cache/
 .temp/
 tmp/
+.qoder/
 *.tsbuildinfo
 
 # Uploads
