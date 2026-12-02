@@ -21,6 +21,7 @@ import { resolveSearchJobsList } from "./jobs/search-jobs-list";
 import { resolveWatchesList } from "./jobs/watches-list";
 import { resolveFeedList } from "./jobs/feed-list";
 import { resolveSavedSearchesList } from "./jobs/saved-searches-list";
+import { resolveAlertsList } from "./jobs/alerts-list";
 import { resolveSaveSearchResetTargets } from "./jobs/save-search-reset-targets";
 import { resolveIngestResetTargets } from "./jobs/ingest-reset-targets";
 import { resolveWatchResetTargets } from "./jobs/watch-reset-targets";
@@ -315,7 +316,7 @@ export default function JobsPage() {
     enabled: isGlobalSearchActive(activeSearchTab),
     refetchInterval: 15000, // Poll alerts every 15s
   });
-  const alerts = alertsRes?.data?.alerts || [];
+  const alerts = resolveAlertsList(alertsRes);
 
   // Quality Dashboard Query
   const { data: analyticsRes, refetch: refetchAnalytics } = useQuery({
