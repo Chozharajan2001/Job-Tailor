@@ -19,6 +19,7 @@ import { resolveIngestResetTargets } from "./jobs/ingest-reset-targets";
 import { resolveWatchResetTargets } from "./jobs/watch-reset-targets";
 import { resolveAddSourceCloseTargets } from "./jobs/add-source-close-targets";
 import { resolveJobModalCloseTargets } from "./jobs/job-modal-close-targets";
+import { resolveApplicationModalCloseTargets } from "./jobs/application-modal-close-targets";
 import { buildCreateWatchPayload, parseWatchType } from "./jobs/watch-payload";
 import { getMutationErrorMessage } from "./jobs/mutation-error-message";
 import {
@@ -554,7 +555,8 @@ export default function JobsPage() {
         queryKey: queryKeys.analytics.overview(),
       });
       toast.success("Application created!");
-      setShowApplicationModal(false);
+      const t = resolveApplicationModalCloseTargets();
+      setShowApplicationModal(t.showApplicationModal);
     },
     onError: (error: any) => {
       toast.error(
@@ -791,7 +793,10 @@ export default function JobsPage() {
           if (payload) createAppMutation.mutate(payload);
         }}
         creatingApplication={createAppMutation.isPending}
-        onCloseApplication={() => setShowApplicationModal(false)}
+        onCloseApplication={() => {
+          const t = resolveApplicationModalCloseTargets();
+          setShowApplicationModal(t.showApplicationModal);
+        }}
         showUploadModal={showUploadModal}
         onCloseUpload={() => setShowUploadModal(false)}
         onUploadSuccess={(pdfUrl) => {
