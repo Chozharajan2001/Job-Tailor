@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "../services/api";
 import ResumeUploadModal from "../components/ResumeUploadModal";
-import { GhostChip } from "../components/GhostChip";
 import { Link } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { sanitizeUrl } from "../lib/sanitizeUrl";
@@ -15,6 +14,7 @@ import { RegisterSourceModal } from "../components/jobs/RegisterSourceModal";
 import { SaveSearchModal } from "../components/jobs/SaveSearchModal";
 import { QuickATSCheckModal } from "../components/jobs/QuickATSCheckModal";
 import { MatchAlertsPanel } from "../components/jobs/MatchAlertsPanel";
+import { SearchJobDetailModal } from "../components/jobs/SearchJobDetailModal";
 import { WorkspaceTabs } from "../components/jobs/WorkspaceTabs";
 import { TrackerJobList } from "../components/jobs/TrackerJobList";
 import { CuratedFeedList } from "../components/jobs/CuratedFeedList";
@@ -26,7 +26,6 @@ import { SavedSearchesPanel } from "../components/jobs/SavedSearchesPanel";
 import { WatchesPanel } from "../components/jobs/WatchesPanel";
 import { TrackerFilterBar } from "../components/jobs/TrackerFilterBar";
 import { QualityDashboard } from "../components/jobs/QualityDashboard";
-import { Modal } from "../components/ui/Modal";
 
 export default function JobsPage() {
   const queryClient = useQueryClient();
@@ -796,124 +795,31 @@ export default function JobsPage() {
         </>
       )}
 
-      {/* Canonical Job Details modal */}
+      {/* Canonical Job Details modal (extracted: SearchJobDetailModal) */}
       {selectedSearchJob && (
-        <Modal
-          open
-          onOpenChange={(next) => {
-            if (!next) setSelectedSearchJob(null);
+        <SearchJobDetailModal
+          job={selectedSearchJob}
+          reporting={submitFeedbackMutation.isPending}
+          importing={importToTrackerMutation.isPending}
+          onClose={() => setSelectedSearchJob(null)}
+          onStillHiring={(id) => stillHiringMutation.mutate(id)}
+          onReportDead={(id) =>
+            submitFeedbackMutation.mutate({
+              canonicalJobId: id,
+              interactionType: "flag_expired",
+            })
+          }
+          onReportSpam={(id) =>
+            submitFeedbackMutation.mutate({
+              canonicalJobId: id,
+              interactionType: "flag_spam",
+            })
+          }
+          onImport={(job) => {
+            importToTrackerMutation.mutate(job);
+            setSelectedSearchJob(null);
           }}
-          title={selectedSearchJob.jobTitle}
-          titleSrOnly
-          showClose={false}
-          contentClassName="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[85vh] overflow-hidden flex flex-col"
-        >
-          <div className="p-5 border-b flex justify-between items-center bg-gray-50">
-            <div>
-              <p className="font-bold text-lg text-gray-900">
-                {selectedSearchJob.jobTitle}
-              </p>
-              <p className="text-sm font-semibold text-primary mt-0.5">
-                {selectedSearchJob.companyName}
-              </p>
-            </div>
-            <button
-              onClick={() => setSelectedSearchJob(null)}
-              className="text-gray-400 hover:text-gray-600 text-xl font-bold leading-none"
-            >
-              &times;
-            </button>
-          </div>
-          <div className="p-6 overflow-y-auto flex-1 space-y-4">
-            <div className="flex gap-2 flex-wrap text-xs">
-              <span className="px-2 py-0.5 rounded bg-gray-100 text-gray-600">
-                Location: {selectedSearchJob.location}
-              </span>
-              <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-700">
-                Work Type: {selectedSearchJob.workType}
-              </span>
-              {selectedSearchJob.employmentType && (
-                <span className="px-2 py-0.5 rounded bg-purple-50 text-purple-700">
-                  Type: {selectedSearchJob.employmentType}
-                </span>
-              )}
-              <GhostChip
-                risk={selectedSearchJob.ghostRisk}
-                reasons={selectedSearchJob.ghostReasons ?? []}
-                verdict={selectedSearchJob.userGhostVerdict}
-                onStillHiring={() =>
-                  stillHiringMutation.mutate(String(selectedSearchJob._id))
-                }
-              />
-              {selectedSearchJob.sourceUrl && (
-                <a
-                  href={sanitizeUrl(selectedSearchJob.sourceUrl)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-2 py-0.5 rounded bg-green-50 text-green-700 hover:underline"
-                >
-                  Source Link ↗
-                </a>
-              )}
-            </div>
-            <div className="space-y-2">
-              <h4 className="font-semibold text-xs uppercase tracking-wide text-muted-foreground">
-                Job Description
-              </h4>
-              <div className="text-xs text-gray-700 whitespace-pre-wrap leading-relaxed bg-gray-50 p-4 rounded-lg border max-h-[50vh] overflow-y-auto">
-                {selectedSearchJob.description}
-              </div>
-            </div>
-          </div>
-          <div className="p-4 border-t flex justify-between items-center bg-gray-50">
-            <div className="flex gap-2">
-              <button
-                disabled={submitFeedbackMutation.isPending}
-                onClick={() =>
-                  submitFeedbackMutation.mutate({
-                    canonicalJobId: selectedSearchJob._id,
-                    interactionType: "flag_expired",
-                  })
-                }
-                className="px-2.5 py-1.5 border border-amber-200 hover:bg-amber-50 text-amber-700 rounded text-[10px] font-semibold flex items-center gap-1 cursor-pointer bg-white"
-              >
-                ⚠️ Report Dead Link
-              </button>
-              <button
-                disabled={submitFeedbackMutation.isPending}
-                onClick={() =>
-                  submitFeedbackMutation.mutate({
-                    canonicalJobId: selectedSearchJob._id,
-                    interactionType: "flag_spam",
-                  })
-                }
-                className="px-2.5 py-1.5 border border-red-200 hover:bg-red-50 text-red-700 rounded text-[10px] font-semibold flex items-center gap-1 cursor-pointer bg-white"
-              >
-                🚫 Report Spam
-              </button>
-            </div>
-            <div className="flex gap-3">
-              <button
-                onClick={() => setSelectedSearchJob(null)}
-                className="px-4 py-2 border rounded-lg text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer bg-white"
-              >
-                Close
-              </button>
-              <button
-                disabled={importToTrackerMutation.isPending}
-                onClick={() => {
-                  importToTrackerMutation.mutate(selectedSearchJob);
-                  setSelectedSearchJob(null);
-                }}
-                className="px-5 py-2 bg-green-600 hover:bg-green-700 text-white text-xs font-bold rounded-lg cursor-pointer"
-              >
-                {importToTrackerMutation.isPending
-                  ? "Importing..."
-                  : "Import to Tracker"}
-              </button>
-            </div>
-          </div>
-        </Modal>
+        />
       )}
 
       {/* Save Search Modal */}
