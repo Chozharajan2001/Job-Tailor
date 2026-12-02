@@ -6,7 +6,7 @@ import { toast } from "react-hot-toast";
 import { sanitizeUrl } from "../lib/sanitizeUrl";
 import { queryKeys } from "../lib/queryKeys";
 import { IParsedJD, IJob, IResume } from "./jobs/jobs-shared";
-import { JobDetailPanel } from "../components/jobs/JobDetailPanel";
+import { TrackerDetailPane } from "../components/jobs/TrackerDetailPane";
 import { JobsModals } from "../components/jobs/JobsModals";
 import { MatchAlertsPanel } from "../components/jobs/MatchAlertsPanel";
 import { SearchJobDetailModal } from "../components/jobs/SearchJobDetailModal";
@@ -756,36 +756,33 @@ export default function JobsPage() {
               }}
             />
 
-            {/* Job Detail / Parsed JD Panel */}
-            <div className="lg:col-span-2">
-              {selectedJob ? (
-                <JobDetailPanel
-                  job={selectedJob}
-                  isParsing={parseJDMutation.isPending}
-                  onParse={() => parseJDMutation.mutate(selectedJob._id)}
-                  onCreateApplication={() => {
-                    setSelectedJobId(selectedJob._id);
-                    setShowApplicationModal(true);
-                  }}
-                  onQuickATSCheck={() => {
-                    setShowQuickATSModal(true);
-                    quickATSMutation.mutate(selectedJob._id);
-                  }}
-                  resumes={resumes}
-                  onAttachResume={(resumeId) =>
-                    attachResumeMutation.mutate({
-                      jobId: selectedJob._id,
-                      resumeId,
-                    })
-                  }
-                  isAttaching={attachResumeMutation.isPending}
-                />
-              ) : (
-                <div className="border rounded-xl h-[500px] flex items-center justify-center text-muted-foreground">
-                  <p>Select a job to view details</p>
-                </div>
-              )}
-            </div>
+            {/* Job Detail / Parsed JD Panel (extracted: TrackerDetailPane) */}
+            <TrackerDetailPane
+              selectedJob={selectedJob}
+              parsing={parseJDMutation.isPending}
+              attaching={attachResumeMutation.isPending}
+              resumes={resumes}
+              onParse={() =>
+                selectedJob && parseJDMutation.mutate(selectedJob._id)
+              }
+              onCreateApplication={() => {
+                if (!selectedJob) return;
+                setSelectedJobId(selectedJob._id);
+                setShowApplicationModal(true);
+              }}
+              onQuickATSCheck={() => {
+                if (!selectedJob) return;
+                setShowQuickATSModal(true);
+                quickATSMutation.mutate(selectedJob._id);
+              }}
+              onAttachResume={(resumeId) =>
+                selectedJob &&
+                attachResumeMutation.mutate({
+                  jobId: selectedJob._id,
+                  resumeId,
+                })
+              }
+            />
           </div>
         </>
       )}
