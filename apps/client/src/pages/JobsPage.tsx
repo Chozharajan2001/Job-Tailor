@@ -18,6 +18,7 @@ import { resolveSaveSearchResetTargets } from "./jobs/save-search-reset-targets"
 import { resolveIngestResetTargets } from "./jobs/ingest-reset-targets";
 import { resolveWatchResetTargets } from "./jobs/watch-reset-targets";
 import { resolveAddSourceCloseTargets } from "./jobs/add-source-close-targets";
+import { resolveJobModalCloseTargets } from "./jobs/job-modal-close-targets";
 import { buildCreateWatchPayload, parseWatchType } from "./jobs/watch-payload";
 import { getMutationErrorMessage } from "./jobs/mutation-error-message";
 import {
@@ -506,7 +507,8 @@ export default function JobsPage() {
       queryClient.invalidateQueries({ queryKey: [...JOBS_QUERY_KEY] });
       queryClient.invalidateQueries({ queryKey: [...RESUMES_QUERY_KEY] });
       toast.success("Job added successfully!");
-      setShowModal(false);
+      const t = resolveJobModalCloseTargets();
+      setShowModal(t.showModal);
     },
     onError: (error: any) => {
       toast.error(
@@ -774,7 +776,10 @@ export default function JobsPage() {
         showJDPasteModal={showModal}
         onSubmitJob={(data) => createJobMutation.mutate(data)}
         creatingJob={createJobMutation.isPending}
-        onCloseJDPaste={() => setShowModal(false)}
+        onCloseJDPaste={() => {
+          const t = resolveJobModalCloseTargets();
+          setShowModal(t.showModal);
+        }}
         showApplicationModal={showApplicationModal}
         selectedJob={selectedJob}
         resumes={resumes}
