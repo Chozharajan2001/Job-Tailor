@@ -32,6 +32,7 @@ import { buildFeedbackPayload } from "./jobs/feedback-payload";
 import { FEEDBACK_URL } from "./jobs/feedback-url";
 import { SOURCES_URL } from "./jobs/sources-url";
 import { JOBS_URL } from "./jobs/jobs-url";
+import { SAVED_SEARCHES_URL } from "./jobs/saved-searches-url";
 import { buildApplicationPayload } from "./jobs/application-payload";
 import { buildGlobalSearchUrl } from "./jobs/global-search-url";
 import { buildFeedUrl } from "./jobs/feed-url";
@@ -258,7 +259,7 @@ export default function JobsPage() {
 
   const { data: savedSearchesRes, refetch: refetchSavedSearches } = useQuery({
     queryKey: ["saved-searches"],
-    queryFn: () => api.get<{ savedSearches: any[] }>("/search/saved"),
+    queryFn: () => api.get<{ savedSearches: any[] }>(SAVED_SEARCHES_URL),
     enabled: isGlobalSearchActive(activeSearchTab),
   });
   const savedSearches = savedSearchesRes?.data?.savedSearches || [];
@@ -442,7 +443,7 @@ export default function JobsPage() {
 
   const saveSearchMutation = useMutation({
     mutationFn: (data: { name: string; query?: string; filters: any }) =>
-      api.post("/search/saved", data),
+      api.post(SAVED_SEARCHES_URL, data),
     onSuccess: () => {
       refetchSavedSearches();
       setShowSaveSearchModal(false);
