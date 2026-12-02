@@ -33,6 +33,7 @@ import { FEEDBACK_URL } from "./jobs/feedback-url";
 import { SOURCES_URL } from "./jobs/sources-url";
 import { JOBS_URL } from "./jobs/jobs-url";
 import { SAVED_SEARCHES_URL } from "./jobs/saved-searches-url";
+import { WATCHES_URL } from "./jobs/watches-url";
 import { buildApplicationPayload } from "./jobs/application-payload";
 import { buildGlobalSearchUrl } from "./jobs/global-search-url";
 import { buildFeedUrl } from "./jobs/feed-url";
@@ -238,7 +239,7 @@ export default function JobsPage() {
   // Watches query
   const { data: watchesRes, refetch: refetchWatches } = useQuery({
     queryKey: ["watches"],
-    queryFn: () => api.get<{ watches: any[] }>("/search/watches"),
+    queryFn: () => api.get<{ watches: any[] }>(WATCHES_URL),
     enabled: isGlobalSearchActive(activeSearchTab),
   });
   const watches = watchesRes?.data?.watches || [];

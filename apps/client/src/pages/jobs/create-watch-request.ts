@@ -3,6 +3,7 @@ import {
   type CreateWatchPayload,
   type WatchType,
 } from "./watch-payload";
+import { WATCHES_URL } from "./watches-url";
 
 export interface CreateWatchRequest {
   url: string;
@@ -20,7 +21,7 @@ export function buildCreateWatchRequest(
   value: string,
 ): CreateWatchRequest {
   return {
-    url: "/search/watches",
+    url: WATCHES_URL,
     body: buildCreateWatchPayload(type, value),
   };
 }
