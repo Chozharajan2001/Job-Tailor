@@ -21,6 +21,7 @@ import { resolveAddSourceCloseTargets } from "./jobs/add-source-close-targets";
 import { resolveJobModalCloseTargets } from "./jobs/job-modal-close-targets";
 import { resolveJobModalOpenTargets } from "./jobs/job-modal-open-targets";
 import { resolveApplicationModalCloseTargets } from "./jobs/application-modal-close-targets";
+import { resolveApplicationModalOpenTargets } from "./jobs/application-modal-open-targets";
 import { resolveUploadModalCloseTargets } from "./jobs/upload-modal-close-targets";
 import { resolveQuickATSModalCloseTargets } from "./jobs/quick-ats-modal-close-targets";
 import { resolveSaveSearchCloseTargets } from "./jobs/save-search-close-targets";
@@ -742,9 +743,10 @@ export default function JobsPage() {
               selectedJob && parseJDMutation.mutate(selectedJob._id)
             }
             onCreateApplication={() => {
-              if (!selectedJob) return;
-              setSelectedJobId(selectedJob._id);
-              setShowApplicationModal(true);
+              const t = resolveApplicationModalOpenTargets(selectedJob);
+              if (!t) return;
+              setSelectedJobId(t.selectedJobId);
+              setShowApplicationModal(t.showApplicationModal);
             }}
             onQuickATSCheck={() => {
               if (!selectedJob) return;
