@@ -24,6 +24,7 @@ import { buildIngestRequest } from "./jobs/ingest-request";
 import { buildWatchToggleRequest } from "./jobs/watch-toggle-request";
 import { buildAlertSubscriptionRequest } from "./jobs/alert-subscription-request";
 import { buildAlertReadUrl } from "./jobs/alert-read-url";
+import { buildSavedSearchDeleteUrl } from "./jobs/saved-search-delete-url";
 import { buildSearchClickPayload } from "./jobs/search-click-payload";
 import { buildFeedbackPayload } from "./jobs/feedback-payload";
 import { buildApplicationPayload } from "./jobs/application-payload";
@@ -287,7 +288,7 @@ export default function JobsPage() {
   });
 
   const deleteSavedSearchMutation = useMutation({
-    mutationFn: (id: string) => api.delete(`/search/saved/${id}`),
+    mutationFn: (id: string) => api.delete(buildSavedSearchDeleteUrl(id)),
     onSuccess: () => {
       refetchSavedSearches();
     },
