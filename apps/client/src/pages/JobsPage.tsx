@@ -43,6 +43,7 @@ import { SEARCH_SOURCES_QUERY_KEY } from "./jobs/search-sources-query-key";
 import { WATCHES_QUERY_KEY } from "./jobs/watches-query-key";
 import { SAVED_SEARCHES_QUERY_KEY } from "./jobs/saved-searches-query-key";
 import { JOB_ALERTS_QUERY_KEY } from "./jobs/job-alerts-query-key";
+import { SEARCH_ANALYTICS_DASHBOARD_QUERY_KEY } from "./jobs/search-analytics-dashboard-query-key";
 import { ANALYTICS_DASHBOARD_URL } from "./jobs/analytics-dashboard-url";
 import { ALERTS_URL } from "./jobs/alerts-url";
 import { buildApplicationPayload } from "./jobs/application-payload";
@@ -287,7 +288,7 @@ export default function JobsPage() {
 
   // Quality Dashboard Query
   const { data: analyticsRes, refetch: refetchAnalytics } = useQuery({
-    queryKey: ["search-analytics-dashboard"],
+    queryKey: [...SEARCH_ANALYTICS_DASHBOARD_QUERY_KEY],
     queryFn: () => api.get<any>(ANALYTICS_DASHBOARD_URL),
     enabled: isQualityQueryEnabled(activeSearchTab, globalSubTab),
   });
