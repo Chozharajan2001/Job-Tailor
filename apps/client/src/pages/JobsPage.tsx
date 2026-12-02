@@ -25,6 +25,7 @@ import { resolveApplicationModalOpenTargets } from "./jobs/application-modal-ope
 import { resolveUploadModalCloseTargets } from "./jobs/upload-modal-close-targets";
 import { resolveQuickATSModalCloseTargets } from "./jobs/quick-ats-modal-close-targets";
 import { resolveSelectedSearchJobCloseTargets } from "./jobs/selected-search-job-close-targets";
+import { resolveSelectedSearchJobOpenTargets } from "./jobs/selected-search-job-open-targets";
 import { resolveQuickATSModalOpenTargets } from "./jobs/quick-ats-modal-open-targets";
 import { resolveAttachResumeTargets } from "./jobs/attach-resume-targets";
 import { resolveParseJobTargets } from "./jobs/parse-job-targets";
@@ -124,7 +125,8 @@ export default function JobsPage() {
   const handleViewSearchJob = (job: any) => {
     const req = buildAnalyticsClickRequest(job);
     if (!req) return;
-    setSelectedSearchJob(job);
+    const t = resolveSelectedSearchJobOpenTargets(job);
+    setSelectedSearchJob(t.selectedSearchJob);
     api.post(req.url, req.body).catch((err) => {
       console.error("Failed to log search query click:", err);
     });
