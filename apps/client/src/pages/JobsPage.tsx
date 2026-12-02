@@ -49,6 +49,7 @@ import { JOB_ALERTS_QUERY_KEY } from "./jobs/job-alerts-query-key";
 import { SEARCH_ANALYTICS_DASHBOARD_QUERY_KEY } from "./jobs/search-analytics-dashboard-query-key";
 import { JOBS_QUERY_KEY } from "./jobs/jobs-query-key";
 import { GLOBAL_SEARCH_INVALIDATION_KEY } from "./jobs/global-search-invalidation-key";
+import { APPLICATIONS_INVALIDATION_KEY } from "./jobs/applications-invalidation-key";
 import { ANALYTICS_DASHBOARD_URL } from "./jobs/analytics-dashboard-url";
 import { ALERTS_URL } from "./jobs/alerts-url";
 import { buildApplicationPayload } from "./jobs/application-payload";
@@ -550,7 +551,9 @@ export default function JobsPage() {
       return api.post(req.url, req.body);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["applications"] });
+      queryClient.invalidateQueries({
+        queryKey: [...APPLICATIONS_INVALIDATION_KEY],
+      });
       queryClient.invalidateQueries({
         queryKey: queryKeys.analytics.overview(),
       });
