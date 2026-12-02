@@ -2,6 +2,7 @@ import {
   useAnalyticsOverview,
   AnalyticsOverview,
 } from "../hooks/useAnalyticsOverview";
+import { KpiCards } from "../components/analytics/KpiCards";
 
 // Local alias kept to minimize churn in component prop types below
 type DashboardData = AnalyticsOverview;
@@ -53,45 +54,16 @@ export default function AnalyticsPage() {
         </p>
       </div>
 
-      {/* KPI Row */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-        {[
-          {
-            label: "Total Applications",
-            value: d?.totalApplications ?? 0,
-            sub: "all time",
-          },
-          {
-            label: "Interview/Offer Rate",
-            value: `${Math.round((d?.interviewRate || 0) * 100)}%`,
-            sub: `${Math.round((d?.interviewRate || 0) * (d?.totalApplications ?? 0))} reached interview`,
-          },
-          {
-            label: "Offer Rate",
-            value: `${Math.round((d?.offerRate || 0) * 100)}%`,
-            sub: `${Math.round((d?.offerRate || 0) * (d?.totalApplications ?? 0))} offers received`,
-          },
-          {
-            label: "Avg ATS Score",
-            value: `${d?.averageATSScore ?? 0}/100`,
-            sub: "across all resumes",
-          },
-          {
-            label: "This Week",
-            value: d?.thisWeekApplied ?? 0,
-            sub: "applications sent",
-          },
-        ].map((kpi) => (
-          <div
-            key={kpi.label}
-            className="bg-white rounded-xl border p-5 shadow-sm"
-          >
-            <p className="text-sm text-muted-foreground">{kpi.label}</p>
-            <p className="text-3xl font-bold mt-1">{kpi.value}</p>
-            <p className="text-xs text-muted-foreground mt-1">{kpi.sub}</p>
-          </div>
-        ))}
-      </div>
+      {/* KPI Row — benchmark tooltips live in KpiCards (AWKWARD #6) */}
+      <KpiCards
+        d={{
+          totalApplications: d?.totalApplications ?? 0,
+          interviewRate: d?.interviewRate ?? 0,
+          offerRate: d?.offerRate ?? 0,
+          averageATSScore: d?.averageATSScore ?? 0,
+          thisWeekApplied: d?.thisWeekApplied ?? 0,
+        }}
+      />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Pipeline Funnel */}
