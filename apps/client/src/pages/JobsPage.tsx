@@ -35,6 +35,7 @@ import { JOBS_URL } from "./jobs/jobs-url";
 import { SAVED_SEARCHES_URL } from "./jobs/saved-searches-url";
 import { WATCHES_URL } from "./jobs/watches-url";
 import { RESUMES_URL } from "./jobs/resumes-url";
+import { ANALYTICS_DASHBOARD_URL } from "./jobs/analytics-dashboard-url";
 import { buildApplicationPayload } from "./jobs/application-payload";
 import { buildGlobalSearchUrl } from "./jobs/global-search-url";
 import { buildFeedUrl } from "./jobs/feed-url";
@@ -278,7 +279,7 @@ export default function JobsPage() {
   // Quality Dashboard Query
   const { data: analyticsRes, refetch: refetchAnalytics } = useQuery({
     queryKey: ["search-analytics-dashboard"],
-    queryFn: () => api.get<any>("/search/analytics/dashboard"),
+    queryFn: () => api.get<any>(ANALYTICS_DASHBOARD_URL),
     enabled: isQualityQueryEnabled(activeSearchTab, globalSubTab),
   });
   const analyticsData = analyticsRes?.data?.data;
