@@ -15,6 +15,7 @@ import { RegisterSourceModal } from "../components/jobs/RegisterSourceModal";
 import { SaveSearchModal } from "../components/jobs/SaveSearchModal";
 import { QuickATSCheckModal } from "../components/jobs/QuickATSCheckModal";
 import { MatchAlertsPanel } from "../components/jobs/MatchAlertsPanel";
+import { SavedSearchesPanel } from "../components/jobs/SavedSearchesPanel";
 import { WatchesPanel } from "../components/jobs/WatchesPanel";
 import { TrackerFilterBar } from "../components/jobs/TrackerFilterBar";
 import { QualityDashboard } from "../components/jobs/QualityDashboard";
@@ -633,77 +634,22 @@ export default function JobsPage() {
                 </div>
               </div>
 
-              {/* Saved Alert criteria */}
-              <div className="bg-white border rounded-xl p-5 shadow-sm space-y-3">
-                <h3 className="font-semibold text-sm">
-                  💾 Saved Search Alerts
-                </h3>
-                {savedSearches.length === 0 ? (
-                  <p className="text-xs text-muted-foreground">
-                    No saved search alerts found.
-                  </p>
-                ) : (
-                  <div className="space-y-2 max-h-[35vh] overflow-y-auto pr-1">
-                    {savedSearches.map((s) => (
-                      <div
-                        key={s._id}
-                        className="p-2.5 border rounded-lg hover:border-gray-300 transition-colors text-xs space-y-2 bg-white"
-                      >
-                        <div className="flex justify-between items-start">
-                          <div>
-                            <div className="font-semibold text-gray-800">
-                              {s.name}
-                            </div>
-                            <div className="text-[10px] text-muted-foreground mt-0.5">
-                              {s.query && `"${s.query}"`}{" "}
-                              {s.filters?.location && `• ${s.filters.location}`}{" "}
-                              {s.filters?.workType && `• ${s.filters.workType}`}
-                            </div>
-                          </div>
-                          <button
-                            onClick={() =>
-                              deleteSavedSearchMutation.mutate(s._id)
-                            }
-                            className="text-gray-400 hover:text-red-500 font-bold leading-none text-sm p-1 cursor-pointer"
-                            title="Delete alert"
-                          >
-                            &times;
-                          </button>
-                        </div>
-                        <div className="flex justify-between items-center pt-1.5 border-t">
-                          <button
-                            onClick={() => {
-                              setGlobalSearchInput(s.query || "");
-                              setGlobalLocationInput(s.filters?.location || "");
-                              setGlobalWorkType(s.filters?.workType || "all");
-                              setSubmittedQuery(s.query || "");
-                              setSubmittedLocation(s.filters?.location || "");
-                              setGlobalPage(1);
-                            }}
-                            className="text-[9px] text-primary font-bold hover:underline cursor-pointer"
-                          >
-                            Run Search
-                          </button>
-                          <label className="flex items-center gap-1 text-[9px] text-gray-500 cursor-pointer">
-                            <input
-                              type="checkbox"
-                              checked={s.alertSubscription?.inAppEnabled}
-                              onChange={(e) => {
-                                toggleAlertSubscriptionMutation.mutate({
-                                  id: s._id,
-                                  inAppEnabled: e.target.checked,
-                                });
-                              }}
-                              className="w-2.5 h-2.5 rounded text-primary focus:ring-primary cursor-pointer"
-                            />
-                            <span>Enable Alerts</span>
-                          </label>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
+              {/* Saved Alert criteria (extracted: SavedSearchesPanel) */}
+              <SavedSearchesPanel
+                savedSearches={savedSearches}
+                onRunSearch={(s) => {
+                  setGlobalSearchInput(s.query || "");
+                  setGlobalLocationInput(s.filters?.location || "");
+                  setGlobalWorkType(s.filters?.workType || "all");
+                  setSubmittedQuery(s.query || "");
+                  setSubmittedLocation(s.filters?.location || "");
+                  setGlobalPage(1);
+                }}
+                onToggleAlerts={(id, inAppEnabled) =>
+                  toggleAlertSubscriptionMutation.mutate({ id, inAppEnabled })
+                }
+                onDelete={(id) => deleteSavedSearchMutation.mutate(id)}
+              />
 
               {/* Keyword Watches Panel (extracted: WatchesPanel) */}
               <WatchesPanel
