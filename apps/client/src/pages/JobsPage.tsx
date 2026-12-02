@@ -39,6 +39,7 @@ import { SAVED_SEARCHES_URL } from "./jobs/saved-searches-url";
 import { WATCHES_URL } from "./jobs/watches-url";
 import { RESUMES_URL } from "./jobs/resumes-url";
 import { RESUMES_QUERY_KEY } from "./jobs/resumes-query-key";
+import { SEARCH_SOURCES_QUERY_KEY } from "./jobs/search-sources-query-key";
 import { ANALYTICS_DASHBOARD_URL } from "./jobs/analytics-dashboard-url";
 import { ALERTS_URL } from "./jobs/alerts-url";
 import { buildApplicationPayload } from "./jobs/application-payload";
@@ -419,7 +420,9 @@ export default function JobsPage() {
       return response.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["search-sources"] });
+      queryClient.invalidateQueries({
+        queryKey: [...SEARCH_SOURCES_QUERY_KEY],
+      });
       refetchAnalytics();
       setShowAddSourceModal(false);
     },
@@ -429,7 +432,7 @@ export default function JobsPage() {
   });
 
   const { data: sourcesRes } = useQuery({
-    queryKey: ["search-sources"],
+    queryKey: [...SEARCH_SOURCES_QUERY_KEY],
     queryFn: () => api.get<{ sources: any[] }>(SOURCES_URL),
     enabled: isGlobalSearchActive(activeSearchTab),
   });
