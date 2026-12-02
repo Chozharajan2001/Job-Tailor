@@ -22,6 +22,7 @@ import {
 } from "./jobs/ingest-messages";
 import { buildSearchClickPayload } from "./jobs/search-click-payload";
 import { buildFeedbackPayload } from "./jobs/feedback-payload";
+import { buildApplicationPayload } from "./jobs/application-payload";
 import { TrackerWorkspace } from "../components/jobs/TrackerWorkspace";
 import { GlobalSearchWorkspace } from "../components/jobs/GlobalSearchWorkspace";
 import { JobsModals } from "../components/jobs/JobsModals";
@@ -719,10 +720,13 @@ export default function JobsPage() {
         showApplicationModal={showApplicationModal}
         selectedJob={selectedJob}
         resumes={resumes}
-        onSubmitApplication={(data) =>
-          selectedJob &&
-          createAppMutation.mutate({ ...data, jobId: selectedJob._id })
-        }
+        onSubmitApplication={(data) => {
+          const payload = buildApplicationPayload(
+            data,
+            selectedJob?._id ?? null,
+          );
+          if (payload) createAppMutation.mutate(payload);
+        }}
         creatingApplication={createAppMutation.isPending}
         onCloseApplication={() => setShowApplicationModal(false)}
         showUploadModal={showUploadModal}
