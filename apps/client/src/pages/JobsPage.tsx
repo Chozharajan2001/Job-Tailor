@@ -6,12 +6,11 @@ import { toast } from "react-hot-toast";
 import { sanitizeUrl } from "../lib/sanitizeUrl";
 import { queryKeys } from "../lib/queryKeys";
 import { IParsedJD, IJob, IResume } from "./jobs/jobs-shared";
-import { TrackerDetailPane } from "../components/jobs/TrackerDetailPane";
+import { TrackerWorkspace } from "../components/jobs/TrackerWorkspace";
 import { JobsModals } from "../components/jobs/JobsModals";
 import { MatchAlertsPanel } from "../components/jobs/MatchAlertsPanel";
 import { SearchJobDetailModal } from "../components/jobs/SearchJobDetailModal";
 import { WorkspaceTabs } from "../components/jobs/WorkspaceTabs";
-import { TrackerJobList } from "../components/jobs/TrackerJobList";
 import { CuratedFeedList } from "../components/jobs/CuratedFeedList";
 import { SearchResultsList } from "../components/jobs/SearchResultsList";
 import { GlobalSearchFilters } from "../components/jobs/GlobalSearchFilters";
@@ -19,7 +18,6 @@ import { DiscoverSubTabs } from "../components/jobs/DiscoverSubTabs";
 import { CrawlerForm } from "../components/jobs/CrawlerForm";
 import { SavedSearchesPanel } from "../components/jobs/SavedSearchesPanel";
 import { WatchesPanel } from "../components/jobs/WatchesPanel";
-import { TrackerFilterBar } from "../components/jobs/TrackerFilterBar";
 import { QualityDashboard } from "../components/jobs/QualityDashboard";
 
 export default function JobsPage() {
@@ -727,8 +725,8 @@ export default function JobsPage() {
         </div>
       ) : (
         <>
-          {/* Search & Filters Controls (extracted: TrackerFilterBar) */}
-          <TrackerFilterBar
+          {/* Tracker workspace (extracted: TrackerWorkspace = filter bar + job list + detail pane) */}
+          <TrackerWorkspace
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
             onClearSearch={() => setSearchQuery("")}
@@ -738,52 +736,42 @@ export default function JobsPage() {
             onWorkTypeChange={setWorkTypeFilter}
             sortBy={sortBy}
             onSortChange={setSortBy}
+            isLoading={isLoading}
+            jobs={jobs}
+            sortedJobs={sortedJobs}
+            selectedJobId={selectedJobId}
+            onSelectJob={setSelectedJobId}
+            onAddFirst={() => setShowModal(true)}
+            onClearFilters={() => {
+              setSearchQuery("");
+              setStatusFilter("all");
+              setWorkTypeFilter("all");
+            }}
+            selectedJob={selectedJob}
+            parsing={parseJDMutation.isPending}
+            attaching={attachResumeMutation.isPending}
+            resumes={resumes}
+            onParse={() =>
+              selectedJob && parseJDMutation.mutate(selectedJob._id)
+            }
+            onCreateApplication={() => {
+              if (!selectedJob) return;
+              setSelectedJobId(selectedJob._id);
+              setShowApplicationModal(true);
+            }}
+            onQuickATSCheck={() => {
+              if (!selectedJob) return;
+              setShowQuickATSModal(true);
+              quickATSMutation.mutate(selectedJob._id);
+            }}
+            onAttachResume={(resumeId) =>
+              selectedJob &&
+              attachResumeMutation.mutate({
+                jobId: selectedJob._id,
+                resumeId,
+              })
+            }
           />
-
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {/* Job List (extracted: TrackerJobList) */}
-            <TrackerJobList
-              isLoading={isLoading}
-              jobs={jobs}
-              sortedJobs={sortedJobs}
-              selectedJobId={selectedJobId}
-              onSelect={setSelectedJobId}
-              onAddFirst={() => setShowModal(true)}
-              onClearFilters={() => {
-                setSearchQuery("");
-                setStatusFilter("all");
-                setWorkTypeFilter("all");
-              }}
-            />
-
-            {/* Job Detail / Parsed JD Panel (extracted: TrackerDetailPane) */}
-            <TrackerDetailPane
-              selectedJob={selectedJob}
-              parsing={parseJDMutation.isPending}
-              attaching={attachResumeMutation.isPending}
-              resumes={resumes}
-              onParse={() =>
-                selectedJob && parseJDMutation.mutate(selectedJob._id)
-              }
-              onCreateApplication={() => {
-                if (!selectedJob) return;
-                setSelectedJobId(selectedJob._id);
-                setShowApplicationModal(true);
-              }}
-              onQuickATSCheck={() => {
-                if (!selectedJob) return;
-                setShowQuickATSModal(true);
-                quickATSMutation.mutate(selectedJob._id);
-              }}
-              onAttachResume={(resumeId) =>
-                selectedJob &&
-                attachResumeMutation.mutate({
-                  jobId: selectedJob._id,
-                  resumeId,
-                })
-              }
-            />
-          </div>
         </>
       )}
 
