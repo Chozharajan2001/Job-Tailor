@@ -16,6 +16,10 @@ import {
 import { resolveTrackerClearTargets } from "./jobs/tracker-clear-targets";
 import { buildCreateWatchPayload, parseWatchType } from "./jobs/watch-payload";
 import { getMutationErrorMessage } from "./jobs/mutation-error-message";
+import {
+  buildIngestSuccessMessage,
+  buildIngestErrorMessage,
+} from "./jobs/ingest-messages";
 import { TrackerWorkspace } from "../components/jobs/TrackerWorkspace";
 import { GlobalSearchWorkspace } from "../components/jobs/GlobalSearchWorkspace";
 import { JobsModals } from "../components/jobs/JobsModals";
@@ -405,14 +409,10 @@ export default function JobsPage() {
     onSuccess: (res: any) => {
       setIngestUrlInput("");
       queryClient.invalidateQueries({ queryKey: ["global-search"] });
-      alert(
-        `Job successfully crawled & indexed: "${res.data.job.jobTitle}" at ${res.data.job.companyName}`,
-      );
+      alert(buildIngestSuccessMessage(res.data.job));
     },
     onError: (err: any) => {
-      alert(
-        `Ingestion failed: ${err?.response?.data?.error?.message || err.message}`,
-      );
+      alert(buildIngestErrorMessage(err));
     },
   });
 
