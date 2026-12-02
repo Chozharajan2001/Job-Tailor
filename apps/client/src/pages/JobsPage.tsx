@@ -3,10 +3,10 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "../services/api";
 import { Link } from "react-router-dom";
 import { toast } from "react-hot-toast";
-import { sanitizeUrl } from "../lib/sanitizeUrl";
 import { queryKeys } from "../lib/queryKeys";
 import { IParsedJD, IJob, IResume } from "./jobs/jobs-shared";
 import { filterAndSortJobs, selectJobById } from "./jobs/job-filters";
+import { buildImportJobPayload } from "./jobs/import-payload";
 import { TrackerWorkspace } from "../components/jobs/TrackerWorkspace";
 import { GlobalSearchWorkspace } from "../components/jobs/GlobalSearchWorkspace";
 import { JobsModals } from "../components/jobs/JobsModals";
@@ -423,15 +423,7 @@ export default function JobsPage() {
 
   const importToTrackerMutation = useMutation({
     mutationFn: (job: any) =>
-      api.post<{ job: IJob }>("/jobs", {
-        companyName: job.companyName,
-        jobTitle: job.jobTitle,
-        location: job.location,
-        workType: job.workType,
-        employmentType: job.employmentType || "full-time",
-        jdRawText: job.description,
-        jobLink: sanitizeUrl(job.applyUrl || job.sourceUrl, "") || undefined,
-      }),
+      api.post<{ job: IJob }>("/jobs", buildImportJobPayload(job)),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["jobs"] });
       alert("Job successfully imported to your tracker!");
