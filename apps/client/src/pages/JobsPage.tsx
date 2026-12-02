@@ -25,6 +25,7 @@ import { resolveApplicationModalOpenTargets } from "./jobs/application-modal-ope
 import { resolveUploadModalCloseTargets } from "./jobs/upload-modal-close-targets";
 import { resolveQuickATSModalCloseTargets } from "./jobs/quick-ats-modal-close-targets";
 import { resolveQuickATSModalOpenTargets } from "./jobs/quick-ats-modal-open-targets";
+import { resolveAttachResumeTargets } from "./jobs/attach-resume-targets";
 import { resolveSaveSearchCloseTargets } from "./jobs/save-search-close-targets";
 import { resolveSaveSearchOpenTargets } from "./jobs/save-search-open-targets";
 import { resolveAddSourceOpenTargets } from "./jobs/add-source-open-targets";
@@ -756,13 +757,10 @@ export default function JobsPage() {
               setShowQuickATSModal(t.showQuickATSModal);
               quickATSMutation.mutate(t.jobId);
             }}
-            onAttachResume={(resumeId) =>
-              selectedJob &&
-              attachResumeMutation.mutate({
-                jobId: selectedJob._id,
-                resumeId,
-              })
-            }
+            onAttachResume={(resumeId) => {
+              const t = resolveAttachResumeTargets(selectedJob, resumeId);
+              if (t) attachResumeMutation.mutate(t);
+            }}
           />
         </>
       )}
