@@ -46,13 +46,23 @@ describe("greenhouse", () => {
       }),
     ).toBe(true);
   });
-  it("detects via body message", () => {
+  it("detects via body message + confirmation heading", () => {
     expect(
       greenhouseDetector.isApplicationSubmitted({
         url: "https://boards.greenhouse.io/acme/jobs/1/application/thank_you",
-        document: docWith("<div>Thanks for applying!</div>"),
+        document: docWith("<h1>Thanks for applying!</h1>"),
       }),
     ).toBe(true);
+  });
+  it("ignores bare copy with no confirmation structure (M12)", () => {
+    expect(
+      greenhouseDetector.isApplicationSubmitted({
+        url: "https://boards.greenhouse.io/acme/jobs/1",
+        document: docWith(
+          "<div>Read our FAQ: thanks for applying, we review every week.</div>",
+        ),
+      }),
+    ).toBe(false);
   });
   it("does not fire on the job page itself", () => {
     expect(
@@ -99,6 +109,14 @@ describe("lever", () => {
       }),
     ).toBe(true);
   });
+  it("ignores bare copy with no application structure (M12)", () => {
+    expect(
+      leverDetector.isApplicationSubmitted({
+        url: "https://jobs.lever.co/acme/uuid",
+        document: docWith("<div>Thanks for your application FAQ</div>"),
+      }),
+    ).toBe(false);
+  });
   it("extracts title from .posting-name and JD from .contents", () => {
     const d = docWith(
       `<div class="posting-name">Staff Engineer</div>
@@ -125,6 +143,14 @@ describe("ashby", () => {
         document: docWith("<p>done</p>"),
       }),
     ).toBe(true);
+  });
+  it("ignores bare copy with no success structure (M12)", () => {
+    expect(
+      ashbyDetector.isApplicationSubmitted({
+        url: "https://jobs.ashbyhq.com/acme/uuid",
+        document: docWith("<div>Thank you for applying FAQ</div>"),
+      }),
+    ).toBe(false);
   });
   it("extracts from __ASBY__DATA script blob", () => {
     const data = {
@@ -181,13 +207,23 @@ describe("workday", () => {
       }),
     ).toBe(true);
   });
-  it("detects via body text variants", () => {
+  it("detects via body text variants + Workday structure", () => {
+    expect(
+      workdayDetector.isApplicationSubmitted({
+        url: "https://acme.wd1.myworkdayjobs.com/x",
+        document: docWith(
+          "<section><h1>Thank you for your application</h1></section>",
+        ),
+      }),
+    ).toBe(true);
+  });
+  it("ignores bare copy with no Workday structure (M12)", () => {
     expect(
       workdayDetector.isApplicationSubmitted({
         url: "https://acme.wd1.myworkdayjobs.com/x",
         document: docWith("<div>Thank you for your application</div>"),
       }),
-    ).toBe(true);
+    ).toBe(false);
   });
   it("extracts title, tenant company, and JD section", () => {
     const d = docWith(
