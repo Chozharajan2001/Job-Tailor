@@ -15,6 +15,7 @@ import {
 } from "./jobs/search-submit-targets";
 import { resolveTrackerClearTargets } from "./jobs/tracker-clear-targets";
 import { resolveSaveSearchResetTargets } from "./jobs/save-search-reset-targets";
+import { resolveIngestResetTargets } from "./jobs/ingest-reset-targets";
 import { buildCreateWatchPayload, parseWatchType } from "./jobs/watch-payload";
 import { getMutationErrorMessage } from "./jobs/mutation-error-message";
 import {
@@ -438,7 +439,8 @@ export default function JobsPage() {
       return api.post(req.url, req.body);
     },
     onSuccess: (res: any) => {
-      setIngestUrlInput("");
+      const t = resolveIngestResetTargets();
+      setIngestUrlInput(t.ingestUrlInput);
       queryClient.invalidateQueries({ queryKey: ["global-search"] });
       alert(buildIngestSuccessMessage(res.data.job));
     },
