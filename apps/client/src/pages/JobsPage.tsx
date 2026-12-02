@@ -26,6 +26,11 @@ import { buildApplicationPayload } from "./jobs/application-payload";
 import { buildGlobalSearchUrl } from "./jobs/global-search-url";
 import { buildFeedUrl } from "./jobs/feed-url";
 import { buildFeedQueryKey } from "./jobs/feed-query-key";
+import {
+  isGlobalSearchActive,
+  isFeedQueryEnabled,
+  isQualityQueryEnabled,
+} from "./jobs/query-enabled";
 import { getAlertErrorMessage } from "./jobs/alert-error-message";
 import { buildGlobalSearchQueryKey } from "./jobs/global-search-query-key";
 import { resolveSearchRefreshTargets } from "./jobs/search-refresh-targets";
@@ -205,7 +210,7 @@ export default function JobsPage() {
           globalPage,
         }),
       ),
-    enabled: activeSearchTab === "global",
+    enabled: isGlobalSearchActive(activeSearchTab),
   });
   const isSearching = isSearchPending;
   const searchPagination = searchRes?.data?.pagination;
@@ -224,7 +229,7 @@ export default function JobsPage() {
   const { data: watchesRes, refetch: refetchWatches } = useQuery({
     queryKey: ["watches"],
     queryFn: () => api.get<{ watches: any[] }>("/search/watches"),
-    enabled: activeSearchTab === "global",
+    enabled: isGlobalSearchActive(activeSearchTab),
   });
   const watches = watchesRes?.data?.watches || [];
 
@@ -238,7 +243,7 @@ export default function JobsPage() {
     queryKey: buildFeedQueryKey(feedPage),
     queryFn: () =>
       api.get<{ feed: any[]; pagination: any }>(buildFeedUrl(feedPage)),
-    enabled: activeSearchTab === "global" && globalSubTab === "feed",
+    enabled: isFeedQueryEnabled(activeSearchTab, globalSubTab),
   });
   const feedJobs = feedRes?.data?.feed || [];
   const feedPagination = feedRes?.data?.pagination;
@@ -246,14 +251,14 @@ export default function JobsPage() {
   const { data: savedSearchesRes, refetch: refetchSavedSearches } = useQuery({
     queryKey: ["saved-searches"],
     queryFn: () => api.get<{ savedSearches: any[] }>("/search/saved"),
-    enabled: activeSearchTab === "global",
+    enabled: isGlobalSearchActive(activeSearchTab),
   });
   const savedSearches = savedSearchesRes?.data?.savedSearches || [];
 
   const { data: alertsRes, refetch: refetchAlerts } = useQuery({
     queryKey: ["job-alerts"],
     queryFn: () => api.get<{ alerts: any[] }>("/search/alerts"),
-    enabled: activeSearchTab === "global",
+    enabled: isGlobalSearchActive(activeSearchTab),
     refetchInterval: 15000, // Poll alerts every 15s
   });
   const alerts = alertsRes?.data?.alerts || [];
@@ -262,7 +267,7 @@ export default function JobsPage() {
   const { data: analyticsRes, refetch: refetchAnalytics } = useQuery({
     queryKey: ["search-analytics-dashboard"],
     queryFn: () => api.get<any>("/search/analytics/dashboard"),
-    enabled: activeSearchTab === "global" && globalSubTab === "quality",
+    enabled: isQualityQueryEnabled(activeSearchTab, globalSubTab),
   });
   const analyticsData = analyticsRes?.data?.data;
 
@@ -406,7 +411,7 @@ export default function JobsPage() {
   const { data: sourcesRes } = useQuery({
     queryKey: ["search-sources"],
     queryFn: () => api.get<{ sources: any[] }>("/search/sources"),
-    enabled: activeSearchTab === "global",
+    enabled: isGlobalSearchActive(activeSearchTab),
   });
   const searchSources = sourcesRes?.data?.sources || [];
 
