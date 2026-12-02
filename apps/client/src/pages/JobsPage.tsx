@@ -19,6 +19,7 @@ import { resolveJobsList } from "./jobs/jobs-list";
 import { resolveResumesList } from "./jobs/resumes-list";
 import { resolveSearchJobsList } from "./jobs/search-jobs-list";
 import { resolveWatchesList } from "./jobs/watches-list";
+import { resolveFeedList } from "./jobs/feed-list";
 import { resolveSaveSearchResetTargets } from "./jobs/save-search-reset-targets";
 import { resolveIngestResetTargets } from "./jobs/ingest-reset-targets";
 import { resolveWatchResetTargets } from "./jobs/watch-reset-targets";
@@ -297,7 +298,7 @@ export default function JobsPage() {
       api.get<{ feed: any[]; pagination: any }>(buildFeedUrl(feedPage)),
     enabled: isFeedQueryEnabled(activeSearchTab, globalSubTab),
   });
-  const feedJobs = feedRes?.data?.feed || [];
+  const feedJobs = resolveFeedList(feedRes);
   const feedPagination = feedRes?.data?.pagination;
 
   const { data: savedSearchesRes, refetch: refetchSavedSearches } = useQuery({
