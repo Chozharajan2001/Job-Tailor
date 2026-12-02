@@ -44,6 +44,7 @@ import { WATCHES_QUERY_KEY } from "./jobs/watches-query-key";
 import { SAVED_SEARCHES_QUERY_KEY } from "./jobs/saved-searches-query-key";
 import { JOB_ALERTS_QUERY_KEY } from "./jobs/job-alerts-query-key";
 import { SEARCH_ANALYTICS_DASHBOARD_QUERY_KEY } from "./jobs/search-analytics-dashboard-query-key";
+import { JOBS_QUERY_KEY } from "./jobs/jobs-query-key";
 import { ANALYTICS_DASHBOARD_URL } from "./jobs/analytics-dashboard-url";
 import { ALERTS_URL } from "./jobs/alerts-url";
 import { buildApplicationPayload } from "./jobs/application-payload";
@@ -169,7 +170,7 @@ export default function JobsPage() {
       return response.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["jobs"] });
+      queryClient.invalidateQueries({ queryKey: [...JOBS_QUERY_KEY] });
       queryClient.invalidateQueries({ queryKey: ["global-search"] });
       toast.success("Resume attached to job!");
     },
@@ -475,7 +476,7 @@ export default function JobsPage() {
     mutationFn: (job: any) =>
       api.post<{ job: IJob }>(JOBS_URL, buildImportJobPayload(job)),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["jobs"] });
+      queryClient.invalidateQueries({ queryKey: [...JOBS_QUERY_KEY] });
       alert("Job successfully imported to your tracker!");
     },
   });
@@ -493,7 +494,7 @@ export default function JobsPage() {
       attachedResumeId?: string;
     }) => api.post<{ job: IJob }>(JOBS_URL, data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["jobs"] });
+      queryClient.invalidateQueries({ queryKey: [...JOBS_QUERY_KEY] });
       queryClient.invalidateQueries({ queryKey: [...RESUMES_QUERY_KEY] });
       toast.success("Job added successfully!");
       setShowModal(false);
@@ -512,7 +513,7 @@ export default function JobsPage() {
   const parseJDMutation = useMutation({
     mutationFn: (jobId: string) => api.post<IParsedJD>(buildParseJDUrl(jobId)),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["jobs"] });
+      queryClient.invalidateQueries({ queryKey: [...JOBS_QUERY_KEY] });
       toast.success("JD parsed successfully!");
     },
     onError: (error: any) => {
