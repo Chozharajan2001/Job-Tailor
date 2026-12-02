@@ -20,6 +20,7 @@ import {
   buildIngestSuccessMessage,
   buildIngestErrorMessage,
 } from "./jobs/ingest-messages";
+import { buildIngestRequest } from "./jobs/ingest-request";
 import { buildSearchClickPayload } from "./jobs/search-click-payload";
 import { buildFeedbackPayload } from "./jobs/feedback-payload";
 import { buildApplicationPayload } from "./jobs/application-payload";
@@ -418,7 +419,10 @@ export default function JobsPage() {
 
   // ─── Ingest mutations ───────────────────────────────────────
   const ingestUrlMutation = useMutation({
-    mutationFn: (url: string) => api.post("/search/ingest/url", { url }),
+    mutationFn: (url: string) => {
+      const req = buildIngestRequest(url);
+      return api.post(req.url, req.body);
+    },
     onSuccess: (res: any) => {
       setIngestUrlInput("");
       queryClient.invalidateQueries({ queryKey: ["global-search"] });
