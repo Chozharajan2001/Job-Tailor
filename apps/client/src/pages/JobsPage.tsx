@@ -36,6 +36,7 @@ import { SAVED_SEARCHES_URL } from "./jobs/saved-searches-url";
 import { WATCHES_URL } from "./jobs/watches-url";
 import { RESUMES_URL } from "./jobs/resumes-url";
 import { ANALYTICS_DASHBOARD_URL } from "./jobs/analytics-dashboard-url";
+import { ALERTS_URL } from "./jobs/alerts-url";
 import { buildApplicationPayload } from "./jobs/application-payload";
 import { buildGlobalSearchUrl } from "./jobs/global-search-url";
 import { buildFeedUrl } from "./jobs/feed-url";
@@ -270,7 +271,7 @@ export default function JobsPage() {
 
   const { data: alertsRes, refetch: refetchAlerts } = useQuery({
     queryKey: ["job-alerts"],
-    queryFn: () => api.get<{ alerts: any[] }>("/search/alerts"),
+    queryFn: () => api.get<{ alerts: any[] }>(ALERTS_URL),
     enabled: isGlobalSearchActive(activeSearchTab),
     refetchInterval: 15000, // Poll alerts every 15s
   });
