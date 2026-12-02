@@ -1,27 +1,41 @@
-import { Profile, IProfile } from '../models/Profile.model.js';
-import { ApiError } from '../middleware/error-handler.js';
-import { parseResumeText } from './resume-parser.service.js';
-import { PDFParse } from 'pdf-parse';
-import fs from 'fs';
+import { Profile, IProfile } from "../models/Profile.model.js";
+import { ApiError } from "../middleware/error-handler.js";
+import { parseResumeText } from "./resume-parser.service.js";
+import { PDFParse } from "pdf-parse";
+import fs from "fs";
 
 /**
  * Get or create a user's master profile.
  * Every user should have exactly one profile — created on first access.
+ * Uses an atomic upsert so parallel first-access calls cannot race into
+ * two Profile documents (userId is unique).
  */
 export async function getOrCreateProfile(userId: string): Promise<IProfile> {
-  let profile = await Profile.findOne({ userId }).lean<IProfile>().exec();
+  const profile = await Profile.findOneAndUpdate(
+    { userId },
+    {
+      $setOnInsert: {
+        userId,
+        summary: "",
+        skills: [],
+        experience: [],
+        projects: [],
+        education: [],
+        certifications: [],
+        links: {},
+      },
+    },
+    { new: true, upsert: true, runValidators: true },
+  )
+    .lean<IProfile>()
+    .exec();
 
   if (!profile) {
-    profile = await Profile.create({
-      userId,
-      summary: '',
-      skills: [],
-      experience: [],
-      projects: [],
-      education: [],
-      certifications: [],
-      links: {},
-    });
+    throw new ApiError(
+      500,
+      "PROFILE_CREATE_FAILED",
+      "Could not create profile.",
+    );
   }
 
   return profile;
@@ -37,15 +51,24 @@ export async function getFullProfile(userId: string): Promise<IProfile | null> {
 /**
  * Update entire profile (full replace).
  */
-export async function updateProfile(userId: string, updates: Record<string, unknown>): Promise<IProfile> {
+export async function updateProfile(
+  userId: string,
+  updates: Record<string, unknown>,
+): Promise<IProfile> {
   const profile = await Profile.findOneAndUpdate(
     { userId },
     { ...updates },
-    { new: true, runValidators: true }
-  ).lean<IProfile>().exec();
+    { new: true, runValidators: true },
+  )
+    .lean<IProfile>()
+    .exec();
 
   if (!profile) {
-    throw new ApiError(404, 'PROFILE_NOT_FOUND', 'Master profile not found. Create one first.');
+    throw new ApiError(
+      404,
+      "PROFILE_NOT_FOUND",
+      "Master profile not found. Create one first.",
+    );
   }
 
   return profile;
@@ -53,123 +76,177 @@ export async function updateProfile(userId: string, updates: Record<string, unkn
 
 // ─── Skill CRUD ───────────────────────────────────────────────
 
-export async function addSkill(userId: string, skillData: Record<string, unknown>): Promise<IProfile> {
+export async function addSkill(
+  userId: string,
+  skillData: Record<string, unknown>,
+): Promise<IProfile> {
   const profile = await Profile.findOneAndUpdate(
     { userId },
     { $push: { skills: skillData } },
-    { new: true, runValidators: true }
-  ).lean<IProfile>().exec();
+    { new: true, runValidators: true },
+  )
+    .lean<IProfile>()
+    .exec();
 
-  if (!profile) throw new ApiError(404, 'PROFILE_NOT_FOUND', 'Master profile not found.');
+  if (!profile)
+    throw new ApiError(404, "PROFILE_NOT_FOUND", "Master profile not found.");
 
   return profile;
 }
 
-export async function updateSkill(userId: string, skillId: string, updates: Record<string, unknown>): Promise<IProfile | null> {
+export async function updateSkill(
+  userId: string,
+  skillId: string,
+  updates: Record<string, unknown>,
+): Promise<IProfile | null> {
   const setObj = Object.fromEntries(
     Object.entries(updates)
       .filter(([_, v]) => v !== undefined)
-      .map(([k, v]) => [`skills.$.${k}`, v])
+      .map(([k, v]) => [`skills.$.${k}`, v]),
   );
   const result = await Profile.findOneAndUpdate(
-    { userId, 'skills._id': skillId },
+    { userId, "skills._id": skillId },
     { $set: setObj },
-    { new: true }
-  ).lean<IProfile>().exec();
+    { new: true },
+  )
+    .lean<IProfile>()
+    .exec();
 
   return result;
 }
 
-export async function deleteSkill(userId: string, skillId: string): Promise<IProfile> {
+export async function deleteSkill(
+  userId: string,
+  skillId: string,
+): Promise<IProfile> {
   const profile = await Profile.findOneAndUpdate(
     { userId },
     { $pull: { skills: { _id: skillId } } },
-    { new: true }
-  ).lean<IProfile>().exec();
+    { new: true },
+  )
+    .lean<IProfile>()
+    .exec();
 
-  if (!profile) throw new ApiError(404, 'PROFILE_NOT_FOUND', 'Master profile not found.');
+  if (!profile)
+    throw new ApiError(404, "PROFILE_NOT_FOUND", "Master profile not found.");
 
   return profile;
 }
 
 // ─── Experience CRUD ──────────────────────────────────────────
 
-export async function addExperience(userId: string, expData: Record<string, unknown>): Promise<IProfile> {
+export async function addExperience(
+  userId: string,
+  expData: Record<string, unknown>,
+): Promise<IProfile> {
   const profile = await Profile.findOneAndUpdate(
     { userId },
     { $push: { experience: expData } },
-    { new: true, runValidators: true }
-  ).lean<IProfile>().exec();
+    { new: true, runValidators: true },
+  )
+    .lean<IProfile>()
+    .exec();
 
-  if (!profile) throw new ApiError(404, 'PROFILE_NOT_FOUND', 'Master profile not found.');
+  if (!profile)
+    throw new ApiError(404, "PROFILE_NOT_FOUND", "Master profile not found.");
 
   return profile;
 }
 
-export async function updateExperience(userId: string, expId: string, updates: Record<string, unknown>): Promise<IProfile | null> {
+export async function updateExperience(
+  userId: string,
+  expId: string,
+  updates: Record<string, unknown>,
+): Promise<IProfile | null> {
   const setObj = Object.fromEntries(
     Object.entries(updates)
       .filter(([_, v]) => v !== undefined)
-      .map(([k, v]) => [`experience.$.${k}`, v])
+      .map(([k, v]) => [`experience.$.${k}`, v]),
   );
   const result = await Profile.findOneAndUpdate(
-    { userId, 'experience._id': expId },
+    { userId, "experience._id": expId },
     { $set: setObj },
-    { new: true, runValidators: true }
-  ).lean<IProfile>().exec();
+    { new: true, runValidators: true },
+  )
+    .lean<IProfile>()
+    .exec();
 
   return result;
 }
 
-export async function deleteExperience(userId: string, expId: string): Promise<IProfile> {
+export async function deleteExperience(
+  userId: string,
+  expId: string,
+): Promise<IProfile> {
   const profile = await Profile.findOneAndUpdate(
     { userId },
     { $pull: { experience: { _id: expId } } },
-    { new: true }
-  ).lean<IProfile>().exec();
+    { new: true },
+  )
+    .lean<IProfile>()
+    .exec();
 
-  if (!profile) throw new ApiError(404, 'PROFILE_NOT_FOUND', 'Master profile not found.');
+  if (!profile)
+    throw new ApiError(404, "PROFILE_NOT_FOUND", "Master profile not found.");
 
   return profile;
 }
 
 // ─── Project CRUD ─────────────────────────────────────────────
 
-export async function addProject(userId: string, projectData: Record<string, unknown>): Promise<IProfile> {
+export async function addProject(
+  userId: string,
+  projectData: Record<string, unknown>,
+): Promise<IProfile> {
   const profile = await Profile.findOneAndUpdate(
     { userId },
     { $push: { projects: projectData } },
-    { new: true, runValidators: true }
-  ).lean<IProfile>().exec();
+    { new: true, runValidators: true },
+  )
+    .lean<IProfile>()
+    .exec();
 
-  if (!profile) throw new ApiError(404, 'PROFILE_NOT_FOUND', 'Master profile not found.');
+  if (!profile)
+    throw new ApiError(404, "PROFILE_NOT_FOUND", "Master profile not found.");
 
   return profile;
 }
 
-export async function updateProject(userId: string, projectId: string, updates: Record<string, unknown>): Promise<IProfile | null> {
+export async function updateProject(
+  userId: string,
+  projectId: string,
+  updates: Record<string, unknown>,
+): Promise<IProfile | null> {
   const setObj = Object.fromEntries(
     Object.entries(updates)
       .filter(([_, v]) => v !== undefined)
-      .map(([k, v]) => [`projects.$.${k}`, v])
+      .map(([k, v]) => [`projects.$.${k}`, v]),
   );
   const result = await Profile.findOneAndUpdate(
-    { userId, 'projects._id': projectId },
+    { userId, "projects._id": projectId },
     { $set: setObj },
-    { new: true, runValidators: true }
-  ).lean<IProfile>().exec();
+    { new: true, runValidators: true },
+  )
+    .lean<IProfile>()
+    .exec();
 
   return result;
 }
 
-export async function deleteProject(userId: string, projectId: string): Promise<IProfile> {
+export async function deleteProject(
+  userId: string,
+  projectId: string,
+): Promise<IProfile> {
   const profile = await Profile.findOneAndUpdate(
     { userId },
     { $pull: { projects: { _id: projectId } } },
-    { new: true }
-  ).lean<IProfile>().exec();
+    { new: true },
+  )
+    .lean<IProfile>()
+    .exec();
 
-  if (!profile) throw new ApiError(404, 'PROFILE_NOT_FOUND', 'Master profile not found.');
+  if (!profile)
+    throw new ApiError(404, "PROFILE_NOT_FOUND", "Master profile not found.");
 
   return profile;
 }
@@ -179,7 +256,7 @@ export async function deleteProject(userId: string, projectId: string): Promise<
  */
 export async function uploadAndPopulateProfile(
   userId: string,
-  file: Express.Multer.File
+  file: Express.Multer.File,
 ): Promise<IProfile> {
   const dataBuffer = fs.readFileSync(file.path);
   const parser = new PDFParse({ data: dataBuffer });
@@ -187,7 +264,11 @@ export async function uploadAndPopulateProfile(
   const rawText = textResult.text;
 
   if (!rawText || !rawText.trim()) {
-    throw new ApiError(400, 'PDF_EMPTY', 'Could not extract text from the PDF file. Ensure the PDF is not a scanned image.');
+    throw new ApiError(
+      400,
+      "PDF_EMPTY",
+      "Could not extract text from the PDF file. Ensure the PDF is not a scanned image.",
+    );
   }
   // console.log(192, rawText);
   const parsedData = await parseResumeText(rawText);
@@ -195,7 +276,7 @@ export async function uploadAndPopulateProfile(
   const profile = await Profile.findOneAndUpdate(
     { userId },
     {
-      summary: parsedData.summary || '',
+      summary: parsedData.summary || "",
       skills: parsedData.skills || [],
       experience: parsedData.experience || [],
       projects: parsedData.projects || [],
@@ -203,16 +284,22 @@ export async function uploadAndPopulateProfile(
       certifications: parsedData.certifications || [],
       links: parsedData.links || {},
     },
-    { new: true, upsert: true, runValidators: true }
-  ).lean<IProfile>().exec();
+    { new: true, upsert: true, runValidators: true },
+  )
+    .lean<IProfile>()
+    .exec();
 
   // Clean up temp file asynchronously
   fs.unlink(file.path, (err) => {
-    if (err) console.error('Error deleting temp file:', err);
+    if (err) console.error("Error deleting temp file:", err);
   });
 
   if (!profile) {
-    throw new ApiError(500, 'PROFILE_UPDATE_FAILED', 'Failed to update profile.');
+    throw new ApiError(
+      500,
+      "PROFILE_UPDATE_FAILED",
+      "Failed to update profile.",
+    );
   }
 
   return profile;
@@ -220,82 +307,118 @@ export async function uploadAndPopulateProfile(
 
 // ─── Education CRUD ───────────────────────────────────────────
 
-export async function addEducation(userId: string, eduData: Record<string, unknown>): Promise<IProfile> {
+export async function addEducation(
+  userId: string,
+  eduData: Record<string, unknown>,
+): Promise<IProfile> {
   const profile = await Profile.findOneAndUpdate(
     { userId },
     { $push: { education: eduData } },
-    { new: true, runValidators: true }
-  ).lean<IProfile>().exec();
+    { new: true, runValidators: true },
+  )
+    .lean<IProfile>()
+    .exec();
 
-  if (!profile) throw new ApiError(404, 'PROFILE_NOT_FOUND', 'Master profile not found.');
+  if (!profile)
+    throw new ApiError(404, "PROFILE_NOT_FOUND", "Master profile not found.");
 
   return profile;
 }
 
-export async function updateEducation(userId: string, eduId: string, updates: Record<string, unknown>): Promise<IProfile | null> {
+export async function updateEducation(
+  userId: string,
+  eduId: string,
+  updates: Record<string, unknown>,
+): Promise<IProfile | null> {
   const setObj = Object.fromEntries(
     Object.entries(updates)
       .filter(([_, v]) => v !== undefined)
-      .map(([k, v]) => [`education.$.${k}`, v])
+      .map(([k, v]) => [`education.$.${k}`, v]),
   );
   const result = await Profile.findOneAndUpdate(
-    { userId, 'education._id': eduId },
+    { userId, "education._id": eduId },
     { $set: setObj },
-    { new: true, runValidators: true }
-  ).lean<IProfile>().exec();
+    { new: true, runValidators: true },
+  )
+    .lean<IProfile>()
+    .exec();
 
   return result;
 }
 
-export async function deleteEducation(userId: string, eduId: string): Promise<IProfile> {
+export async function deleteEducation(
+  userId: string,
+  eduId: string,
+): Promise<IProfile> {
   const profile = await Profile.findOneAndUpdate(
     { userId },
     { $pull: { education: { _id: eduId } } },
-    { new: true }
-  ).lean<IProfile>().exec();
+    { new: true },
+  )
+    .lean<IProfile>()
+    .exec();
 
-  if (!profile) throw new ApiError(404, 'PROFILE_NOT_FOUND', 'Master profile not found.');
+  if (!profile)
+    throw new ApiError(404, "PROFILE_NOT_FOUND", "Master profile not found.");
 
   return profile;
 }
 
 // ─── Certification CRUD ───────────────────────────────────────
 
-export async function addCertification(userId: string, certData: Record<string, unknown>): Promise<IProfile> {
+export async function addCertification(
+  userId: string,
+  certData: Record<string, unknown>,
+): Promise<IProfile> {
   const profile = await Profile.findOneAndUpdate(
     { userId },
     { $push: { certifications: certData } },
-    { new: true, runValidators: true }
-  ).lean<IProfile>().exec();
+    { new: true, runValidators: true },
+  )
+    .lean<IProfile>()
+    .exec();
 
-  if (!profile) throw new ApiError(404, 'PROFILE_NOT_FOUND', 'Master profile not found.');
+  if (!profile)
+    throw new ApiError(404, "PROFILE_NOT_FOUND", "Master profile not found.");
 
   return profile;
 }
 
-export async function updateCertification(userId: string, certId: string, updates: Record<string, unknown>): Promise<IProfile | null> {
+export async function updateCertification(
+  userId: string,
+  certId: string,
+  updates: Record<string, unknown>,
+): Promise<IProfile | null> {
   const setObj = Object.fromEntries(
     Object.entries(updates)
       .filter(([_, v]) => v !== undefined)
-      .map(([k, v]) => [`certifications.$.${k}`, v])
+      .map(([k, v]) => [`certifications.$.${k}`, v]),
   );
   const result = await Profile.findOneAndUpdate(
-    { userId, 'certifications._id': certId },
+    { userId, "certifications._id": certId },
     { $set: setObj },
-    { new: true, runValidators: true }
-  ).lean<IProfile>().exec();
+    { new: true, runValidators: true },
+  )
+    .lean<IProfile>()
+    .exec();
 
   return result;
 }
 
-export async function deleteCertification(userId: string, certId: string): Promise<IProfile> {
+export async function deleteCertification(
+  userId: string,
+  certId: string,
+): Promise<IProfile> {
   const profile = await Profile.findOneAndUpdate(
     { userId },
     { $pull: { certifications: { _id: certId } } },
-    { new: true }
-  ).lean<IProfile>().exec();
+    { new: true },
+  )
+    .lean<IProfile>()
+    .exec();
 
-  if (!profile) throw new ApiError(404, 'PROFILE_NOT_FOUND', 'Master profile not found.');
+  if (!profile)
+    throw new ApiError(404, "PROFILE_NOT_FOUND", "Master profile not found.");
 
   return profile;
 }

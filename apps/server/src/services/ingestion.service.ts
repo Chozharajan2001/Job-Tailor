@@ -179,7 +179,10 @@ export class IngestionService {
       return duplicate;
     }
 
-    // 7. Persist new canonical job
+    // 7. Persist new canonical job. Two concurrent ingestJob calls can both
+    // miss findDuplicate and then collide on the unique dedupeKey — that is
+    // the M8 revival path: fetch the winner and treat it as a duplicate
+    // instead of surfacing E11000.
     const confidence =
       input.sourceType === "manual_paste"
         ? 1.0
@@ -188,34 +191,49 @@ export class IngestionService {
           : input.rawHtmlSnapshot
             ? 0.8
             : 0.4;
-    const canonicalJob = await CanonicalJob.create({
-      sourceId: source?._id,
-      sourceName:
-        source?.name ||
-        (input.sourceType === "manual_paste"
-          ? "Manual Paste Ingest"
-          : input.sourceType === "api_connector"
-            ? input.sourceName
-            : "Public URL Ingest"),
-      sourceUrl,
-      companyName,
-      jobTitle,
-      location,
-      workType,
-      employmentType,
-      salaryRange: undefined,
-      postedDate: input.postedDate || new Date(),
-      applyUrl,
-      description,
-      structuredJD: input.structuredJD,
-      rawHtmlSnapshot: input.rawHtmlSnapshot,
-      extractionConfidence: confidence,
-      dedupeKey,
-      descriptionHash,
-      firstSeenAt: new Date(),
-      lastSeenAt: new Date(),
-      isActive: true,
-    });
+    let canonicalJob;
+    try {
+      canonicalJob = await CanonicalJob.create({
+        sourceId: source?._id,
+        sourceName:
+          source?.name ||
+          (input.sourceType === "manual_paste"
+            ? "Manual Paste Ingest"
+            : input.sourceType === "api_connector"
+              ? input.sourceName
+              : "Public URL Ingest"),
+        sourceUrl,
+        companyName,
+        jobTitle,
+        location,
+        workType,
+        employmentType,
+        salaryRange: undefined,
+        postedDate: input.postedDate || new Date(),
+        applyUrl,
+        description,
+        structuredJD: input.structuredJD,
+        rawHtmlSnapshot: input.rawHtmlSnapshot,
+        extractionConfidence: confidence,
+        dedupeKey,
+        descriptionHash,
+        firstSeenAt: new Date(),
+        lastSeenAt: new Date(),
+        isActive: true,
+      });
+    } catch (err) {
+      const code = (err as { code?: number })?.code;
+      if (code === 11000) {
+        const winner = await CanonicalJob.findOne({ dedupeKey });
+        if (winner) {
+          winner.lastSeenAt = new Date();
+          winner.isActive = true;
+          await winner.save();
+          return winner;
+        }
+      }
+      throw err;
+    }
 
     // 8. Dispatch alerts for new canonical job
     AlertDispatcherService.dispatchAlertsForJob(canonicalJob).catch((err) => {

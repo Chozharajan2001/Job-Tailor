@@ -295,6 +295,7 @@ export default function TrackerPage() {
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery("")}
+                aria-label="Clear search"
                 className="absolute inset-y-0 right-3 flex items-center text-gray-400 hover:text-gray-600 text-sm font-bold"
               >
                 &times;
@@ -509,14 +510,17 @@ function ApplicationCard({
     >
       <div className="flex items-start justify-between mb-2">
         <div className="min-w-0 flex-1 flex gap-2 items-start">
-          <div
+          <button
+            type="button"
             {...listeners}
             {...attributes}
+            aria-label={`Drag ${app.jobId.jobTitle} to reorder`}
+            title="Drag to reorder (keyboard: use Move to menu)"
             className="cursor-grab active:cursor-grabbing p-1 -mt-1 -ml-1 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded shrink-0"
             onClick={(e) => e.stopPropagation()}
           >
             <GripVertical className="w-3.5 h-3.5" />
-          </div>
+          </button>
           <div className="min-w-0 flex-1">
             <h4 className="font-semibold text-sm truncate">
               {app.jobId.jobTitle}
@@ -534,6 +538,9 @@ function ApplicationCard({
               e.stopPropagation();
               setShowMenu(!showMenu);
             }}
+            aria-label={`Change status for ${app.jobId.jobTitle}`}
+            aria-expanded={showMenu}
+            aria-haspopup="menu"
             className="text-gray-400 hover:text-gray-600 p-0.5 cursor-pointer"
           >
             <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
@@ -682,6 +689,7 @@ function ApplicationDetailModal({
           )}
           <button
             onClick={onClose}
+            aria-label="Close details"
             className="text-gray-400 hover:text-gray-600 text-xl cursor-pointer"
           >
             &times;

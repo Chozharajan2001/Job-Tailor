@@ -89,6 +89,39 @@ describe("Job CRUD & Controller operations integration tests", () => {
     expect(resData.data.job.jobTitle).toBe("Software Engineer");
   });
 
+  it("persists savedAt through the HTTP createJob path (H4)", async () => {
+    const req = {
+      user: { userId: testUserId },
+      body: {
+        companyName: "H4 Corp",
+        jobTitle: "H4 Engineer",
+        location: "Remote",
+        workType: "remote",
+        employmentType: "full-time",
+        jdRawText: "We are looking for a Node.js developer.",
+      },
+    } as any;
+
+    let resData: any = null;
+    const res = {
+      status: (code: number) => {
+        expect(code).toBe(201);
+        return res;
+      },
+      json: (data: any) => {
+        resData = data;
+      },
+    } as any;
+
+    await jobController.createJob(req, res);
+
+    expect(resData.success).toBe(true);
+    expect(resData.data.job.savedAt).toBeDefined();
+    const jobId = resData.data.job._id.toString();
+    const reloaded = await Job.findById(jobId).lean();
+    expect(reloaded?.savedAt).toBeInstanceOf(Date);
+  });
+
   it("should read, update, list and delete job records successfully", async () => {
     // 1. Setup seed job
     const job = await Job.create({
