@@ -39,6 +39,7 @@ import { buildTrustRequest } from "./jobs/trust-request";
 import { getAlertErrorMessage } from "./jobs/alert-error-message";
 import { buildAttachResumeRequest } from "./jobs/attach-resume-request";
 import { buildQuickATSRequest } from "./jobs/quick-ats-request";
+import { buildParseJDUrl } from "./jobs/parse-jd-url";
 import { buildGlobalSearchQueryKey } from "./jobs/global-search-query-key";
 import { resolveSearchRefreshTargets } from "./jobs/search-refresh-targets";
 import { TrackerWorkspace } from "../components/jobs/TrackerWorkspace";
@@ -477,7 +478,7 @@ export default function JobsPage() {
 
   // ─── Parse JD Mutation ───────────────────────────────────────
   const parseJDMutation = useMutation({
-    mutationFn: (jobId: string) => api.post<IParsedJD>(`/jobs/${jobId}/parse`),
+    mutationFn: (jobId: string) => api.post<IParsedJD>(buildParseJDUrl(jobId)),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["jobs"] });
       toast.success("JD parsed successfully!");
