@@ -21,6 +21,7 @@ import { resolveAddSourceCloseTargets } from "./jobs/add-source-close-targets";
 import { resolveJobModalCloseTargets } from "./jobs/job-modal-close-targets";
 import { resolveApplicationModalCloseTargets } from "./jobs/application-modal-close-targets";
 import { resolveUploadModalCloseTargets } from "./jobs/upload-modal-close-targets";
+import { resolveQuickATSModalCloseTargets } from "./jobs/quick-ats-modal-close-targets";
 import { buildCreateWatchPayload, parseWatchType } from "./jobs/watch-payload";
 import { getMutationErrorMessage } from "./jobs/mutation-error-message";
 import {
@@ -818,7 +819,10 @@ export default function JobsPage() {
         creatingSource={createSourceMutation.isPending}
         showQuickATSModal={showQuickATSModal}
         quickATSMutation={quickATSMutation}
-        onCloseQuickATS={() => setShowQuickATSModal(false)}
+        onCloseQuickATS={() => {
+          const t = resolveQuickATSModalCloseTargets();
+          setShowQuickATSModal(t.showQuickATSModal);
+        }}
       />
     </div>
   );
