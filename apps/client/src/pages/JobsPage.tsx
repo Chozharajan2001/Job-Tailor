@@ -13,6 +13,7 @@ import {
   resolveSearchSubmitTargets,
   shouldShowSaveSearch,
 } from "./jobs/search-submit-targets";
+import { resolveTrackerClearTargets } from "./jobs/tracker-clear-targets";
 import { TrackerWorkspace } from "../components/jobs/TrackerWorkspace";
 import { GlobalSearchWorkspace } from "../components/jobs/GlobalSearchWorkspace";
 import { JobsModals } from "../components/jobs/JobsModals";
@@ -650,9 +651,10 @@ export default function JobsPage() {
             onSelectJob={setSelectedJobId}
             onAddFirst={() => setShowModal(true)}
             onClearFilters={() => {
-              setSearchQuery("");
-              setStatusFilter("all");
-              setWorkTypeFilter("all");
+              const t = resolveTrackerClearTargets();
+              setSearchQuery(t.searchQuery);
+              setStatusFilter(t.statusFilter);
+              setWorkTypeFilter(t.workTypeFilter);
             }}
             selectedJob={selectedJob}
             parsing={parseJDMutation.isPending}
