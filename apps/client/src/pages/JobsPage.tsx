@@ -58,6 +58,7 @@ import { SEARCH_ANALYTICS_DASHBOARD_QUERY_KEY } from "./jobs/search-analytics-da
 import { JOBS_QUERY_KEY } from "./jobs/jobs-query-key";
 import { GLOBAL_SEARCH_INVALIDATION_KEY } from "./jobs/global-search-invalidation-key";
 import { APPLICATIONS_INVALIDATION_KEY } from "./jobs/applications-invalidation-key";
+import { FEED_INVALIDATION_KEY } from "./jobs/feed-invalidation-key";
 import { ANALYTICS_DASHBOARD_URL } from "./jobs/analytics-dashboard-url";
 import { ALERTS_URL } from "./jobs/alerts-url";
 import { buildApplicationPayload } from "./jobs/application-payload";
@@ -173,7 +174,7 @@ export default function JobsPage() {
       queryClient.invalidateQueries({
         queryKey: [...GLOBAL_SEARCH_INVALIDATION_KEY],
       });
-      queryClient.invalidateQueries({ queryKey: ["feed"] });
+      queryClient.invalidateQueries({ queryKey: [...FEED_INVALIDATION_KEY] });
       toast.success("Marked as still hiring");
     },
   });
