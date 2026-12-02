@@ -23,6 +23,7 @@ import { resolveApplicationModalCloseTargets } from "./jobs/application-modal-cl
 import { resolveUploadModalCloseTargets } from "./jobs/upload-modal-close-targets";
 import { resolveQuickATSModalCloseTargets } from "./jobs/quick-ats-modal-close-targets";
 import { resolveSaveSearchCloseTargets } from "./jobs/save-search-close-targets";
+import { resolveSaveSearchOpenTargets } from "./jobs/save-search-open-targets";
 import { buildCreateWatchPayload, parseWatchType } from "./jobs/watch-payload";
 import { getMutationErrorMessage } from "./jobs/mutation-error-message";
 import {
@@ -654,7 +655,10 @@ export default function JobsPage() {
             submittedQuery,
             submittedLocation,
           )}
-          onSaveSearch={() => setShowSaveSearchModal(true)}
+          onSaveSearch={() => {
+            const t = resolveSaveSearchOpenTargets();
+            setShowSaveSearchModal(t.showSaveSearchModal);
+          }}
           onSearch={() => {
             const t = resolveSearchSubmitTargets(
               globalSearchInput,
