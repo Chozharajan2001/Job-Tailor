@@ -45,6 +45,7 @@ import {
 import { buildTrustRequest } from "./jobs/trust-request";
 import { getAlertErrorMessage } from "./jobs/alert-error-message";
 import { buildAttachResumeRequest } from "./jobs/attach-resume-request";
+import { buildApplicationsRequest } from "./jobs/applications-request";
 import { buildCleanupRequest } from "./jobs/cleanup-request";
 import { buildQuickATSRequest } from "./jobs/quick-ats-request";
 import { buildParseJDUrl } from "./jobs/parse-jd-url";
@@ -509,8 +510,14 @@ export default function JobsPage() {
 
   // ─── Create Application Mutation ────────────────────────────
   const createAppMutation = useMutation({
-    mutationFn: (data: { jobId: string; resumeId?: string; status?: string }) =>
-      api.post("/applications", data),
+    mutationFn: (data: {
+      jobId: string;
+      resumeId?: string;
+      status?: string;
+    }) => {
+      const req = buildApplicationsRequest(data);
+      return api.post(req.url, req.body);
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["applications"] });
       queryClient.invalidateQueries({
