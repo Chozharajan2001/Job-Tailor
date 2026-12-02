@@ -8,6 +8,7 @@ import { IParsedJD, IJob, IResume } from "./jobs/jobs-shared";
 import { filterAndSortJobs, selectJobById } from "./jobs/job-filters";
 import { buildImportJobPayload } from "./jobs/import-payload";
 import { resolveSavedSearchTargets } from "./jobs/saved-search-targets";
+import { findMatchingAlert } from "./jobs/matching-alert";
 import { TrackerWorkspace } from "../components/jobs/TrackerWorkspace";
 import { GlobalSearchWorkspace } from "../components/jobs/GlobalSearchWorkspace";
 import { JobsModals } from "../components/jobs/JobsModals";
@@ -604,9 +605,7 @@ export default function JobsPage() {
           onViewFeedJob={handleViewSearchJob}
           onImportFeedJob={(job) => {
             importToTrackerMutation.mutate(job);
-            const matchingAlert = alerts.find(
-              (a) => a.canonicalJobId?._id === job._id,
-            );
+            const matchingAlert = findMatchingAlert(alerts, job._id);
             if (matchingAlert) {
               markAlertReadMutation.mutate(matchingAlert._id);
             }
