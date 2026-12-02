@@ -21,6 +21,7 @@ import {
   buildIngestErrorMessage,
 } from "./jobs/ingest-messages";
 import { buildSearchClickPayload } from "./jobs/search-click-payload";
+import { buildFeedbackPayload } from "./jobs/feedback-payload";
 import { TrackerWorkspace } from "../components/jobs/TrackerWorkspace";
 import { GlobalSearchWorkspace } from "../components/jobs/GlobalSearchWorkspace";
 import { JobsModals } from "../components/jobs/JobsModals";
@@ -107,10 +108,10 @@ export default function JobsPage() {
 
   const stillHiringMutation = useMutation({
     mutationFn: (canonicalJobId: string) =>
-      api.post("/search/feedback", {
-        canonicalJobId,
-        interactionType: "still_hiring",
-      }),
+      api.post(
+        "/search/feedback",
+        buildFeedbackPayload(canonicalJobId, "still_hiring"),
+      ),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["global-search"] });
       queryClient.invalidateQueries({ queryKey: ["feed"] });
@@ -689,16 +690,10 @@ export default function JobsPage() {
           onClose={() => setSelectedSearchJob(null)}
           onStillHiring={(id) => stillHiringMutation.mutate(id)}
           onReportDead={(id) =>
-            submitFeedbackMutation.mutate({
-              canonicalJobId: id,
-              interactionType: "flag_expired",
-            })
+            submitFeedbackMutation.mutate(buildFeedbackPayload(id, "dead"))
           }
           onReportSpam={(id) =>
-            submitFeedbackMutation.mutate({
-              canonicalJobId: id,
-              interactionType: "flag_spam",
-            })
+            submitFeedbackMutation.mutate(buildFeedbackPayload(id, "spam"))
           }
           onImport={(job) => {
             importToTrackerMutation.mutate(job);
