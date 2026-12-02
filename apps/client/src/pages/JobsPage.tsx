@@ -20,6 +20,7 @@ import {
   buildIngestSuccessMessage,
   buildIngestErrorMessage,
 } from "./jobs/ingest-messages";
+import { buildSearchClickPayload } from "./jobs/search-click-payload";
 import { TrackerWorkspace } from "../components/jobs/TrackerWorkspace";
 import { GlobalSearchWorkspace } from "../components/jobs/GlobalSearchWorkspace";
 import { JobsModals } from "../components/jobs/JobsModals";
@@ -60,13 +61,12 @@ export default function JobsPage() {
 
   const [selectedSearchJob, setSelectedSearchJob] = useState<any | null>(null);
   const handleViewSearchJob = (job: any) => {
-    if (!job) return;
+    const payload = buildSearchClickPayload(job);
+    if (!payload) return;
     setSelectedSearchJob(job);
-    api
-      .post("/search/analytics/click", { canonicalJobId: job._id })
-      .catch((err) => {
-        console.error("Failed to log search query click:", err);
-      });
+    api.post("/search/analytics/click", payload).catch((err) => {
+      console.error("Failed to log search query click:", err);
+    });
   };
   const [saveSearchName, setSaveSearchName] = useState("");
   const [showSaveSearchModal, setShowSaveSearchModal] = useState(false);
