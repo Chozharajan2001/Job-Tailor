@@ -15,6 +15,7 @@ import { RegisterSourceModal } from "../components/jobs/RegisterSourceModal";
 import { SaveSearchModal } from "../components/jobs/SaveSearchModal";
 import { QuickATSCheckModal } from "../components/jobs/QuickATSCheckModal";
 import { MatchAlertsPanel } from "../components/jobs/MatchAlertsPanel";
+import { WorkspaceTabs } from "../components/jobs/WorkspaceTabs";
 import { TrackerJobList } from "../components/jobs/TrackerJobList";
 import { CuratedFeedList } from "../components/jobs/CuratedFeedList";
 import { SearchResultsList } from "../components/jobs/SearchResultsList";
@@ -558,29 +559,12 @@ export default function JobsPage() {
 
   return (
     <div className="p-8 max-w-7xl mx-auto space-y-6">
-      {/* Sliding Tab Selector */}
-      <div className="flex border-b border-gray-200 bg-gray-50/50 p-1.5 rounded-xl">
-        <button
-          onClick={() => setActiveSearchTab("tracker")}
-          className={`flex-1 py-2.5 text-center font-bold transition-all rounded-lg cursor-pointer text-sm ${
-            activeSearchTab === "tracker"
-              ? "bg-white text-primary shadow-sm"
-              : "text-gray-500 hover:text-gray-700"
-          }`}
-        >
-          🗂️ My Tracker ({jobs.length})
-        </button>
-        <button
-          onClick={() => setActiveSearchTab("global")}
-          className={`flex-1 py-2.5 text-center font-bold transition-all rounded-lg cursor-pointer text-sm ${
-            activeSearchTab === "global"
-              ? "bg-white text-primary shadow-sm"
-              : "text-gray-500 hover:text-gray-700"
-          }`}
-        >
-          🔍 Global Job Search
-        </button>
-      </div>
+      {/* Sliding Tab Selector (extracted: WorkspaceTabs) */}
+      <WorkspaceTabs
+        activeTab={activeSearchTab}
+        trackerCount={jobs.length}
+        onChange={setActiveSearchTab}
+      />
 
       {activeSearchTab === "global" ? (
         <div className="space-y-6">

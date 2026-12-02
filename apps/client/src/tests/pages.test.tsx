@@ -111,7 +111,7 @@ describe("High-churn page gates (render + one interaction)", () => {
     expect(await screen.findByText("Seeded Backend Role")).toBeInTheDocument();
 
     // Interaction gate: the Global Job Search tab reveals its sub-tabs.
-    fireEvent.click(screen.getByRole("button", { name: /Global Job Search/i }));
+    fireEvent.click(screen.getByRole("tab", { name: /Global Job Search/i }));
     expect(await screen.findByText(/Curated Feed/i)).toBeInTheDocument();
   });
 
