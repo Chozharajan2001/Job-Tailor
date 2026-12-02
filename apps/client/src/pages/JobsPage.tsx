@@ -7,18 +7,10 @@ import { sanitizeUrl } from "../lib/sanitizeUrl";
 import { queryKeys } from "../lib/queryKeys";
 import { IParsedJD, IJob, IResume } from "./jobs/jobs-shared";
 import { TrackerWorkspace } from "../components/jobs/TrackerWorkspace";
+import { GlobalSearchWorkspace } from "../components/jobs/GlobalSearchWorkspace";
 import { JobsModals } from "../components/jobs/JobsModals";
-import { MatchAlertsPanel } from "../components/jobs/MatchAlertsPanel";
 import { SearchJobDetailModal } from "../components/jobs/SearchJobDetailModal";
 import { WorkspaceTabs } from "../components/jobs/WorkspaceTabs";
-import { CuratedFeedList } from "../components/jobs/CuratedFeedList";
-import { SearchResultsList } from "../components/jobs/SearchResultsList";
-import { GlobalSearchFilters } from "../components/jobs/GlobalSearchFilters";
-import { DiscoverSubTabs } from "../components/jobs/DiscoverSubTabs";
-import { CrawlerForm } from "../components/jobs/CrawlerForm";
-import { SavedSearchesPanel } from "../components/jobs/SavedSearchesPanel";
-import { WatchesPanel } from "../components/jobs/WatchesPanel";
-import { QualityDashboard } from "../components/jobs/QualityDashboard";
 
 export default function JobsPage() {
   const queryClient = useQueryClient();
@@ -559,170 +551,109 @@ export default function JobsPage() {
       />
 
       {activeSearchTab === "global" ? (
-        <div className="space-y-6">
-          {/* Global Search Header */}
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-xl font-bold">Global Job Search</h2>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                Discover, crawl, and index job postings across public careers
-                web pages.
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {/* Left Column: URL Crawling & Saved Searches */}
-            <div className="space-y-4">
-              {/* Job Match Alerts (extracted: MatchAlertsPanel) */}
-              <MatchAlertsPanel
-                alerts={alerts}
-                dismissingAll={dismissAllAlertsMutation.isPending}
-                onDismissAll={() => dismissAllAlertsMutation.mutate()}
-                onView={handleViewSearchJob}
-                onDismiss={(id) => markAlertReadMutation.mutate(id)}
-                onImport={(job, alertId) => {
-                  importToTrackerMutation.mutate(job);
-                  markAlertReadMutation.mutate(alertId);
-                }}
-              />
-
-              {/* Crawler Form (extracted: CrawlerForm) */}
-              <CrawlerForm
-                ingestUrlInput={ingestUrlInput}
-                onIngestUrlChange={setIngestUrlInput}
-                pending={ingestUrlMutation.isPending}
-                onSubmit={() => ingestUrlMutation.mutate(ingestUrlInput)}
-              />
-
-              {/* Saved Alert criteria (extracted: SavedSearchesPanel) */}
-              <SavedSearchesPanel
-                savedSearches={savedSearches}
-                onRunSearch={(s) => {
-                  setGlobalSearchInput(s.query || "");
-                  setGlobalLocationInput(s.filters?.location || "");
-                  setGlobalWorkType(s.filters?.workType || "all");
-                  setSubmittedQuery(s.query || "");
-                  setSubmittedLocation(s.filters?.location || "");
-                  setGlobalPage(1);
-                }}
-                onToggleAlerts={(id, inAppEnabled) =>
-                  toggleAlertSubscriptionMutation.mutate({ id, inAppEnabled })
-                }
-                onDelete={(id) => deleteSavedSearchMutation.mutate(id)}
-              />
-
-              {/* Keyword Watches Panel (extracted: WatchesPanel) */}
-              <WatchesPanel
-                watches={watches}
-                newWatchValue={newWatchValue}
-                onNewWatchValueChange={setNewWatchValue}
-                newWatchType={newWatchType}
-                onNewWatchTypeChange={(v) =>
-                  setNewWatchType(v as "company" | "title")
-                }
-                creating={createWatchMutation.isPending}
-                onCreate={() =>
-                  createWatchMutation.mutate({
-                    type: newWatchType,
-                    value: newWatchValue,
-                  })
-                }
-                onToggle={(id, isEnabled) =>
-                  toggleWatchMutation.mutate({ id, isEnabled })
-                }
-                onDelete={(id) => deleteWatchMutation.mutate(id)}
-              />
-            </div>
-
-            {/* Right Column: Keyword Search & Filter results */}
-            <div className="lg:col-span-2 space-y-4">
-              {/* Discover Feed vs Search Index Sub-tabs (extracted: DiscoverSubTabs) */}
-              <DiscoverSubTabs
-                globalSubTab={globalSubTab}
-                onChange={setGlobalSubTab}
-              />
-
-              {globalSubTab === "search" && (
-                <>
-                  {/* Query filters (extracted: GlobalSearchFilters) */}
-                  <GlobalSearchFilters
-                    globalSearchInput={globalSearchInput}
-                    onSearchInputChange={setGlobalSearchInput}
-                    globalLocationInput={globalLocationInput}
-                    onLocationChange={setGlobalLocationInput}
-                    globalWorkType={globalWorkType}
-                    onWorkTypeChange={setGlobalWorkType}
-                    globalEmploymentType={globalEmploymentType}
-                    onEmploymentTypeChange={setGlobalEmploymentType}
-                    globalSalaryMin={globalSalaryMin}
-                    onSalaryMinChange={setGlobalSalaryMin}
-                    globalSortBy={globalSortBy}
-                    onSortByChange={setGlobalSortBy}
-                    globalHideGhosts={globalHideGhosts}
-                    onHideGhostsChange={setGlobalHideGhosts}
-                    showSaveSearch={!!(submittedQuery || submittedLocation)}
-                    onSaveSearch={() => setShowSaveSearchModal(true)}
-                    onSearch={() => {
-                      setSubmittedQuery(globalSearchInput);
-                      setSubmittedLocation(globalLocationInput);
-                      setGlobalPage(1);
-                    }}
-                  />
-
-                  {/* Crawled Results Feed (extracted: SearchResultsList) */}
-                  <SearchResultsList
-                    isSearching={isSearching}
-                    submittedQuery={submittedQuery}
-                    submittedLocation={submittedLocation}
-                    searchJobsList={searchJobsList}
-                    searchPagination={searchPagination}
-                    globalPage={globalPage}
-                    onPageChange={setGlobalPage}
-                    onView={handleViewSearchJob}
-                    onImport={(job) => importToTrackerMutation.mutate(job)}
-                    importing={importToTrackerMutation.isPending}
-                    onStillHiring={(id) => stillHiringMutation.mutate(id)}
-                  />
-                </>
-              )}
-
-              {globalSubTab === "feed" && (
-                <CuratedFeedList
-                  isFeedPending={isFeedPending}
-                  feedJobs={feedJobs}
-                  feedPagination={feedPagination}
-                  feedPage={feedPage}
-                  onPageChange={setFeedPage}
-                  onView={handleViewSearchJob}
-                  onImport={(job) => {
-                    importToTrackerMutation.mutate(job);
-                    const matchingAlert = alerts.find(
-                      (a: any) => a.canonicalJobId?._id === job._id,
-                    );
-                    if (matchingAlert) {
-                      markAlertReadMutation.mutate(matchingAlert._id);
-                    }
-                  }}
-                  importing={importToTrackerMutation.isPending}
-                  onStillHiring={(id) => stillHiringMutation.mutate(id)}
-                />
-              )}
-
-              {globalSubTab === "quality" && (
-                <QualityDashboard
-                  analyticsData={analyticsData}
-                  verifying={runCleanupMutation.isPending}
-                  onVerifyLinks={() => runCleanupMutation.mutate()}
-                  onRegisterSource={() => setShowAddSourceModal(true)}
-                  onTrustOverride={({ id, trustScore }) =>
-                    updateTrustMutation.mutate({ id, trustScore })
-                  }
-                />
-              )}
-            </div>
-          </div>
-        </div>
+        <GlobalSearchWorkspace
+          alerts={alerts}
+          dismissingAll={dismissAllAlertsMutation.isPending}
+          onDismissAll={() => dismissAllAlertsMutation.mutate()}
+          onViewAlert={handleViewSearchJob}
+          onDismissAlert={(id) => markAlertReadMutation.mutate(id)}
+          onImportAlert={(job, alertId) => {
+            importToTrackerMutation.mutate(job);
+            markAlertReadMutation.mutate(alertId);
+          }}
+          ingestUrlInput={ingestUrlInput}
+          onIngestUrlChange={setIngestUrlInput}
+          ingesting={ingestUrlMutation.isPending}
+          onIngestSubmit={() => ingestUrlMutation.mutate(ingestUrlInput)}
+          savedSearches={savedSearches}
+          onRunSavedSearch={(s) => {
+            setGlobalSearchInput(s.query || "");
+            setGlobalLocationInput(s.filters?.location || "");
+            setGlobalWorkType(s.filters?.workType || "all");
+            setSubmittedQuery(s.query || "");
+            setSubmittedLocation(s.filters?.location || "");
+            setGlobalPage(1);
+          }}
+          onToggleSavedSearchAlerts={(id, inAppEnabled) =>
+            toggleAlertSubscriptionMutation.mutate({ id, inAppEnabled })
+          }
+          onDeleteSavedSearch={(id) => deleteSavedSearchMutation.mutate(id)}
+          watches={watches}
+          newWatchValue={newWatchValue}
+          onNewWatchValueChange={setNewWatchValue}
+          newWatchType={newWatchType}
+          onNewWatchTypeChange={(v) =>
+            setNewWatchType(v as "company" | "title")
+          }
+          creatingWatch={createWatchMutation.isPending}
+          onCreateWatch={() =>
+            createWatchMutation.mutate({
+              type: newWatchType,
+              value: newWatchValue,
+            })
+          }
+          onToggleWatch={(id, isEnabled) =>
+            toggleWatchMutation.mutate({ id, isEnabled })
+          }
+          onDeleteWatch={(id) => deleteWatchMutation.mutate(id)}
+          globalSubTab={globalSubTab}
+          onSubTabChange={setGlobalSubTab}
+          globalSearchInput={globalSearchInput}
+          onSearchInputChange={setGlobalSearchInput}
+          globalLocationInput={globalLocationInput}
+          onLocationChange={setGlobalLocationInput}
+          globalWorkType={globalWorkType}
+          onWorkTypeChange={setGlobalWorkType}
+          globalEmploymentType={globalEmploymentType}
+          onEmploymentTypeChange={setGlobalEmploymentType}
+          globalSalaryMin={globalSalaryMin}
+          onSalaryMinChange={setGlobalSalaryMin}
+          globalSortBy={globalSortBy}
+          onSortByChange={setGlobalSortBy}
+          globalHideGhosts={globalHideGhosts}
+          onHideGhostsChange={setGlobalHideGhosts}
+          showSaveSearch={!!(submittedQuery || submittedLocation)}
+          onSaveSearch={() => setShowSaveSearchModal(true)}
+          onSearch={() => {
+            setSubmittedQuery(globalSearchInput);
+            setSubmittedLocation(globalLocationInput);
+            setGlobalPage(1);
+          }}
+          isSearching={isSearching}
+          submittedQuery={submittedQuery}
+          submittedLocation={submittedLocation}
+          searchJobsList={searchJobsList}
+          searchPagination={searchPagination}
+          globalPage={globalPage}
+          onGlobalPageChange={setGlobalPage}
+          onViewSearchJob={handleViewSearchJob}
+          onImportSearchJob={(job) => importToTrackerMutation.mutate(job)}
+          importing={importToTrackerMutation.isPending}
+          onStillHiringSearch={(id) => stillHiringMutation.mutate(id)}
+          isFeedPending={isFeedPending}
+          feedJobs={feedJobs}
+          feedPagination={feedPagination}
+          feedPage={feedPage}
+          onFeedPageChange={setFeedPage}
+          onViewFeedJob={handleViewSearchJob}
+          onImportFeedJob={(job) => {
+            importToTrackerMutation.mutate(job);
+            const matchingAlert = alerts.find(
+              (a) => a.canonicalJobId?._id === job._id,
+            );
+            if (matchingAlert) {
+              markAlertReadMutation.mutate(matchingAlert._id);
+            }
+          }}
+          onStillHiringFeed={(id) => stillHiringMutation.mutate(id)}
+          analyticsData={analyticsData}
+          verifying={runCleanupMutation.isPending}
+          onVerifyLinks={() => runCleanupMutation.mutate()}
+          onRegisterSource={() => setShowAddSourceModal(true)}
+          onTrustOverride={({ id, trustScore }) =>
+            updateTrustMutation.mutate({ id, trustScore })
+          }
+        />
       ) : (
         <>
           {/* Tracker workspace (extracted: TrackerWorkspace = filter bar + job list + detail pane) */}
