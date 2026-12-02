@@ -22,6 +22,7 @@ import {
 } from "./jobs/ingest-messages";
 import { buildIngestRequest } from "./jobs/ingest-request";
 import { buildWatchToggleRequest } from "./jobs/watch-toggle-request";
+import { buildCreateWatchRequest } from "./jobs/create-watch-request";
 import { buildWatchDeleteUrl } from "./jobs/watch-delete-url";
 import { buildAlertSubscriptionRequest } from "./jobs/alert-subscription-request";
 import { buildAlertReadUrl } from "./jobs/alert-read-url";
@@ -307,8 +308,10 @@ export default function JobsPage() {
 
   // Watch Mutations
   const createWatchMutation = useMutation({
-    mutationFn: (params: { type: "company" | "title"; value: string }) =>
-      api.post("/search/watches", params),
+    mutationFn: (params: { type: "company" | "title"; value: string }) => {
+      const req = buildCreateWatchRequest(params.type, params.value);
+      return api.post(req.url, req.body);
+    },
     onSuccess: () => {
       refetchWatches();
       if (globalSubTab === "feed") refetchFeed();
