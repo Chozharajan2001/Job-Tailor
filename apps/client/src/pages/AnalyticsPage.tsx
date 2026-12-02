@@ -7,6 +7,10 @@ import {
   FunnelChart,
   PerformanceChart,
 } from "../components/analytics/AnalyticsCharts";
+import {
+  TopSkillsPanel,
+  SkillGapsPanel,
+} from "../components/analytics/SkillsPanels";
 
 // Local alias kept to minimize churn in component prop types below
 type DashboardData = AnalyticsOverview;
@@ -77,109 +81,13 @@ export default function AnalyticsPage() {
         <PerformanceChart data={performanceData} />
       </div>
 
-      {/* Skills Analysis */}
+      {/* Skills Analysis (extracted: SkillsPanels with match/gap tooltips) */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Top Skills */}
-        <div className="bg-white rounded-xl border p-6 shadow-sm">
-          <h2 className="font-semibold mb-4 flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-green-500"></span> Top
-            Matching Skills
-          </h2>
-          {d?.topMatchingSkills && d.topMatchingSkills.length > 0 ? (
-            <div className="space-y-2.5">
-              {(() => {
-                const maxSkillCount = Math.max(
-                  ...d.topMatchingSkills.map((item) =>
-                    typeof item === "string" ? 1 : item.count,
-                  ),
-                  1,
-                );
-                return d.topMatchingSkills.map((item, i) => {
-                  const skill = typeof item === "string" ? item : item.skill;
-                  const count = typeof item === "string" ? 1 : item.count;
-                  const pct =
-                    maxSkillCount > 0
-                      ? Math.max(15, (count / maxSkillCount) * 100)
-                      : 0;
-                  return (
-                    <div key={skill} className="flex items-center gap-3">
-                      <span
-                        className="w-24 text-sm font-medium truncate text-gray-700"
-                        title={skill}
-                      >
-                        {skill}
-                      </span>
-                      <div className="flex-1 h-6 bg-gray-100 rounded-full overflow-hidden relative">
-                        <div
-                          className="h-full bg-gradient-to-r from-green-400 to-green-600 rounded-full transition-all"
-                          style={{ width: `${pct}%` }}
-                        />
-                        <span className="absolute inset-y-0 right-3 flex items-center text-[10px] font-bold text-gray-700">
-                          {count} {count === 1 ? "match" : "matches"}
-                        </span>
-                      </div>
-                    </div>
-                  );
-                });
-              })()}
-            </div>
-          ) : (
-            <p className="text-center text-sm text-muted-foreground py-8">
-              Generate resumes to see skill matching data.
-            </p>
-          )}
-        </div>
+        <TopSkillsPanel skills={d?.topMatchingSkills ?? []} />
 
         {/* Skill Gaps */}
-        <div className="bg-white rounded-xl border p-6 shadow-sm">
-          <h2 className="font-semibold mb-4 flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-red-500"></span> Common
-            Skill Gaps
-          </h2>
-          {d?.commonGaps && d.commonGaps.length > 0 ? (
-            <div className="space-y-2.5">
-              {(() => {
-                const maxGapCount = Math.max(
-                  ...d.commonGaps.map((item) =>
-                    typeof item === "string" ? 1 : item.count,
-                  ),
-                  1,
-                );
-                return d.commonGaps.map((item, i) => {
-                  const gap = typeof item === "string" ? item : item.skill;
-                  const count = typeof item === "string" ? 1 : item.count;
-                  const pct =
-                    maxGapCount > 0
-                      ? Math.max(15, (count / maxGapCount) * 100)
-                      : 0;
-                  return (
-                    <div key={gap} className="flex items-center gap-3">
-                      <span
-                        className="w-24 text-sm font-medium truncate text-red-700"
-                        title={gap}
-                      >
-                        {gap}
-                      </span>
-                      <div className="flex-1 h-6 bg-red-50 rounded-full overflow-hidden relative">
-                        <div
-                          className="h-full bg-gradient-to-r from-orange-400 to-red-500 rounded-full transition-all"
-                          style={{ width: `${pct}%` }}
-                        />
-                        <span className="absolute inset-y-0 right-3 flex items-center text-[10px] font-bold text-red-950">
-                          Missing in {count} {count === 1 ? "JD" : "JDs"}
-                        </span>
-                      </div>
-                    </div>
-                  );
-                });
-              })()}
-            </div>
-          ) : (
-            <p className="text-center text-sm text-muted-foreground py-8">
-              No gaps detected — your profile covers most JDs!
-            </p>
-          )}
-        </div>
+        <SkillGapsPanel gaps={d?.commonGaps ?? []} />
       </div>
 
       {/* Insights / Recommendations */}
