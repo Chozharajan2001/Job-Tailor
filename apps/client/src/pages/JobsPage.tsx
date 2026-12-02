@@ -25,6 +25,7 @@ import { buildFeedbackPayload } from "./jobs/feedback-payload";
 import { buildApplicationPayload } from "./jobs/application-payload";
 import { buildGlobalSearchUrl } from "./jobs/global-search-url";
 import { buildFeedUrl } from "./jobs/feed-url";
+import { resolveSearchRefreshTargets } from "./jobs/search-refresh-targets";
 import { TrackerWorkspace } from "../components/jobs/TrackerWorkspace";
 import { GlobalSearchWorkspace } from "../components/jobs/GlobalSearchWorkspace";
 import { JobsModals } from "../components/jobs/JobsModals";
@@ -343,8 +344,9 @@ export default function JobsPage() {
       alert("Feedback submitted. Thank you for keeping search quality high!");
       setSelectedSearchJob(null);
       refetchSearch();
-      if (globalSubTab === "feed") refetchFeed();
-      if (globalSubTab === "quality") refetchAnalytics();
+      const t = resolveSearchRefreshTargets(globalSubTab);
+      if (t.refetchFeed) refetchFeed();
+      if (t.refetchAnalytics) refetchAnalytics();
     },
     onError: (err: any) => {
       alert(err.response?.data?.error?.message || "Failed to submit feedback.");
@@ -356,8 +358,9 @@ export default function JobsPage() {
     onSuccess: () => {
       alert("Verification scanner completed successfully!");
       refetchSearch();
-      if (globalSubTab === "feed") refetchFeed();
-      if (globalSubTab === "quality") refetchAnalytics();
+      const t = resolveSearchRefreshTargets(globalSubTab);
+      if (t.refetchFeed) refetchFeed();
+      if (t.refetchAnalytics) refetchAnalytics();
     },
     onError: (err: any) => {
       alert(
