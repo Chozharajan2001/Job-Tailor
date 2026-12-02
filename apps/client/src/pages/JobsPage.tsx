@@ -6,7 +6,7 @@ import { toast } from "react-hot-toast";
 import { sanitizeUrl } from "../lib/sanitizeUrl";
 import { queryKeys } from "../lib/queryKeys";
 import { IParsedJD, IJob, IResume } from "./jobs/jobs-shared";
-import { filterAndSortJobs } from "./jobs/job-filters";
+import { filterAndSortJobs, selectJobById } from "./jobs/job-filters";
 import { TrackerWorkspace } from "../components/jobs/TrackerWorkspace";
 import { GlobalSearchWorkspace } from "../components/jobs/GlobalSearchWorkspace";
 import { JobsModals } from "../components/jobs/JobsModals";
@@ -511,9 +511,7 @@ export default function JobsPage() {
     sortBy,
   });
 
-  const selectedJob = selectedJobId
-    ? jobs.find((j) => j._id === selectedJobId)
-    : null;
+  const selectedJob = selectJobById(jobs, selectedJobId);
 
   return (
     <div className="p-8 max-w-7xl mx-auto space-y-6">

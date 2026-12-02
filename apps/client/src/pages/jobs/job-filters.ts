@@ -51,3 +51,16 @@ export function filterAndSortJobs(
     return 0;
   });
 }
+
+/**
+ * JobsPage selection extraction. Pure helper: jobs + id in, job or null
+ * out. Verbatim logic from the page (find by _id, null when unselected
+ * or missing). No state, no effects.
+ */
+export function selectJobById(
+  jobs: IJob[],
+  selectedJobId: string | null,
+): IJob | null {
+  if (!selectedJobId) return null;
+  return jobs.find((j) => j._id === selectedJobId) ?? null;
+}

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { filterAndSortJobs } from "../pages/jobs/job-filters";
+import { filterAndSortJobs, selectJobById } from "../pages/jobs/job-filters";
 import type { IJob } from "../pages/jobs/jobs-shared";
 
 function job(over: Partial<IJob> = {}): IJob {
@@ -86,5 +86,15 @@ describe("filterAndSortJobs extraction", () => {
         sortBy: "title",
       }).map((j) => j._id),
     ).toEqual(["a", "b"]);
+  });
+});
+
+describe("selectJobById extraction", () => {
+  it("returns the matching job and null when missing", () => {
+    const jobs = [job({ _id: "1" }), job({ _id: "2" })];
+    expect(selectJobById(jobs, "2")?._id).toBe("2");
+    expect(selectJobById(jobs, null)).toBeNull();
+    expect(selectJobById(jobs, "nope")).toBeNull();
+    expect(selectJobById([], "1")).toBeNull();
   });
 });
