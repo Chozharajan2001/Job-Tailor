@@ -14,6 +14,7 @@ import {
   shouldShowSaveSearch,
 } from "./jobs/search-submit-targets";
 import { resolveTrackerClearTargets } from "./jobs/tracker-clear-targets";
+import { resolveSaveSearchResetTargets } from "./jobs/save-search-reset-targets";
 import { buildCreateWatchPayload, parseWatchType } from "./jobs/watch-payload";
 import { getMutationErrorMessage } from "./jobs/mutation-error-message";
 import {
@@ -451,8 +452,9 @@ export default function JobsPage() {
       api.post(SAVED_SEARCHES_URL, data),
     onSuccess: () => {
       refetchSavedSearches();
-      setShowSaveSearchModal(false);
-      setSaveSearchName("");
+      const t = resolveSaveSearchResetTargets();
+      setShowSaveSearchModal(t.showSaveSearchModal);
+      setSaveSearchName(t.saveSearchName);
       alert("Search alert saved successfully!");
     },
   });
