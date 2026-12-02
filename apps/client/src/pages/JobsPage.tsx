@@ -16,6 +16,7 @@ import {
 import { resolveTrackerClearTargets } from "./jobs/tracker-clear-targets";
 import { resolveSaveSearchResetTargets } from "./jobs/save-search-reset-targets";
 import { resolveIngestResetTargets } from "./jobs/ingest-reset-targets";
+import { resolveWatchResetTargets } from "./jobs/watch-reset-targets";
 import { buildCreateWatchPayload, parseWatchType } from "./jobs/watch-payload";
 import { getMutationErrorMessage } from "./jobs/mutation-error-message";
 import {
@@ -327,7 +328,8 @@ export default function JobsPage() {
     onSuccess: () => {
       refetchWatches();
       if (globalSubTab === "feed") refetchFeed();
-      setNewWatchValue("");
+      const t = resolveWatchResetTargets();
+      setNewWatchValue(t.newWatchValue);
     },
     onError: (err: any) => {
       alert(getAlertErrorMessage(err, "Failed to add watch keyword."));
