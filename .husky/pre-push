@@ -1,0 +1,8 @@
+# Run gitleaks on push when the binary is available.
+# Missing binary (fresh clone, no install) warns and passes — CI secret-scan
+# job remains the enforcement point, this hook is a fast local tripwire.
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks detect --source . --config gitleaks.toml --redact --verbose
+else
+  echo "gitleaks not installed — skipping local secret scan (CI will scan)."
+fi
