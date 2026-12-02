@@ -29,6 +29,7 @@ import { buildAlertReadUrl } from "./jobs/alert-read-url";
 import { buildSavedSearchDeleteUrl } from "./jobs/saved-search-delete-url";
 import { buildAnalyticsClickRequest } from "./jobs/analytics-click-request";
 import { buildFeedbackPayload } from "./jobs/feedback-payload";
+import { FEEDBACK_URL } from "./jobs/feedback-url";
 import { buildApplicationPayload } from "./jobs/application-payload";
 import { buildGlobalSearchUrl } from "./jobs/global-search-url";
 import { buildFeedUrl } from "./jobs/feed-url";
@@ -134,7 +135,7 @@ export default function JobsPage() {
   const stillHiringMutation = useMutation({
     mutationFn: (canonicalJobId: string) =>
       api.post(
-        "/search/feedback",
+        FEEDBACK_URL,
         buildFeedbackPayload(canonicalJobId, "still_hiring"),
       ),
     onSuccess: () => {
@@ -347,7 +348,7 @@ export default function JobsPage() {
       canonicalJobId: string;
       interactionType: "flag_expired" | "flag_spam";
       feedbackComment?: string;
-    }) => api.post("/search/feedback", params),
+    }) => api.post(FEEDBACK_URL, params),
     onSuccess: () => {
       alert("Feedback submitted. Thank you for keeping search quality high!");
       setSelectedSearchJob(null);
