@@ -5,6 +5,7 @@ import { Download, FileText, Plus, GripVertical } from "lucide-react";
 import CreateApplicationModal from "../components/CreateApplicationModal";
 import ConfirmDialog from "../components/ConfirmDialog";
 import { Modal } from "../components/ui/Modal";
+import { StatusMenu } from "../components/tracker/StatusMenu";
 import {
   DndContext,
   useDraggable,
@@ -481,7 +482,6 @@ function ApplicationCard({
   onStatusChange: (s: string) => void;
   columns: typeof KANBAN_COLUMNS;
 }) {
-  const [showMenu, setShowMenu] = useState(false);
   const { attributes, listeners, setNodeRef, transform, isDragging } =
     useDraggable({
       id: app._id,
@@ -505,7 +505,6 @@ function ApplicationCard({
       }`}
       onClick={() => {
         onClick();
-        setShowMenu(false);
       }}
     >
       <div className="flex items-start justify-between mb-2">
@@ -531,43 +530,13 @@ function ApplicationCard({
           </div>
         </div>
 
-        {/* Quick Status Change Menu */}
-        <div className="relative ml-2 shrink-0">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              setShowMenu(!showMenu);
-            }}
-            aria-label={`Change status for ${app.jobId.jobTitle}`}
-            aria-expanded={showMenu}
-            aria-haspopup="menu"
-            className="text-gray-400 hover:text-gray-600 p-0.5 cursor-pointer"
-          >
-            <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-              <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z" />
-            </svg>
-          </button>
-          {showMenu && (
-            <div
-              className="absolute right-0 top-6 bg-white border rounded-lg shadow-xl z-10 py-1 min-w-[140px]"
-              onClick={(e) => e.stopPropagation()}
-            >
-              {columns.map((col) => (
-                <button
-                  key={col.key}
-                  disabled={col.key === currentStatus}
-                  onClick={() => {
-                    onStatusChange(col.key);
-                    setShowMenu(false);
-                  }}
-                  className={`block w-full text-left px-3 py-1.5 text-sm cursor-pointer hover:bg-gray-50 ${col.key === currentStatus ? "font-medium text-primary bg-primary/5 cursor-default" : ""}`}
-                >
-                  Move to {col.label}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
+        {/* Quick Status Change Menu — keyboard path lives in StatusMenu */}
+        <StatusMenu
+          jobTitle={app.jobId.jobTitle}
+          currentStatus={currentStatus}
+          columns={columns}
+          onStatusChange={onStatusChange}
+        />
       </div>
 
       {/* Card Meta */}
