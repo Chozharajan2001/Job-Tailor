@@ -18,6 +18,7 @@ import { resolveTrackerSearchClearTargets } from "./jobs/tracker-search-clear-ta
 import { resolveJobsList } from "./jobs/jobs-list";
 import { resolveResumesList } from "./jobs/resumes-list";
 import { resolveSearchJobsList } from "./jobs/search-jobs-list";
+import { resolveWatchesList } from "./jobs/watches-list";
 import { resolveSaveSearchResetTargets } from "./jobs/save-search-reset-targets";
 import { resolveIngestResetTargets } from "./jobs/ingest-reset-targets";
 import { resolveWatchResetTargets } from "./jobs/watch-reset-targets";
@@ -282,7 +283,7 @@ export default function JobsPage() {
     queryFn: () => api.get<{ watches: any[] }>(WATCHES_URL),
     enabled: isGlobalSearchActive(activeSearchTab),
   });
-  const watches = watchesRes?.data?.watches || [];
+  const watches = resolveWatchesList(watchesRes);
 
   // Feed query
   const [feedPage, setFeedPage] = useState(1);
