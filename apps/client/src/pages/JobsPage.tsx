@@ -30,6 +30,7 @@ import { buildSavedSearchDeleteUrl } from "./jobs/saved-search-delete-url";
 import { buildAnalyticsClickRequest } from "./jobs/analytics-click-request";
 import { buildFeedbackPayload } from "./jobs/feedback-payload";
 import { FEEDBACK_URL } from "./jobs/feedback-url";
+import { SOURCES_URL } from "./jobs/sources-url";
 import { buildApplicationPayload } from "./jobs/application-payload";
 import { buildGlobalSearchUrl } from "./jobs/global-search-url";
 import { buildFeedUrl } from "./jobs/feed-url";
@@ -402,7 +403,7 @@ export default function JobsPage() {
       extractionStrategy: "html_metadata" | "json_ld" | "manual_input";
       trustScore?: number;
     }) => {
-      const response = await api.post("/search/sources", data);
+      const response = await api.post(SOURCES_URL, data);
       return response.data;
     },
     onSuccess: () => {
@@ -417,7 +418,7 @@ export default function JobsPage() {
 
   const { data: sourcesRes } = useQuery({
     queryKey: ["search-sources"],
-    queryFn: () => api.get<{ sources: any[] }>("/search/sources"),
+    queryFn: () => api.get<{ sources: any[] }>(SOURCES_URL),
     enabled: isGlobalSearchActive(activeSearchTab),
   });
   const searchSources = sourcesRes?.data?.sources || [];
