@@ -6,6 +6,7 @@ import { toast } from "react-hot-toast";
 import { sanitizeUrl } from "../lib/sanitizeUrl";
 import { queryKeys } from "../lib/queryKeys";
 import { IParsedJD, IJob, IResume } from "./jobs/jobs-shared";
+import { filterAndSortJobs } from "./jobs/job-filters";
 import { TrackerWorkspace } from "../components/jobs/TrackerWorkspace";
 import { GlobalSearchWorkspace } from "../components/jobs/GlobalSearchWorkspace";
 import { JobsModals } from "../components/jobs/JobsModals";
@@ -502,39 +503,12 @@ export default function JobsPage() {
     },
   });
 
-  // ─── Filter & Sort Logic ────────────────────────────────────
-  const filteredJobs = jobs.filter((job) => {
-    const matchesSearch =
-      job.companyName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      job.jobTitle.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (job.location &&
-        job.location.toLowerCase().includes(searchQuery.toLowerCase()));
-
-    const matchesStatus = statusFilter === "all" || job.status === statusFilter;
-    const matchesWorkType =
-      workTypeFilter === "all" || job.workType === workTypeFilter;
-
-    return matchesSearch && matchesStatus && matchesWorkType;
-  });
-
-  const sortedJobs = [...filteredJobs].sort((a, b) => {
-    if (sortBy === "newest") {
-      return (
-        new Date(b.savedAt || 0).getTime() - new Date(a.savedAt || 0).getTime()
-      );
-    }
-    if (sortBy === "oldest") {
-      return (
-        new Date(a.savedAt || 0).getTime() - new Date(b.savedAt || 0).getTime()
-      );
-    }
-    if (sortBy === "company") {
-      return a.companyName.localeCompare(b.companyName);
-    }
-    if (sortBy === "title") {
-      return a.jobTitle.localeCompare(b.jobTitle);
-    }
-    return 0;
+  // ─── Filter & Sort Logic (extracted: filterAndSortJobs) ───
+  const sortedJobs = filterAndSortJobs(jobs, {
+    searchQuery,
+    statusFilter,
+    workTypeFilter,
+    sortBy,
   });
 
   const selectedJob = selectedJobId
