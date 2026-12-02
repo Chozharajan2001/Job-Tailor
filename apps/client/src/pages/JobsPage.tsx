@@ -26,6 +26,7 @@ import { resolveUploadModalCloseTargets } from "./jobs/upload-modal-close-target
 import { resolveQuickATSModalCloseTargets } from "./jobs/quick-ats-modal-close-targets";
 import { resolveQuickATSModalOpenTargets } from "./jobs/quick-ats-modal-open-targets";
 import { resolveAttachResumeTargets } from "./jobs/attach-resume-targets";
+import { resolveParseJobTargets } from "./jobs/parse-job-targets";
 import { resolveSaveSearchCloseTargets } from "./jobs/save-search-close-targets";
 import { resolveSaveSearchOpenTargets } from "./jobs/save-search-open-targets";
 import { resolveAddSourceOpenTargets } from "./jobs/add-source-open-targets";
@@ -742,9 +743,10 @@ export default function JobsPage() {
             parsing={parseJDMutation.isPending}
             attaching={attachResumeMutation.isPending}
             resumes={resumes}
-            onParse={() =>
-              selectedJob && parseJDMutation.mutate(selectedJob._id)
-            }
+            onParse={() => {
+              const t = resolveParseJobTargets(selectedJob);
+              if (t) parseJDMutation.mutate(t.jobId);
+            }}
             onCreateApplication={() => {
               const t = resolveApplicationModalOpenTargets(selectedJob);
               if (!t) return;
