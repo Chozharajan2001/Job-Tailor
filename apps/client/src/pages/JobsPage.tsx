@@ -20,6 +20,7 @@ import { resolveResumesList } from "./jobs/resumes-list";
 import { resolveSearchJobsList } from "./jobs/search-jobs-list";
 import { resolveWatchesList } from "./jobs/watches-list";
 import { resolveFeedList } from "./jobs/feed-list";
+import { resolveSavedSearchesList } from "./jobs/saved-searches-list";
 import { resolveSaveSearchResetTargets } from "./jobs/save-search-reset-targets";
 import { resolveIngestResetTargets } from "./jobs/ingest-reset-targets";
 import { resolveWatchResetTargets } from "./jobs/watch-reset-targets";
@@ -306,7 +307,7 @@ export default function JobsPage() {
     queryFn: () => api.get<{ savedSearches: any[] }>(SAVED_SEARCHES_URL),
     enabled: isGlobalSearchActive(activeSearchTab),
   });
-  const savedSearches = savedSearchesRes?.data?.savedSearches || [];
+  const savedSearches = resolveSavedSearchesList(savedSearchesRes);
 
   const { data: alertsRes, refetch: refetchAlerts } = useQuery({
     queryKey: [...JOB_ALERTS_QUERY_KEY],
