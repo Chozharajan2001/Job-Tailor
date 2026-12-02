@@ -31,6 +31,7 @@ import { buildAnalyticsClickRequest } from "./jobs/analytics-click-request";
 import { buildFeedbackPayload } from "./jobs/feedback-payload";
 import { FEEDBACK_URL } from "./jobs/feedback-url";
 import { SOURCES_URL } from "./jobs/sources-url";
+import { JOBS_URL } from "./jobs/jobs-url";
 import { buildApplicationPayload } from "./jobs/application-payload";
 import { buildGlobalSearchUrl } from "./jobs/global-search-url";
 import { buildFeedUrl } from "./jobs/feed-url";
@@ -166,7 +167,7 @@ export default function JobsPage() {
   const { data: jobsRes, isLoading } = useQuery({
     queryKey: queryKeys.jobs.list({ page: 1, limit: 50 }),
     queryFn: () =>
-      api.get<{ jobs: IJob[]; pagination: unknown }>("/jobs", {
+      api.get<{ jobs: IJob[]; pagination: unknown }>(JOBS_URL, {
         limit: 50,
         page: 1,
       }),
@@ -452,7 +453,7 @@ export default function JobsPage() {
 
   const importToTrackerMutation = useMutation({
     mutationFn: (job: any) =>
-      api.post<{ job: IJob }>("/jobs", buildImportJobPayload(job)),
+      api.post<{ job: IJob }>(JOBS_URL, buildImportJobPayload(job)),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["jobs"] });
       alert("Job successfully imported to your tracker!");
@@ -470,7 +471,7 @@ export default function JobsPage() {
       jdRawText: string;
       jobLink?: string;
       attachedResumeId?: string;
-    }) => api.post<{ job: IJob }>("/jobs", data),
+    }) => api.post<{ job: IJob }>(JOBS_URL, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["jobs"] });
       queryClient.invalidateQueries({ queryKey: ["resumes"] });
