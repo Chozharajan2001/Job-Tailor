@@ -1,18 +1,13 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "../services/api";
-import ResumeUploadModal from "../components/ResumeUploadModal";
 import { Link } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { sanitizeUrl } from "../lib/sanitizeUrl";
 import { queryKeys } from "../lib/queryKeys";
 import { IParsedJD, IJob, IResume } from "./jobs/jobs-shared";
 import { JobDetailPanel } from "../components/jobs/JobDetailPanel";
-import { JDPasteModal } from "../components/jobs/JDPasteModal";
-import { CreateApplicationFromJobModal } from "../components/jobs/CreateApplicationFromJobModal";
-import { RegisterSourceModal } from "../components/jobs/RegisterSourceModal";
-import { SaveSearchModal } from "../components/jobs/SaveSearchModal";
-import { QuickATSCheckModal } from "../components/jobs/QuickATSCheckModal";
+import { JobsModals } from "../components/jobs/JobsModals";
 import { MatchAlertsPanel } from "../components/jobs/MatchAlertsPanel";
 import { SearchJobDetailModal } from "../components/jobs/SearchJobDetailModal";
 import { WorkspaceTabs } from "../components/jobs/WorkspaceTabs";
@@ -822,66 +817,42 @@ export default function JobsPage() {
         />
       )}
 
-      {/* Save Search Modal */}
-      {showSaveSearchModal && (
-        <SaveSearchModal
-          name={saveSearchName}
-          onNameChange={setSaveSearchName}
-          query={submittedQuery}
-          location={submittedLocation}
-          workType={globalWorkType}
-          mutation={saveSearchMutation}
-          onClose={() => setShowSaveSearchModal(false)}
-        />
-      )}
-
-      {/* JD Paste Modal */}
-      {showModal && (
-        <JDPasteModal
-          onSubmit={(data) => createJobMutation.mutate(data)}
-          isLoading={createJobMutation.isPending}
-          onClose={() => setShowModal(false)}
-        />
-      )}
-
-      {/* Create Application Modal */}
-      {showApplicationModal && selectedJob && (
-        <CreateApplicationFromJobModal
-          job={selectedJob}
-          resumes={resumes}
-          onSubmit={(data) =>
-            createAppMutation.mutate({ ...data, jobId: selectedJob._id })
-          }
-          isLoading={createAppMutation.isPending}
-          onClose={() => setShowApplicationModal(false)}
-        />
-      )}
-
-      {/* Resume Upload Modal */}
-      {showUploadModal && (
-        <ResumeUploadModal
-          onClose={() => setShowUploadModal(false)}
-          onSuccess={(pdfUrl) => {
-            console.log("Resume uploaded:", pdfUrl);
-          }}
-        />
-      )}
-
-      {/* Register Source Modal */}
-      {showAddSourceModal && (
-        <RegisterSourceModal
-          onClose={() => setShowAddSourceModal(false)}
-          onSubmit={(data) => createSourceMutation.mutate(data)}
-          isLoading={createSourceMutation.isPending}
-        />
-      )}
-      {/* Quick ATS Preview Modal */}
-      {showQuickATSModal && (
-        <QuickATSCheckModal
-          mutation={quickATSMutation}
-          onClose={() => setShowQuickATSModal(false)}
-        />
-      )}
+      {/* All six dialogs (extracted: JobsModals) */}
+      <JobsModals
+        showSaveSearchModal={showSaveSearchModal}
+        saveSearchName={saveSearchName}
+        onSaveSearchNameChange={setSaveSearchName}
+        submittedQuery={submittedQuery}
+        submittedLocation={submittedLocation}
+        globalWorkType={globalWorkType}
+        saveSearchMutation={saveSearchMutation}
+        onCloseSaveSearch={() => setShowSaveSearchModal(false)}
+        showJDPasteModal={showModal}
+        onSubmitJob={(data) => createJobMutation.mutate(data)}
+        creatingJob={createJobMutation.isPending}
+        onCloseJDPaste={() => setShowModal(false)}
+        showApplicationModal={showApplicationModal}
+        selectedJob={selectedJob}
+        resumes={resumes}
+        onSubmitApplication={(data) =>
+          selectedJob &&
+          createAppMutation.mutate({ ...data, jobId: selectedJob._id })
+        }
+        creatingApplication={createAppMutation.isPending}
+        onCloseApplication={() => setShowApplicationModal(false)}
+        showUploadModal={showUploadModal}
+        onCloseUpload={() => setShowUploadModal(false)}
+        onUploadSuccess={(pdfUrl) => {
+          console.log("Resume uploaded:", pdfUrl);
+        }}
+        showAddSourceModal={showAddSourceModal}
+        onCloseAddSource={() => setShowAddSourceModal(false)}
+        onSubmitSource={(data) => createSourceMutation.mutate(data)}
+        creatingSource={createSourceMutation.isPending}
+        showQuickATSModal={showQuickATSModal}
+        quickATSMutation={quickATSMutation}
+        onCloseQuickATS={() => setShowQuickATSModal(false)}
+      />
     </div>
   );
 }

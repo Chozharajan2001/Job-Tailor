@@ -40,6 +40,7 @@ export function SaveSearchModal({
         <p className="font-bold text-sm">Save Search Alert</p>
         <button
           onClick={onClose}
+          aria-label="Close"
           className="text-gray-400 hover:text-gray-600 text-sm font-bold leading-none"
         >
           &times;
