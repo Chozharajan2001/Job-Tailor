@@ -22,6 +22,7 @@ import { resolveJobModalCloseTargets } from "./jobs/job-modal-close-targets";
 import { resolveApplicationModalCloseTargets } from "./jobs/application-modal-close-targets";
 import { resolveUploadModalCloseTargets } from "./jobs/upload-modal-close-targets";
 import { resolveQuickATSModalCloseTargets } from "./jobs/quick-ats-modal-close-targets";
+import { resolveSaveSearchCloseTargets } from "./jobs/save-search-close-targets";
 import { buildCreateWatchPayload, parseWatchType } from "./jobs/watch-payload";
 import { getMutationErrorMessage } from "./jobs/mutation-error-message";
 import {
@@ -779,7 +780,10 @@ export default function JobsPage() {
         submittedLocation={submittedLocation}
         globalWorkType={globalWorkType}
         saveSearchMutation={saveSearchMutation}
-        onCloseSaveSearch={() => setShowSaveSearchModal(false)}
+        onCloseSaveSearch={() => {
+          const t = resolveSaveSearchCloseTargets();
+          setShowSaveSearchModal(t.showSaveSearchModal);
+        }}
         showJDPasteModal={showModal}
         onSubmitJob={(data) => createJobMutation.mutate(data)}
         creatingJob={createJobMutation.isPending}
