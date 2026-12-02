@@ -17,6 +17,7 @@ import { resolveTrackerClearTargets } from "./jobs/tracker-clear-targets";
 import { resolveSaveSearchResetTargets } from "./jobs/save-search-reset-targets";
 import { resolveIngestResetTargets } from "./jobs/ingest-reset-targets";
 import { resolveWatchResetTargets } from "./jobs/watch-reset-targets";
+import { resolveAddSourceCloseTargets } from "./jobs/add-source-close-targets";
 import { buildCreateWatchPayload, parseWatchType } from "./jobs/watch-payload";
 import { getMutationErrorMessage } from "./jobs/mutation-error-message";
 import {
@@ -434,7 +435,8 @@ export default function JobsPage() {
         queryKey: [...SEARCH_SOURCES_QUERY_KEY],
       });
       refetchAnalytics();
-      setShowAddSourceModal(false);
+      const t = resolveAddSourceCloseTargets();
+      setShowAddSourceModal(t.showAddSourceModal);
     },
     onError: (err: any) => {
       alert(getAlertErrorMessage(err, "Failed to register source"));
@@ -791,7 +793,10 @@ export default function JobsPage() {
           console.log("Resume uploaded:", pdfUrl);
         }}
         showAddSourceModal={showAddSourceModal}
-        onCloseAddSource={() => setShowAddSourceModal(false)}
+        onCloseAddSource={() => {
+          const t = resolveAddSourceCloseTargets();
+          setShowAddSourceModal(t.showAddSourceModal);
+        }}
         onSubmitSource={(data) => createSourceMutation.mutate(data)}
         creatingSource={createSourceMutation.isPending}
         showQuickATSModal={showQuickATSModal}
