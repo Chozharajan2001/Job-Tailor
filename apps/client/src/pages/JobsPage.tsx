@@ -38,6 +38,7 @@ import { JOBS_URL } from "./jobs/jobs-url";
 import { SAVED_SEARCHES_URL } from "./jobs/saved-searches-url";
 import { WATCHES_URL } from "./jobs/watches-url";
 import { RESUMES_URL } from "./jobs/resumes-url";
+import { RESUMES_QUERY_KEY } from "./jobs/resumes-query-key";
 import { ANALYTICS_DASHBOARD_URL } from "./jobs/analytics-dashboard-url";
 import { ALERTS_URL } from "./jobs/alerts-url";
 import { buildApplicationPayload } from "./jobs/application-payload";
@@ -185,7 +186,7 @@ export default function JobsPage() {
 
   // ─── Fetch Resumes for dropdown ─────────────────────────────
   const { data: resumesRes } = useQuery({
-    queryKey: ["resumes"],
+    queryKey: [...RESUMES_QUERY_KEY],
     queryFn: () => api.get<{ resumes: IResume[] }>(RESUMES_URL),
   });
   const resumes = resumesRes?.data?.resumes || [];
@@ -486,7 +487,7 @@ export default function JobsPage() {
     }) => api.post<{ job: IJob }>(JOBS_URL, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["jobs"] });
-      queryClient.invalidateQueries({ queryKey: ["resumes"] });
+      queryClient.invalidateQueries({ queryKey: [...RESUMES_QUERY_KEY] });
       toast.success("Job added successfully!");
       setShowModal(false);
     },
