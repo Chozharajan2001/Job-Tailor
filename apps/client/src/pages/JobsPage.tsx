@@ -25,6 +25,7 @@ import { buildFeedbackPayload } from "./jobs/feedback-payload";
 import { buildApplicationPayload } from "./jobs/application-payload";
 import { buildGlobalSearchUrl } from "./jobs/global-search-url";
 import { buildFeedUrl } from "./jobs/feed-url";
+import { buildFeedQueryKey } from "./jobs/feed-query-key";
 import { getAlertErrorMessage } from "./jobs/alert-error-message";
 import { buildGlobalSearchQueryKey } from "./jobs/global-search-query-key";
 import { resolveSearchRefreshTargets } from "./jobs/search-refresh-targets";
@@ -234,7 +235,7 @@ export default function JobsPage() {
     refetch: refetchFeed,
     isPending: isFeedPending,
   } = useQuery({
-    queryKey: ["job-feed", feedPage],
+    queryKey: buildFeedQueryKey(feedPage),
     queryFn: () =>
       api.get<{ feed: any[]; pagination: any }>(buildFeedUrl(feedPage)),
     enabled: activeSearchTab === "global" && globalSubTab === "feed",
