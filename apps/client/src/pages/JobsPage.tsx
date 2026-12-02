@@ -25,6 +25,7 @@ import { buildFeedbackPayload } from "./jobs/feedback-payload";
 import { buildApplicationPayload } from "./jobs/application-payload";
 import { buildGlobalSearchUrl } from "./jobs/global-search-url";
 import { buildFeedUrl } from "./jobs/feed-url";
+import { getAlertErrorMessage } from "./jobs/alert-error-message";
 import { buildGlobalSearchQueryKey } from "./jobs/global-search-query-key";
 import { resolveSearchRefreshTargets } from "./jobs/search-refresh-targets";
 import { TrackerWorkspace } from "../components/jobs/TrackerWorkspace";
@@ -309,9 +310,7 @@ export default function JobsPage() {
       setNewWatchValue("");
     },
     onError: (err: any) => {
-      alert(
-        err.response?.data?.error?.message || "Failed to add watch keyword.",
-      );
+      alert(getAlertErrorMessage(err, "Failed to add watch keyword."));
     },
   });
 
@@ -349,7 +348,7 @@ export default function JobsPage() {
       if (t.refetchAnalytics) refetchAnalytics();
     },
     onError: (err: any) => {
-      alert(err.response?.data?.error?.message || "Failed to submit feedback.");
+      alert(getAlertErrorMessage(err, "Failed to submit feedback."));
     },
   });
 
@@ -363,10 +362,7 @@ export default function JobsPage() {
       if (t.refetchAnalytics) refetchAnalytics();
     },
     onError: (err: any) => {
-      alert(
-        err.response?.data?.error?.message ||
-          "Failed to run verification scanner.",
-      );
+      alert(getAlertErrorMessage(err, "Failed to run verification scanner."));
     },
   });
 
@@ -380,9 +376,7 @@ export default function JobsPage() {
       refetchAnalytics();
     },
     onError: (err: any) => {
-      alert(
-        err.response?.data?.error?.message || "Failed to update trust score.",
-      );
+      alert(getAlertErrorMessage(err, "Failed to update trust score."));
     },
   });
 
@@ -404,7 +398,7 @@ export default function JobsPage() {
       setShowAddSourceModal(false);
     },
     onError: (err: any) => {
-      alert(err.response?.data?.error?.message || "Failed to register source");
+      alert(getAlertErrorMessage(err, "Failed to register source"));
     },
   });
 
