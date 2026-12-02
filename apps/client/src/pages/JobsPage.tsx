@@ -14,6 +14,7 @@ import { CreateApplicationFromJobModal } from "../components/jobs/CreateApplicat
 import { RegisterSourceModal } from "../components/jobs/RegisterSourceModal";
 import { SaveSearchModal } from "../components/jobs/SaveSearchModal";
 import { QuickATSCheckModal } from "../components/jobs/QuickATSCheckModal";
+import { MatchAlertsPanel } from "../components/jobs/MatchAlertsPanel";
 import { TrackerFilterBar } from "../components/jobs/TrackerFilterBar";
 import { QualityDashboard } from "../components/jobs/QualityDashboard";
 import { Modal } from "../components/ui/Modal";
@@ -589,86 +590,18 @@ export default function JobsPage() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Left Column: URL Crawling & Saved Searches */}
             <div className="space-y-4">
-              {/* Job Match Alerts (Notification Inbox) */}
-              <div className="bg-white border rounded-xl p-5 shadow-sm space-y-3">
-                <div className="flex justify-between items-center">
-                  <h3 className="font-semibold text-sm flex items-center gap-1">
-                    🔔 Match Alerts
-                  </h3>
-                  {alerts.length > 0 && (
-                    <div className="flex items-center gap-2">
-                      <button
-                        onClick={() => dismissAllAlertsMutation.mutate()}
-                        disabled={dismissAllAlertsMutation.isPending}
-                        className="text-[10px] text-primary hover:underline font-semibold cursor-pointer disabled:opacity-50"
-                      >
-                        Dismiss All
-                      </button>
-                      <span className="text-[10px] bg-red-100 text-red-700 px-1.5 py-0.5 rounded-full font-bold">
-                        {alerts.length} new
-                      </span>
-                    </div>
-                  )}
-                </div>
-                {alerts.length === 0 ? (
-                  <p className="text-xs text-muted-foreground">
-                    No new job matches.
-                  </p>
-                ) : (
-                  <div className="space-y-2 max-h-[30vh] overflow-y-auto pr-1">
-                    {alerts.map((a: any) => (
-                      <div
-                        key={a._id}
-                        className="p-2.5 border rounded-lg hover:border-gray-300 transition-colors text-xs space-y-2 bg-red-50/20"
-                      >
-                        <div>
-                          <div className="font-bold text-gray-900 truncate">
-                            {a.canonicalJobId?.jobTitle}
-                          </div>
-                          <div className="text-[10px] text-primary font-semibold">
-                            {a.canonicalJobId?.companyName}
-                          </div>
-                          <div className="text-[9px] text-muted-foreground mt-0.5">
-                            {a.canonicalJobId?.location} •{" "}
-                            {a.canonicalJobId?.workType}
-                          </div>
-                        </div>
-                        <div className="flex justify-between items-center pt-1.5 border-t">
-                          <button
-                            onClick={() =>
-                              handleViewSearchJob(a.canonicalJobId)
-                            }
-                            className="text-[9px] text-gray-600 hover:text-gray-900 font-semibold cursor-pointer"
-                          >
-                            View
-                          </button>
-                          <div className="flex gap-2">
-                            <button
-                              onClick={() => {
-                                markAlertReadMutation.mutate(a._id);
-                              }}
-                              className="text-[9px] text-gray-400 hover:text-gray-600 cursor-pointer"
-                            >
-                              Dismiss
-                            </button>
-                            <button
-                              onClick={() => {
-                                importToTrackerMutation.mutate(
-                                  a.canonicalJobId,
-                                );
-                                markAlertReadMutation.mutate(a._id);
-                              }}
-                              className="text-[9px] text-green-700 hover:text-green-900 font-bold cursor-pointer"
-                            >
-                              Import
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
+              {/* Job Match Alerts (extracted: MatchAlertsPanel) */}
+              <MatchAlertsPanel
+                alerts={alerts}
+                dismissingAll={dismissAllAlertsMutation.isPending}
+                onDismissAll={() => dismissAllAlertsMutation.mutate()}
+                onView={handleViewSearchJob}
+                onDismiss={(id) => markAlertReadMutation.mutate(id)}
+                onImport={(job, alertId) => {
+                  importToTrackerMutation.mutate(job);
+                  markAlertReadMutation.mutate(alertId);
+                }}
+              />
 
               {/* Crawler Form */}
               <div className="bg-white border rounded-xl p-5 shadow-sm space-y-3">
