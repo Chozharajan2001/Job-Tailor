@@ -24,6 +24,7 @@ import { buildSearchClickPayload } from "./jobs/search-click-payload";
 import { buildFeedbackPayload } from "./jobs/feedback-payload";
 import { buildApplicationPayload } from "./jobs/application-payload";
 import { buildGlobalSearchUrl } from "./jobs/global-search-url";
+import { buildFeedUrl } from "./jobs/feed-url";
 import { TrackerWorkspace } from "../components/jobs/TrackerWorkspace";
 import { GlobalSearchWorkspace } from "../components/jobs/GlobalSearchWorkspace";
 import { JobsModals } from "../components/jobs/JobsModals";
@@ -233,9 +234,7 @@ export default function JobsPage() {
   } = useQuery({
     queryKey: ["job-feed", feedPage],
     queryFn: () =>
-      api.get<{ feed: any[]; pagination: any }>(
-        `/search/feed?page=${feedPage}&limit=15`,
-      ),
+      api.get<{ feed: any[]; pagination: any }>(buildFeedUrl(feedPage)),
     enabled: activeSearchTab === "global" && globalSubTab === "feed",
   });
   const feedJobs = feedRes?.data?.feed || [];
