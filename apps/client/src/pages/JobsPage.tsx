@@ -37,6 +37,7 @@ import {
 } from "./jobs/query-enabled";
 import { buildTrustRequest } from "./jobs/trust-request";
 import { getAlertErrorMessage } from "./jobs/alert-error-message";
+import { buildAttachResumeRequest } from "./jobs/attach-resume-request";
 import { buildGlobalSearchQueryKey } from "./jobs/global-search-query-key";
 import { resolveSearchRefreshTargets } from "./jobs/search-refresh-targets";
 import { TrackerWorkspace } from "../components/jobs/TrackerWorkspace";
@@ -137,17 +138,9 @@ export default function JobsPage() {
   });
 
   const attachResumeMutation = useMutation({
-    mutationFn: async ({
-      jobId,
-      resumeId,
-    }: {
-      jobId: string;
-      resumeId: string;
-    }) => {
-      const response = await api.patch<{ job: IJob }>(
-        `/jobs/${jobId}/attach-resume`,
-        { resumeId },
-      );
+    mutationFn: async (params: { jobId: string; resumeId: string }) => {
+      const req = buildAttachResumeRequest(params);
+      const response = await api.patch<{ job: IJob }>(req.url, req.body);
       return response.data;
     },
     onSuccess: () => {
