@@ -14,6 +14,7 @@ import {
   shouldShowSaveSearch,
 } from "./jobs/search-submit-targets";
 import { resolveTrackerClearTargets } from "./jobs/tracker-clear-targets";
+import { buildCreateWatchPayload, parseWatchType } from "./jobs/watch-payload";
 import { TrackerWorkspace } from "../components/jobs/TrackerWorkspace";
 import { GlobalSearchWorkspace } from "../components/jobs/GlobalSearchWorkspace";
 import { JobsModals } from "../components/jobs/JobsModals";
@@ -554,15 +555,12 @@ export default function JobsPage() {
           newWatchValue={newWatchValue}
           onNewWatchValueChange={setNewWatchValue}
           newWatchType={newWatchType}
-          onNewWatchTypeChange={(v) =>
-            setNewWatchType(v as "company" | "title")
-          }
+          onNewWatchTypeChange={(v) => setNewWatchType(parseWatchType(v))}
           creatingWatch={createWatchMutation.isPending}
           onCreateWatch={() =>
-            createWatchMutation.mutate({
-              type: newWatchType,
-              value: newWatchValue,
-            })
+            createWatchMutation.mutate(
+              buildCreateWatchPayload(newWatchType, newWatchValue),
+            )
           }
           onToggleWatch={(id, isEnabled) =>
             toggleWatchMutation.mutate({ id, isEnabled })
