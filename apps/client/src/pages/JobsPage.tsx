@@ -9,6 +9,10 @@ import { filterAndSortJobs, selectJobById } from "./jobs/job-filters";
 import { buildImportJobPayload } from "./jobs/import-payload";
 import { resolveSavedSearchTargets } from "./jobs/saved-search-targets";
 import { findMatchingAlert } from "./jobs/matching-alert";
+import {
+  resolveSearchSubmitTargets,
+  shouldShowSaveSearch,
+} from "./jobs/search-submit-targets";
 import { TrackerWorkspace } from "../components/jobs/TrackerWorkspace";
 import { GlobalSearchWorkspace } from "../components/jobs/GlobalSearchWorkspace";
 import { JobsModals } from "../components/jobs/JobsModals";
@@ -579,12 +583,19 @@ export default function JobsPage() {
           onSortByChange={setGlobalSortBy}
           globalHideGhosts={globalHideGhosts}
           onHideGhostsChange={setGlobalHideGhosts}
-          showSaveSearch={!!(submittedQuery || submittedLocation)}
+          showSaveSearch={shouldShowSaveSearch(
+            submittedQuery,
+            submittedLocation,
+          )}
           onSaveSearch={() => setShowSaveSearchModal(true)}
           onSearch={() => {
-            setSubmittedQuery(globalSearchInput);
-            setSubmittedLocation(globalLocationInput);
-            setGlobalPage(1);
+            const t = resolveSearchSubmitTargets(
+              globalSearchInput,
+              globalLocationInput,
+            );
+            setSubmittedQuery(t.submittedQuery);
+            setSubmittedLocation(t.submittedLocation);
+            setGlobalPage(t.globalPage);
           }}
           isSearching={isSearching}
           submittedQuery={submittedQuery}
