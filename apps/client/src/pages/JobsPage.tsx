@@ -19,6 +19,7 @@ import { resolveIngestResetTargets } from "./jobs/ingest-reset-targets";
 import { resolveWatchResetTargets } from "./jobs/watch-reset-targets";
 import { resolveAddSourceCloseTargets } from "./jobs/add-source-close-targets";
 import { resolveJobModalCloseTargets } from "./jobs/job-modal-close-targets";
+import { resolveJobModalOpenTargets } from "./jobs/job-modal-open-targets";
 import { resolveApplicationModalCloseTargets } from "./jobs/application-modal-close-targets";
 import { resolveUploadModalCloseTargets } from "./jobs/upload-modal-close-targets";
 import { resolveQuickATSModalCloseTargets } from "./jobs/quick-ats-modal-close-targets";
@@ -719,7 +720,10 @@ export default function JobsPage() {
             sortedJobs={sortedJobs}
             selectedJobId={selectedJobId}
             onSelectJob={setSelectedJobId}
-            onAddFirst={() => setShowModal(true)}
+            onAddFirst={() => {
+              const t = resolveJobModalOpenTargets();
+              setShowModal(t.showModal);
+            }}
             onClearFilters={() => {
               const t = resolveTrackerClearTargets();
               setSearchQuery(t.searchQuery);
