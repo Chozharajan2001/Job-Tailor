@@ -31,6 +31,7 @@ import {
   isFeedQueryEnabled,
   isQualityQueryEnabled,
 } from "./jobs/query-enabled";
+import { buildTrustRequest } from "./jobs/trust-request";
 import { getAlertErrorMessage } from "./jobs/alert-error-message";
 import { buildGlobalSearchQueryKey } from "./jobs/global-search-query-key";
 import { resolveSearchRefreshTargets } from "./jobs/search-refresh-targets";
@@ -373,10 +374,10 @@ export default function JobsPage() {
   });
 
   const updateTrustMutation = useMutation({
-    mutationFn: (params: { id: string; trustScore: number }) =>
-      api.post(`/search/sources/${params.id}/trust`, {
-        trustScore: params.trustScore,
-      }),
+    mutationFn: (params: { id: string; trustScore: number }) => {
+      const req = buildTrustRequest(params);
+      return api.post(req.url, req.body);
+    },
     onSuccess: () => {
       alert("Source trust score updated!");
       refetchAnalytics();
