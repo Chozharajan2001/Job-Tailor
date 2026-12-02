@@ -25,6 +25,7 @@ import { buildFeedbackPayload } from "./jobs/feedback-payload";
 import { buildApplicationPayload } from "./jobs/application-payload";
 import { buildGlobalSearchUrl } from "./jobs/global-search-url";
 import { buildFeedUrl } from "./jobs/feed-url";
+import { buildGlobalSearchQueryKey } from "./jobs/global-search-query-key";
 import { resolveSearchRefreshTargets } from "./jobs/search-refresh-targets";
 import { TrackerWorkspace } from "../components/jobs/TrackerWorkspace";
 import { GlobalSearchWorkspace } from "../components/jobs/GlobalSearchWorkspace";
@@ -171,8 +172,7 @@ export default function JobsPage() {
     isLoading: isSearchPending,
     refetch: refetchSearch,
   } = useQuery({
-    queryKey: [
-      "global-search",
+    queryKey: buildGlobalSearchQueryKey({
       submittedQuery,
       submittedLocation,
       globalWorkType,
@@ -181,7 +181,7 @@ export default function JobsPage() {
       globalSortBy,
       globalHideGhosts,
       globalPage,
-    ],
+    }),
     queryFn: () =>
       api.get<{
         jobs: any[];
