@@ -24,6 +24,7 @@ import { resolveApplicationModalCloseTargets } from "./jobs/application-modal-cl
 import { resolveApplicationModalOpenTargets } from "./jobs/application-modal-open-targets";
 import { resolveUploadModalCloseTargets } from "./jobs/upload-modal-close-targets";
 import { resolveQuickATSModalCloseTargets } from "./jobs/quick-ats-modal-close-targets";
+import { resolveSelectedSearchJobCloseTargets } from "./jobs/selected-search-job-close-targets";
 import { resolveQuickATSModalOpenTargets } from "./jobs/quick-ats-modal-open-targets";
 import { resolveAttachResumeTargets } from "./jobs/attach-resume-targets";
 import { resolveParseJobTargets } from "./jobs/parse-job-targets";
@@ -390,7 +391,8 @@ export default function JobsPage() {
     }) => api.post(FEEDBACK_URL, params),
     onSuccess: () => {
       alert("Feedback submitted. Thank you for keeping search quality high!");
-      setSelectedSearchJob(null);
+      const c = resolveSelectedSearchJobCloseTargets();
+      setSelectedSearchJob(c.selectedSearchJob);
       refetchSearch();
       const t = resolveSearchRefreshTargets(globalSubTab);
       if (t.refetchFeed) refetchFeed();
@@ -773,7 +775,10 @@ export default function JobsPage() {
           job={selectedSearchJob}
           reporting={submitFeedbackMutation.isPending}
           importing={importToTrackerMutation.isPending}
-          onClose={() => setSelectedSearchJob(null)}
+          onClose={() => {
+            const t = resolveSelectedSearchJobCloseTargets();
+            setSelectedSearchJob(t.selectedSearchJob);
+          }}
           onStillHiring={(id) => stillHiringMutation.mutate(id)}
           onReportDead={(id) =>
             submitFeedbackMutation.mutate(buildFeedbackPayload(id, "dead"))
@@ -783,7 +788,8 @@ export default function JobsPage() {
           }
           onImport={(job) => {
             importToTrackerMutation.mutate(job);
-            setSelectedSearchJob(null);
+            const t = resolveSelectedSearchJobCloseTargets();
+            setSelectedSearchJob(t.selectedSearchJob);
           }}
         />
       )}
