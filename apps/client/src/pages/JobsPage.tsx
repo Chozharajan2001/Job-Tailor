@@ -15,6 +15,7 @@ import { RegisterSourceModal } from "../components/jobs/RegisterSourceModal";
 import { SaveSearchModal } from "../components/jobs/SaveSearchModal";
 import { QuickATSCheckModal } from "../components/jobs/QuickATSCheckModal";
 import { MatchAlertsPanel } from "../components/jobs/MatchAlertsPanel";
+import { GlobalSearchFilters } from "../components/jobs/GlobalSearchFilters";
 import { DiscoverSubTabs } from "../components/jobs/DiscoverSubTabs";
 import { CrawlerForm } from "../components/jobs/CrawlerForm";
 import { SavedSearchesPanel } from "../components/jobs/SavedSearchesPanel";
@@ -665,108 +666,30 @@ export default function JobsPage() {
 
               {globalSubTab === "search" && (
                 <>
-                  {/* Query filters */}
-                  <div className="bg-white border rounded-xl p-4 shadow-sm space-y-3">
-                    <div className="flex flex-col md:flex-row gap-2">
-                      <input
-                        type="text"
-                        placeholder="Search by keywords, title, skills..."
-                        value={globalSearchInput}
-                        onChange={(e) => setGlobalSearchInput(e.target.value)}
-                        className="flex-1 px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-1 focus:ring-primary"
-                      />
-                      <input
-                        type="text"
-                        placeholder="Location"
-                        value={globalLocationInput}
-                        onChange={(e) => setGlobalLocationInput(e.target.value)}
-                        className="w-full md:w-48 px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-1 focus:ring-primary"
-                      />
-                      <button
-                        onClick={() => {
-                          setSubmittedQuery(globalSearchInput);
-                          setSubmittedLocation(globalLocationInput);
-                          setGlobalPage(1);
-                        }}
-                        className="px-5 py-2 bg-primary text-white font-semibold rounded-lg hover:bg-primary/95 text-sm cursor-pointer"
-                      >
-                        Search
-                      </button>
-                    </div>
-                    <div className="flex justify-between items-center pt-2 border-t text-xs">
-                      <div className="flex gap-3">
-                        <label className="flex items-center gap-1">
-                          <span>Work Type:</span>
-                          <select
-                            value={globalWorkType}
-                            onChange={(e) => setGlobalWorkType(e.target.value)}
-                            className="border rounded px-1.5 py-0.5 bg-white cursor-pointer text-[11px]"
-                          >
-                            <option value="all">All</option>
-                            <option value="remote">Remote</option>
-                            <option value="hybrid">Hybrid</option>
-                            <option value="onsite">On-site</option>
-                          </select>
-                        </label>
-                        <label className="flex items-center gap-1">
-                          <span>Job Type:</span>
-                          <select
-                            value={globalEmploymentType}
-                            onChange={(e) =>
-                              setGlobalEmploymentType(e.target.value)
-                            }
-                            className="border rounded px-1.5 py-0.5 bg-white cursor-pointer text-[11px]"
-                          >
-                            <option value="all">All Types</option>
-                            <option value="full-time">Full-time</option>
-                            <option value="part-time">Part-time</option>
-                            <option value="contract">Contract</option>
-                            <option value="internship">Internship</option>
-                          </select>
-                        </label>
-                        <label className="flex items-center gap-1">
-                          <span>Min Salary ($):</span>
-                          <input
-                            type="number"
-                            placeholder="Min pay"
-                            value={globalSalaryMin}
-                            onChange={(e) => setGlobalSalaryMin(e.target.value)}
-                            className="border rounded px-1.5 py-0.5 bg-white text-[11px] w-20 focus:outline-none"
-                          />
-                        </label>
-                        <label className="flex items-center gap-1">
-                          <span>Sort By:</span>
-                          <select
-                            value={globalSortBy}
-                            onChange={(e) => setGlobalSortBy(e.target.value)}
-                            className="border rounded px-1.5 py-0.5 bg-white cursor-pointer text-[11px]"
-                          >
-                            <option value="relevance">Relevance</option>
-                            <option value="date">Date Posted</option>
-                          </select>
-                        </label>
-                        <label className="flex items-center gap-1 cursor-pointer">
-                          <input
-                            type="checkbox"
-                            checked={globalHideGhosts}
-                            onChange={(e) =>
-                              setGlobalHideGhosts(e.target.checked)
-                            }
-                            className="accent-amber-600"
-                          />
-                          <span>Hide likely stale</span>
-                        </label>
-                      </div>
-                      {(submittedQuery || submittedLocation) && (
-                        <button
-                          onClick={() => setShowSaveSearchModal(true)}
-                          className="text-primary font-semibold hover:underline cursor-pointer"
-                        >
-                          💾 Save Search Alert
-                        </button>
-                      )}
-                    </div>
-                  </div>
+                  {/* Query filters (extracted: GlobalSearchFilters) */}
+                  <GlobalSearchFilters
+                    globalSearchInput={globalSearchInput}
+                    onSearchInputChange={setGlobalSearchInput}
+                    globalLocationInput={globalLocationInput}
+                    onLocationChange={setGlobalLocationInput}
+                    globalWorkType={globalWorkType}
+                    onWorkTypeChange={setGlobalWorkType}
+                    globalEmploymentType={globalEmploymentType}
+                    onEmploymentTypeChange={setGlobalEmploymentType}
+                    globalSalaryMin={globalSalaryMin}
+                    onSalaryMinChange={setGlobalSalaryMin}
+                    globalSortBy={globalSortBy}
+                    onSortByChange={setGlobalSortBy}
+                    globalHideGhosts={globalHideGhosts}
+                    onHideGhostsChange={setGlobalHideGhosts}
+                    showSaveSearch={!!(submittedQuery || submittedLocation)}
+                    onSaveSearch={() => setShowSaveSearchModal(true)}
+                    onSearch={() => {
+                      setSubmittedQuery(globalSearchInput);
+                      setSubmittedLocation(globalLocationInput);
+                      setGlobalPage(1);
+                    }}
+                  />
 
                   {/* Crawled Results Feed */}
                   <div className="space-y-3">
