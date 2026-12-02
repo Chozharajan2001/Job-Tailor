@@ -22,6 +22,7 @@ import {
 } from "./jobs/ingest-messages";
 import { buildIngestRequest } from "./jobs/ingest-request";
 import { buildWatchToggleRequest } from "./jobs/watch-toggle-request";
+import { buildWatchDeleteUrl } from "./jobs/watch-delete-url";
 import { buildAlertSubscriptionRequest } from "./jobs/alert-subscription-request";
 import { buildAlertReadUrl } from "./jobs/alert-read-url";
 import { buildSavedSearchDeleteUrl } from "./jobs/saved-search-delete-url";
@@ -330,7 +331,7 @@ export default function JobsPage() {
   });
 
   const deleteWatchMutation = useMutation({
-    mutationFn: (id: string) => api.delete(`/search/watches/${id}`),
+    mutationFn: (id: string) => api.delete(buildWatchDeleteUrl(id)),
     onSuccess: () => {
       refetchWatches();
       if (globalSubTab === "feed") refetchFeed();
