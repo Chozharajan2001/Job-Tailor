@@ -41,6 +41,7 @@ import {
 import { buildTrustRequest } from "./jobs/trust-request";
 import { getAlertErrorMessage } from "./jobs/alert-error-message";
 import { buildAttachResumeRequest } from "./jobs/attach-resume-request";
+import { buildCleanupRequest } from "./jobs/cleanup-request";
 import { buildQuickATSRequest } from "./jobs/quick-ats-request";
 import { buildParseJDUrl } from "./jobs/parse-jd-url";
 import { buildGlobalSearchQueryKey } from "./jobs/global-search-query-key";
@@ -361,7 +362,10 @@ export default function JobsPage() {
   });
 
   const runCleanupMutation = useMutation({
-    mutationFn: () => api.post("/search/cleanup", {}),
+    mutationFn: () => {
+      const req = buildCleanupRequest();
+      return api.post(req.url, req.body);
+    },
     onSuccess: () => {
       alert("Verification scanner completed successfully!");
       refetchSearch();
