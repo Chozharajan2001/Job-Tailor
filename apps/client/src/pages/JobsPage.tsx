@@ -27,7 +27,7 @@ import { buildWatchDeleteUrl } from "./jobs/watch-delete-url";
 import { buildAlertSubscriptionRequest } from "./jobs/alert-subscription-request";
 import { buildAlertReadUrl } from "./jobs/alert-read-url";
 import { buildSavedSearchDeleteUrl } from "./jobs/saved-search-delete-url";
-import { buildSearchClickPayload } from "./jobs/search-click-payload";
+import { buildAnalyticsClickRequest } from "./jobs/analytics-click-request";
 import { buildFeedbackPayload } from "./jobs/feedback-payload";
 import { buildApplicationPayload } from "./jobs/application-payload";
 import { buildGlobalSearchUrl } from "./jobs/global-search-url";
@@ -86,10 +86,10 @@ export default function JobsPage() {
 
   const [selectedSearchJob, setSelectedSearchJob] = useState<any | null>(null);
   const handleViewSearchJob = (job: any) => {
-    const payload = buildSearchClickPayload(job);
-    if (!payload) return;
+    const req = buildAnalyticsClickRequest(job);
+    if (!req) return;
     setSelectedSearchJob(job);
-    api.post("/search/analytics/click", payload).catch((err) => {
+    api.post(req.url, req.body).catch((err) => {
       console.error("Failed to log search query click:", err);
     });
   };
