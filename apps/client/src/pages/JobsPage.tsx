@@ -7,6 +7,7 @@ import { queryKeys } from "../lib/queryKeys";
 import { IParsedJD, IJob, IResume } from "./jobs/jobs-shared";
 import { filterAndSortJobs, selectJobById } from "./jobs/job-filters";
 import { buildImportJobPayload } from "./jobs/import-payload";
+import { resolveSavedSearchTargets } from "./jobs/saved-search-targets";
 import { TrackerWorkspace } from "../components/jobs/TrackerWorkspace";
 import { GlobalSearchWorkspace } from "../components/jobs/GlobalSearchWorkspace";
 import { JobsModals } from "../components/jobs/JobsModals";
@@ -531,12 +532,13 @@ export default function JobsPage() {
           onIngestSubmit={() => ingestUrlMutation.mutate(ingestUrlInput)}
           savedSearches={savedSearches}
           onRunSavedSearch={(s) => {
-            setGlobalSearchInput(s.query || "");
-            setGlobalLocationInput(s.filters?.location || "");
-            setGlobalWorkType(s.filters?.workType || "all");
-            setSubmittedQuery(s.query || "");
-            setSubmittedLocation(s.filters?.location || "");
-            setGlobalPage(1);
+            const t = resolveSavedSearchTargets(s);
+            setGlobalSearchInput(t.globalSearchInput);
+            setGlobalLocationInput(t.globalLocationInput);
+            setGlobalWorkType(t.globalWorkType);
+            setSubmittedQuery(t.submittedQuery);
+            setSubmittedLocation(t.submittedLocation);
+            setGlobalPage(t.globalPage);
           }}
           onToggleSavedSearchAlerts={(id, inAppEnabled) =>
             toggleAlertSubscriptionMutation.mutate({ id, inAppEnabled })
