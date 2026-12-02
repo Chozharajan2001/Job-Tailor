@@ -41,6 +41,7 @@ import { RESUMES_URL } from "./jobs/resumes-url";
 import { RESUMES_QUERY_KEY } from "./jobs/resumes-query-key";
 import { SEARCH_SOURCES_QUERY_KEY } from "./jobs/search-sources-query-key";
 import { WATCHES_QUERY_KEY } from "./jobs/watches-query-key";
+import { SAVED_SEARCHES_QUERY_KEY } from "./jobs/saved-searches-query-key";
 import { ANALYTICS_DASHBOARD_URL } from "./jobs/analytics-dashboard-url";
 import { ALERTS_URL } from "./jobs/alerts-url";
 import { buildApplicationPayload } from "./jobs/application-payload";
@@ -269,7 +270,7 @@ export default function JobsPage() {
   const feedPagination = feedRes?.data?.pagination;
 
   const { data: savedSearchesRes, refetch: refetchSavedSearches } = useQuery({
-    queryKey: ["saved-searches"],
+    queryKey: [...SAVED_SEARCHES_QUERY_KEY],
     queryFn: () => api.get<{ savedSearches: any[] }>(SAVED_SEARCHES_URL),
     enabled: isGlobalSearchActive(activeSearchTab),
   });
