@@ -7,7 +7,7 @@ import { Link } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { sanitizeUrl } from "../lib/sanitizeUrl";
 import { queryKeys } from "../lib/queryKeys";
-import { IParsedJD, IJob, IResume, statusColor } from "./jobs/jobs-shared";
+import { IParsedJD, IJob, IResume } from "./jobs/jobs-shared";
 import { JobDetailPanel } from "../components/jobs/JobDetailPanel";
 import { JDPasteModal } from "../components/jobs/JDPasteModal";
 import { CreateApplicationFromJobModal } from "../components/jobs/CreateApplicationFromJobModal";
@@ -15,6 +15,7 @@ import { RegisterSourceModal } from "../components/jobs/RegisterSourceModal";
 import { SaveSearchModal } from "../components/jobs/SaveSearchModal";
 import { QuickATSCheckModal } from "../components/jobs/QuickATSCheckModal";
 import { MatchAlertsPanel } from "../components/jobs/MatchAlertsPanel";
+import { TrackerJobList } from "../components/jobs/TrackerJobList";
 import { CuratedFeedList } from "../components/jobs/CuratedFeedList";
 import { SearchResultsList } from "../components/jobs/SearchResultsList";
 import { GlobalSearchFilters } from "../components/jobs/GlobalSearchFilters";
@@ -762,80 +763,20 @@ export default function JobsPage() {
           />
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {/* Job List */}
-            <div className="lg:col-span-1 space-y-3 max-h-[calc(100vh-12rem)] overflow-y-auto pr-2">
-              {isLoading ? (
-                Array.from({ length: 5 }).map((_, i) => (
-                  <div
-                    key={i}
-                    className="animate-pulse border rounded-lg p-4 h-28 bg-gray-100"
-                  />
-                ))
-              ) : jobs.length === 0 ? (
-                <div className="text-center py-12 border rounded-lg">
-                  <p className="text-muted-foreground mb-3">No jobs yet</p>
-                  <button
-                    onClick={() => setShowModal(true)}
-                    className="px-4 py-2 bg-primary text-white rounded-lg text-sm cursor-pointer hover:bg-primary/90"
-                  >
-                    Add Your First Job
-                  </button>
-                </div>
-              ) : sortedJobs.length === 0 ? (
-                <div className="text-center py-12 border border-dashed rounded-lg bg-gray-50/50">
-                  <p className="text-muted-foreground text-sm">
-                    No matching jobs found
-                  </p>
-                  <button
-                    onClick={() => {
-                      setSearchQuery("");
-                      setStatusFilter("all");
-                      setWorkTypeFilter("all");
-                    }}
-                    className="mt-2 text-xs font-semibold text-primary hover:underline cursor-pointer"
-                  >
-                    Clear Filters
-                  </button>
-                </div>
-              ) : (
-                sortedJobs.map((job) => (
-                  <button
-                    key={job._id}
-                    onClick={() => setSelectedJobId(job._id)}
-                    className={`w-full text-left border rounded-lg p-4 transition-all hover:shadow-md cursor-pointer ${
-                      selectedJobId === job._id
-                        ? "border-primary ring-1 ring-primary/20"
-                        : "hover:border-gray-300"
-                    }`}
-                  >
-                    <h3 className="font-semibold text-sm truncate">
-                      {job.jobTitle}
-                    </h3>
-                    <p className="text-sm text-muted-foreground mt-0.5">
-                      {job.companyName}
-                    </p>
-                    <div className="flex items-center gap-2 mt-2 flex-wrap">
-                      <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">
-                        {job.location}
-                      </span>
-                      <span className="text-xs px-2 py-0.5 rounded-full bg-blue-50 text-blue-700">
-                        {job.workType}
-                      </span>
-                      <span
-                        className={`text-xs px-2 py-0.5 rounded-full capitalize ${statusColor(job.status)}`}
-                      >
-                        {job.status}
-                      </span>
-                    </div>
-                    {!job.parsedJD && (
-                      <span className="inline-block mt-2 text-xs text-orange-600 bg-orange-50 px-2 py-0.5 rounded">
-                        Not parsed
-                      </span>
-                    )}
-                  </button>
-                ))
-              )}
-            </div>
+            {/* Job List (extracted: TrackerJobList) */}
+            <TrackerJobList
+              isLoading={isLoading}
+              jobs={jobs}
+              sortedJobs={sortedJobs}
+              selectedJobId={selectedJobId}
+              onSelect={setSelectedJobId}
+              onAddFirst={() => setShowModal(true)}
+              onClearFilters={() => {
+                setSearchQuery("");
+                setStatusFilter("all");
+                setWorkTypeFilter("all");
+              }}
+            />
 
             {/* Job Detail / Parsed JD Panel */}
             <div className="lg:col-span-2">
