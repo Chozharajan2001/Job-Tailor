@@ -20,6 +20,7 @@ import { resolveWatchResetTargets } from "./jobs/watch-reset-targets";
 import { resolveAddSourceCloseTargets } from "./jobs/add-source-close-targets";
 import { resolveJobModalCloseTargets } from "./jobs/job-modal-close-targets";
 import { resolveApplicationModalCloseTargets } from "./jobs/application-modal-close-targets";
+import { resolveUploadModalCloseTargets } from "./jobs/upload-modal-close-targets";
 import { buildCreateWatchPayload, parseWatchType } from "./jobs/watch-payload";
 import { getMutationErrorMessage } from "./jobs/mutation-error-message";
 import {
@@ -801,7 +802,10 @@ export default function JobsPage() {
           setShowApplicationModal(t.showApplicationModal);
         }}
         showUploadModal={showUploadModal}
-        onCloseUpload={() => setShowUploadModal(false)}
+        onCloseUpload={() => {
+          const t = resolveUploadModalCloseTargets();
+          setShowUploadModal(t.showUploadModal);
+        }}
         onUploadSuccess={(pdfUrl) => {
           console.log("Resume uploaded:", pdfUrl);
         }}
