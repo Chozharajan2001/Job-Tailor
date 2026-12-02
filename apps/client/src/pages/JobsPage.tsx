@@ -14,6 +14,7 @@ import {
   shouldShowSaveSearch,
 } from "./jobs/search-submit-targets";
 import { resolveTrackerClearTargets } from "./jobs/tracker-clear-targets";
+import { resolveTrackerSearchClearTargets } from "./jobs/tracker-search-clear-targets";
 import { resolveSaveSearchResetTargets } from "./jobs/save-search-reset-targets";
 import { resolveIngestResetTargets } from "./jobs/ingest-reset-targets";
 import { resolveWatchResetTargets } from "./jobs/watch-reset-targets";
@@ -721,7 +722,10 @@ export default function JobsPage() {
           <TrackerWorkspace
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
-            onClearSearch={() => setSearchQuery("")}
+            onClearSearch={() => {
+              const t = resolveTrackerSearchClearTargets();
+              setSearchQuery(t.searchQuery);
+            }}
             statusFilter={statusFilter}
             onStatusChange={setStatusFilter}
             workTypeFilter={workTypeFilter}
