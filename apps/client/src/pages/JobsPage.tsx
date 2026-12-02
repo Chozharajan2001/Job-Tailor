@@ -15,6 +15,7 @@ import {
 } from "./jobs/search-submit-targets";
 import { resolveTrackerClearTargets } from "./jobs/tracker-clear-targets";
 import { buildCreateWatchPayload, parseWatchType } from "./jobs/watch-payload";
+import { getMutationErrorMessage } from "./jobs/mutation-error-message";
 import { TrackerWorkspace } from "../components/jobs/TrackerWorkspace";
 import { GlobalSearchWorkspace } from "../components/jobs/GlobalSearchWorkspace";
 import { JobsModals } from "../components/jobs/JobsModals";
@@ -92,9 +93,10 @@ export default function JobsPage() {
     },
     onError: (error: any) => {
       toast.error(
-        error.response?.data?.error?.message ||
-          error.message ||
+        getMutationErrorMessage(
+          error,
           "Quick ATS check failed. Please ensure you have a resume set up.",
+        ),
       );
     },
   });
@@ -132,11 +134,7 @@ export default function JobsPage() {
       toast.success("Resume attached to job!");
     },
     onError: (error: any) => {
-      toast.error(
-        error.response?.data?.error?.message ||
-          error.message ||
-          "Failed to attach resume.",
-      );
+      toast.error(getMutationErrorMessage(error, "Failed to attach resume."));
     },
   });
 
@@ -458,9 +456,10 @@ export default function JobsPage() {
     },
     onError: (error: any) => {
       toast.error(
-        error.response?.data?.error?.message ||
-          error.message ||
+        getMutationErrorMessage(
+          error,
           "Failed to create job. Please try again.",
+        ),
       );
     },
   });
@@ -474,9 +473,10 @@ export default function JobsPage() {
     },
     onError: (error: any) => {
       toast.error(
-        error.response?.data?.error?.message ||
-          error.message ||
+        getMutationErrorMessage(
+          error,
           "Failed to parse JD. The AI provider may be unavailable — please try again.",
+        ),
         { duration: 8000 },
       );
     },
@@ -496,9 +496,7 @@ export default function JobsPage() {
     },
     onError: (error: any) => {
       toast.error(
-        error.response?.data?.error?.message ||
-          error.message ||
-          "Failed to create application.",
+        getMutationErrorMessage(error, "Failed to create application."),
       );
     },
   });
