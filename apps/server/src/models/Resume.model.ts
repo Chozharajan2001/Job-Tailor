@@ -187,5 +187,12 @@ const resumeSchema = new Schema<IResume>(
 // Indexes for querying resumes
 resumeSchema.index({ userId: 1, jobId: 1 }); // For job-specific resumes
 resumeSchema.index({ userId: 1, isProfileResume: 1 }); // For profile-based resumes
+// Atomic guard for the M9 resume-version race: two parallel generates must
+// never share a version number. Partial so profile resumes (no jobId) are
+// unaffected — only job-specific versions collide here.
+resumeSchema.index(
+  { userId: 1, jobId: 1, version: 1 },
+  { unique: true, partialFilterExpression: { jobId: { $exists: true } } },
+);
 
 export const Resume = mongoose.model<IResume>("Resume", resumeSchema);

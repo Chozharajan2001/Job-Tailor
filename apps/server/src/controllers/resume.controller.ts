@@ -107,9 +107,17 @@ export async function generateResume(
     return;
   }
 
-  // Get next version number for this job
-  const existingResumes = await Resume.countDocuments({ userId, jobId });
-  const nextVersion = existingResumes + 1;
+  // Get next version number for this job from the current max (not the
+  // count, so deleted versions are never reused). The tailor engine runs
+  // once; only the insert retries — a parallel generate that wins the race
+  // takes our version via the unique {userId,jobId,version} index (E11000),
+  // so we re-read the max and try the next number (max 4 attempts).
+  const latest = await Resume.findOne({ userId, jobId })
+    .sort({ version: -1 })
+    .select("version")
+    .lean()
+    .exec();
+  let nextVersion = (latest?.version ?? 0) + 1;
 
   try {
     // Run the tailor engine!
@@ -119,22 +127,38 @@ export async function generateResume(
       options,
     );
 
-    const versionLabel = `${job.companyName}_${job.jobTitle.replace(/\s+/g, "_")}_v${nextVersion}`;
-
-    // Save generated resume
-    const resume = await Resume.create({
-      userId,
-      jobId: job._id,
-      version: nextVersion,
-      versionLabel,
-      tailoredSummary: tailored.tailoredSummary,
-      skills: tailored.skills,
-      experience: tailored.experience,
-      projects: tailored.projects || [],
-      sectionOrder: tailored.sectionOrder,
-      atsScore: tailored.atsScore,
-      status: "generated",
-    });
+    let resume: unknown = null;
+    for (let attempt = 1; attempt <= 4; attempt += 1) {
+      const versionLabel = `${job.companyName}_${job.jobTitle.replace(/\s+/g, "_")}_v${nextVersion}`;
+      try {
+        // Save generated resume
+        resume = await Resume.create({
+          userId,
+          jobId: job._id,
+          version: nextVersion,
+          versionLabel,
+          tailoredSummary: tailored.tailoredSummary,
+          skills: tailored.skills,
+          experience: tailored.experience,
+          projects: tailored.projects || [],
+          sectionOrder: tailored.sectionOrder,
+          atsScore: tailored.atsScore,
+          status: "generated",
+        });
+        break;
+      } catch (createErr) {
+        if ((createErr as { code?: number })?.code === 11000 && attempt < 4) {
+          const fresh = await Resume.findOne({ userId, jobId })
+            .sort({ version: -1 })
+            .select("version")
+            .lean()
+            .exec();
+          nextVersion = (fresh?.version ?? nextVersion) + 1;
+          continue;
+        }
+        throw createErr;
+      }
+    }
 
     res.status(201).json({ success: true, data: { resume } });
   } catch (error) {
