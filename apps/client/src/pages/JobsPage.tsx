@@ -21,6 +21,7 @@ import {
   buildIngestErrorMessage,
 } from "./jobs/ingest-messages";
 import { buildIngestRequest } from "./jobs/ingest-request";
+import { buildWatchToggleRequest } from "./jobs/watch-toggle-request";
 import { buildSearchClickPayload } from "./jobs/search-click-payload";
 import { buildFeedbackPayload } from "./jobs/feedback-payload";
 import { buildApplicationPayload } from "./jobs/application-payload";
@@ -323,10 +324,10 @@ export default function JobsPage() {
   });
 
   const toggleWatchMutation = useMutation({
-    mutationFn: (params: { id: string; isEnabled: boolean }) =>
-      api.patch(`/search/watches/${params.id}`, {
-        isEnabled: params.isEnabled,
-      }),
+    mutationFn: (params: { id: string; isEnabled: boolean }) => {
+      const req = buildWatchToggleRequest(params);
+      return api.patch(req.url, req.body);
+    },
     onSuccess: () => {
       refetchWatches();
       if (globalSubTab === "feed") refetchFeed();
