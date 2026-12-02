@@ -10,6 +10,7 @@ import {
   LogOut,
   Menu,
   X,
+  Settings,
 } from "lucide-react";
 import ErrorBoundary from "../ErrorBoundary";
 import { useAuthStore } from "../../stores/authStore";
@@ -22,6 +23,7 @@ const navItems = [
   { to: "/tailor", label: "Tailor Resume", icon: FileText },
   { to: "/tracker", label: "Tracker", icon: Kanban },
   { to: "/analytics", label: "Analytics", icon: BarChart3 },
+  { to: "/settings", label: "Settings", icon: Settings },
 ];
 
 const NAV_ID = "app-nav";
