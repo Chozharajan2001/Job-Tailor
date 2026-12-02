@@ -38,6 +38,7 @@ import {
 import { buildTrustRequest } from "./jobs/trust-request";
 import { getAlertErrorMessage } from "./jobs/alert-error-message";
 import { buildAttachResumeRequest } from "./jobs/attach-resume-request";
+import { buildQuickATSRequest } from "./jobs/quick-ats-request";
 import { buildGlobalSearchQueryKey } from "./jobs/global-search-query-key";
 import { resolveSearchRefreshTargets } from "./jobs/search-refresh-targets";
 import { TrackerWorkspace } from "../components/jobs/TrackerWorkspace";
@@ -95,6 +96,7 @@ export default function JobsPage() {
 
   const quickATSMutation = useMutation({
     mutationFn: async (jobId: string) => {
+      const req = buildQuickATSRequest(jobId);
       const response = await api.post<{
         atsScore: {
           overallScore: number;
@@ -111,7 +113,7 @@ export default function JobsPage() {
         resumeSource: string;
         resumeVersionLabel: string;
         message: string;
-      }>("/resumes/quick-ats-check", { jobId });
+      }>(req.url, req.body);
       return response.data;
     },
     onError: (error: any) => {
