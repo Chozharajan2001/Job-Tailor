@@ -6,7 +6,12 @@
  * passed auth and only the (intentionally invalid) body was rejected — a
  * valid-key signal without needing a separate whoami endpoint. No job or
  * application can be created by this probe; the Zod guard rejects first.
+ *
+ * M11: the raw key + URL live in chrome.storage.local (device-only). Older
+ * installs kept them in sync, so load prefers local with a sync fallback
+ * and save migrates (writes local, clears the sync copies).
  */
+import { isValidApiBase, normalizeApiBase } from "../utils/api-base.js";
 
 const PLATFORMS = ["greenhouse", "lever", "ashby", "workday"] as const;
 type PlatformId = (typeof PLATFORMS)[number];
@@ -18,13 +23,19 @@ const msgEl = document.getElementById("msg");
 void load();
 
 document.getElementById("save")?.addEventListener("click", () => {
-  chrome.storage.sync.set(
-    {
-      apiBase: apiBaseEl?.value.trim() ?? "",
-      apiKey: apiKeyEl?.value.trim() ?? "",
-    },
-    () => flash("Saved", true),
-  );
+  const apiBase = apiBaseEl?.value.trim() ?? "";
+  const apiKey = apiKeyEl?.value.trim() ?? "";
+  if (apiBase && !isValidApiBase(apiBase)) {
+    flash("Server URL must be https, or http only on localhost", false);
+    return;
+  }
+  void chrome.storage.local
+    .set({ apiBase, apiKey })
+    .then(() => chrome.storage.sync.remove(["apiBase", "apiKey"]))
+    .then(
+      () => flash("Saved", true),
+      () => flash("Saved", true),
+    );
 });
 
 document
@@ -32,12 +43,21 @@ document
   ?.addEventListener("click", () => void testConnection());
 
 async function load(): Promise<void> {
-  const data = await chrome.storage.sync.get([
-    "apiBase",
-    "apiKey",
-    "enabledPlatforms",
-    "alwaysAddPlatforms",
-  ]);
+  // M11 migration: local first, sync fallback for pre-migration installs.
+  const local = await chrome.storage.local.get(["apiBase", "apiKey"]);
+  const synced =
+    !local.apiBase || !local.apiKey
+      ? await chrome.storage.sync.get([
+          "apiBase",
+          "apiKey",
+          "enabledPlatforms",
+          "alwaysAddPlatforms",
+        ])
+      : await chrome.storage.sync.get([
+          "enabledPlatforms",
+          "alwaysAddPlatforms",
+        ]);
+  const data = { ...synced, ...local };
   if (apiBaseEl) apiBaseEl.value = (data.apiBase as string) ?? "";
   if (apiKeyEl) apiKeyEl.value = (data.apiKey as string) ?? "";
 
@@ -105,9 +125,11 @@ async function testConnection(): Promise<void> {
   const apiKey = apiKeyEl?.value.trim() ?? "";
   if (!apiBase || !apiKey)
     return flash("Enter both URL and API key first", false);
+  if (!isValidApiBase(apiBase))
+    return flash("Server URL must be https, or http only on localhost", false);
   try {
     const res = await fetch(
-      `${apiBase.replace(/\/$/, "")}/applications/from-extension`,
+      `${normalizeApiBase(apiBase)}/applications/from-extension`,
       {
         method: "POST",
         headers: { "content-type": "application/json", "x-api-key": apiKey },

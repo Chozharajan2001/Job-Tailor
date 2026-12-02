@@ -1,9 +1,14 @@
 import type { ApplicationDraft } from "../types.js";
+import { isValidApiBase, normalizeApiBase } from "../utils/api-base.js";
 
 /**
  * MV3 service worker: the only place that talks to the JobTailor server.
  * Content scripts never hold the API key and never hit the network —
  * that separation keeps the key out of every ATS origin's reach.
+ *
+ * M11: the raw `jtk_…` key lives in chrome.storage.local (device-only,
+ * never synced to the Google account). apiBase is read from local first
+ * with a sync fallback so existing installs migrate without re-entry.
  */
 
 interface PostResult {
@@ -68,20 +73,34 @@ async function clearPending(): Promise<void> {
 }
 
 async function postDraft(draft: ApplicationDraft): Promise<PostResult> {
-  const { apiKey, apiBase } = await chrome.storage.sync.get([
-    "apiKey",
-    "apiBase",
-  ]);
-  if (!apiKey || !apiBase) {
+  // M11: key from local (fallback sync for pre-migration installs);
+  // base from local first, sync fallback. Sync copies are best-effort
+  // leftovers — local wins whenever both exist.
+  const local = await chrome.storage.local.get(["apiKey", "apiBase"]);
+  const synced =
+    !local.apiKey || !local.apiBase
+      ? await chrome.storage.sync.get(["apiKey", "apiBase"])
+      : {};
+  const apiKey = local.apiKey ?? synced.apiKey;
+  const apiBaseRaw = local.apiBase ?? synced.apiBase;
+  if (!apiKey || !apiBaseRaw) {
     return {
       ok: false,
       error:
         "Open the extension Settings page and enter your JobTailor API key and server URL first.",
     };
   }
+  const apiBase = String(apiBaseRaw);
+  if (!isValidApiBase(apiBase)) {
+    return {
+      ok: false,
+      error:
+        "Server URL must be https, or http only on localhost for development.",
+    };
+  }
   try {
     const res = await fetch(
-      `${String(apiBase).replace(/\/$/, "")}/applications/from-extension`,
+      `${normalizeApiBase(apiBase)}/applications/from-extension`,
       {
         method: "POST",
         headers: {
