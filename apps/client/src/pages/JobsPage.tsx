@@ -22,6 +22,7 @@ import {
 } from "./jobs/ingest-messages";
 import { buildIngestRequest } from "./jobs/ingest-request";
 import { buildWatchToggleRequest } from "./jobs/watch-toggle-request";
+import { buildAlertReadUrl } from "./jobs/alert-read-url";
 import { buildSearchClickPayload } from "./jobs/search-click-payload";
 import { buildFeedbackPayload } from "./jobs/feedback-payload";
 import { buildApplicationPayload } from "./jobs/application-payload";
@@ -275,8 +276,7 @@ export default function JobsPage() {
   const analyticsData = analyticsRes?.data?.data;
 
   const markAlertReadMutation = useMutation({
-    mutationFn: (alertId: string) =>
-      api.patch(`/search/alerts/${alertId}/read`),
+    mutationFn: (alertId: string) => api.patch(buildAlertReadUrl(alertId)),
     onSuccess: () => {
       refetchAlerts();
     },
