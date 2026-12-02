@@ -23,6 +23,7 @@ import {
 import { buildSearchClickPayload } from "./jobs/search-click-payload";
 import { buildFeedbackPayload } from "./jobs/feedback-payload";
 import { buildApplicationPayload } from "./jobs/application-payload";
+import { buildGlobalSearchUrl } from "./jobs/global-search-url";
 import { TrackerWorkspace } from "../components/jobs/TrackerWorkspace";
 import { GlobalSearchWorkspace } from "../components/jobs/GlobalSearchWorkspace";
 import { JobsModals } from "../components/jobs/JobsModals";
@@ -189,9 +190,16 @@ export default function JobsPage() {
           limit: number;
         };
       }>(
-        `/search?q=${encodeURIComponent(submittedQuery)}&location=${encodeURIComponent(
+        buildGlobalSearchUrl({
+          submittedQuery,
           submittedLocation,
-        )}&workType=${globalWorkType}&employmentType=${globalEmploymentType}&salaryMin=${globalSalaryMin}&sortBy=${globalSortBy}&hideGhosts=${globalHideGhosts}&page=${globalPage}&limit=10`,
+          globalWorkType,
+          globalEmploymentType,
+          globalSalaryMin,
+          globalSortBy,
+          globalHideGhosts,
+          globalPage,
+        }),
       ),
     enabled: activeSearchTab === "global",
   });
