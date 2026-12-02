@@ -15,6 +15,7 @@ import { RegisterSourceModal } from "../components/jobs/RegisterSourceModal";
 import { SaveSearchModal } from "../components/jobs/SaveSearchModal";
 import { QuickATSCheckModal } from "../components/jobs/QuickATSCheckModal";
 import { MatchAlertsPanel } from "../components/jobs/MatchAlertsPanel";
+import { DiscoverSubTabs } from "../components/jobs/DiscoverSubTabs";
 import { CrawlerForm } from "../components/jobs/CrawlerForm";
 import { SavedSearchesPanel } from "../components/jobs/SavedSearchesPanel";
 import { WatchesPanel } from "../components/jobs/WatchesPanel";
@@ -656,39 +657,11 @@ export default function JobsPage() {
 
             {/* Right Column: Keyword Search & Filter results */}
             <div className="lg:col-span-2 space-y-4">
-              {/* Discover Feed vs Search Index Sub-tabs */}
-              <div className="flex border-b border-gray-150 bg-gray-100/60 p-1 rounded-lg">
-                <button
-                  onClick={() => setGlobalSubTab("search")}
-                  className={`flex-1 py-1.5 text-center font-semibold transition-all rounded-md cursor-pointer text-xs ${
-                    globalSubTab === "search"
-                      ? "bg-white text-primary shadow-xs font-bold"
-                      : "text-gray-500 hover:text-gray-700"
-                  }`}
-                >
-                  🔍 Search Index
-                </button>
-                <button
-                  onClick={() => setGlobalSubTab("feed")}
-                  className={`flex-1 py-1.5 text-center font-semibold transition-all rounded-md cursor-pointer text-xs ${
-                    globalSubTab === "feed"
-                      ? "bg-white text-primary shadow-xs font-bold"
-                      : "text-gray-500 hover:text-gray-700"
-                  }`}
-                >
-                  📰 Curated Feed
-                </button>
-                <button
-                  onClick={() => setGlobalSubTab("quality")}
-                  className={`flex-1 py-1.5 text-center font-semibold transition-all rounded-md cursor-pointer text-xs ${
-                    globalSubTab === "quality"
-                      ? "bg-white text-primary shadow-xs font-bold"
-                      : "text-gray-500 hover:text-gray-700"
-                  }`}
-                >
-                  📊 Quality Dashboard
-                </button>
-              </div>
+              {/* Discover Feed vs Search Index Sub-tabs (extracted: DiscoverSubTabs) */}
+              <DiscoverSubTabs
+                globalSubTab={globalSubTab}
+                onChange={setGlobalSubTab}
+              />
 
               {globalSubTab === "search" && (
                 <>
