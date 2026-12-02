@@ -25,6 +25,7 @@ import { resolveUploadModalCloseTargets } from "./jobs/upload-modal-close-target
 import { resolveQuickATSModalCloseTargets } from "./jobs/quick-ats-modal-close-targets";
 import { resolveSaveSearchCloseTargets } from "./jobs/save-search-close-targets";
 import { resolveSaveSearchOpenTargets } from "./jobs/save-search-open-targets";
+import { resolveAddSourceOpenTargets } from "./jobs/add-source-open-targets";
 import { buildCreateWatchPayload, parseWatchType } from "./jobs/watch-payload";
 import { getMutationErrorMessage } from "./jobs/mutation-error-message";
 import {
@@ -697,7 +698,10 @@ export default function JobsPage() {
           analyticsData={analyticsData}
           verifying={runCleanupMutation.isPending}
           onVerifyLinks={() => runCleanupMutation.mutate()}
-          onRegisterSource={() => setShowAddSourceModal(true)}
+          onRegisterSource={() => {
+            const t = resolveAddSourceOpenTargets();
+            setShowAddSourceModal(t.showAddSourceModal);
+          }}
           onTrustOverride={({ id, trustScore }) =>
             updateTrustMutation.mutate({ id, trustScore })
           }
