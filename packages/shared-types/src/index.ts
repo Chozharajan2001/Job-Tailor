@@ -285,7 +285,7 @@ export const DEFAULT_RESUME_TEMPLATE_ID: ResumeTemplateId = "classic";
 export interface IResume {
   _id: ID;
   userId: ID;
-  jobId: ID;
+  jobId?: ID;
   version: number;
   versionLabel: string;
   templateId?: ResumeTemplateId;
@@ -331,7 +331,7 @@ export interface IApplication {
   _id: ID;
   userId: ID;
   jobId: IJob;
-  resumeId: IResume;
+  resumeId?: IResume;
   status: ApplicationStatus;
   previousStatus: ApplicationStatus[];
   timelineEvents: ITimelineEvent[];
@@ -474,6 +474,9 @@ export interface IJobIngestionInput {
   /** Raw provider value (e.g. Ashby "FullTime", Lever "Full-time"); the
    * ingestion pipeline normalizes it to EmploymentType or leaves it unset. */
   employmentType?: string;
+  /** Numeric salary range when the source provides one (#12 residuals);
+   *  text-only compensation (e.g. Ashby tier summaries) stays unset. */
+  salaryRange?: { min: number; max: number; currency: string };
   description: string;
   rawHtmlSnapshot?: string;
   postedDate?: Date;

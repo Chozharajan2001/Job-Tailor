@@ -209,7 +209,7 @@ export class IngestionService {
         location,
         workType,
         employmentType,
-        salaryRange: undefined,
+        salaryRange: input.salaryRange,
         postedDate: input.postedDate || new Date(),
         applyUrl,
         description,
@@ -279,6 +279,7 @@ export class IngestionService {
       location: params.location,
       workType: params.workType,
       employmentType: params.employmentType,
+      salaryRange: params.salaryRange,
       description,
       structuredJD,
     };

@@ -5,6 +5,12 @@ import type { SourceConnectorType } from "../../models/SourceRegistry.model.js";
  * from a third-party API. The poller converts this into a CanonicalJobInput
  * via the connector's `toCanonicalJob` before handing it to IngestionService.
  */
+export interface SalaryRange {
+  min: number;
+  max: number;
+  currency: string;
+}
+
 export interface RawJob {
   externalId: string; // platform-native job id
   url: string; // absolute URL to the job
@@ -18,6 +24,8 @@ export interface RawJob {
   team?: string;
   employmentType?: string;
   salaryText?: string;
+  /** Numeric range when the source API provides one (#12 residuals). */
+  salaryRange?: SalaryRange;
 }
 
 /**
@@ -34,6 +42,7 @@ export interface CanonicalJobInput {
   publishedAt?: Date;
   updatedAt?: Date;
   employmentType?: string;
+  salaryRange?: SalaryRange;
 }
 
 /**

@@ -178,6 +178,35 @@ describe("lever connector", () => {
     expect(jobs[0].publishedAt).toBeInstanceOf(Date);
   });
 
+  it("maps a numeric salaryRange through RawJob and CanonicalJobInput (#12)", async () => {
+    mockFetchOk("https://api.lever.co/v0/postings/acme?mode=json", [
+      {
+        id: "L9",
+        text: "Engineer",
+        hostedUrl: "https://jobs.lever.co/acme/L9",
+        salaryRange: { min: 90000, max: 120000, currency: "USD" },
+        createdAt: 1726000000000,
+      },
+      {
+        id: "L10",
+        text: "Engineer II",
+        hostedUrl: "https://jobs.lever.co/acme/L10",
+        createdAt: 1726000000000,
+      },
+    ]);
+
+    const jobs = await leverConnector.fetchJobs("acme");
+    expect(jobs[0].salaryRange).toEqual({
+      min: 90000,
+      max: 120000,
+      currency: "USD",
+    });
+    expect(jobs[1].salaryRange).toBeUndefined();
+    expect(leverConnector.toCanonicalJob(jobs[0]).salaryRange).toEqual(
+      jobs[0].salaryRange,
+    );
+  });
+
   it("throws on HTTP error", async () => {
     mockFetchStatus("https://api.lever.co/v0/postings/bad?mode=json", 500);
     await expect(leverConnector.fetchJobs("bad")).rejects.toThrow(/500/);

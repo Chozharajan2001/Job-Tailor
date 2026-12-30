@@ -130,7 +130,7 @@ export default function TrackerPage() {
   const deleteAppMutation = useMutation({
     mutationFn: (appId: string) => api.delete(`/applications/${appId}`),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["applications"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.applications.all() });
       queryClient.invalidateQueries({
         queryKey: queryKeys.analytics.overview(),
       });
@@ -169,7 +169,7 @@ export default function TrackerPage() {
 
   // ─── Fetch All Applications ──────────────────────────────────
   const { data: appsRes, isLoading } = useQuery({
-    queryKey: ["applications"],
+    queryKey: queryKeys.applications.all(),
     queryFn: () => api.get<{ applications: IApplication[] }>("/applications"),
     refetchInterval: false,
   });
@@ -187,7 +187,7 @@ export default function TrackerPage() {
       note?: string;
     }) => api.patch(`/applications/${appId}/status`, { status, note }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["applications"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.applications.all() });
       queryClient.invalidateQueries({
         queryKey: queryKeys.analytics.overview(),
       });
@@ -199,7 +199,7 @@ export default function TrackerPage() {
     mutationFn: ({ appId, content }: { appId: string; content: string }) =>
       api.post(`/applications/${appId}/notes`, { content }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["applications"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.applications.all() });
     },
   });
 
@@ -216,7 +216,7 @@ export default function TrackerPage() {
       coverLetter?: string;
     }) => api.patch(`/applications/${appId}/outcome`, fields),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["applications"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.applications.all() });
     },
   });
 
@@ -225,7 +225,7 @@ export default function TrackerPage() {
     mutationFn: ({ appId, rid }: { appId: string; rid: string }) =>
       api.patch(`/applications/${appId}/reminders/${rid}/complete`, {}),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["applications"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.applications.all() });
     },
   });
 

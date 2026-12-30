@@ -1,4 +1,5 @@
 import { Router } from "express";
+import rateLimit from "express-rate-limit";
 import { z } from "zod";
 import { authenticate, requireAdmin } from "../middleware/auth.middleware.js";
 import { validateBody, validateQuery } from "../middleware/validation.js";
@@ -203,9 +204,46 @@ router.post(
 );
 
 // Search Analytics & Feedback Quality
-router.post("/feedback", validateBody(feedbackSchema), submitFeedback);
+// Feedback/click writes (#12 residuals): authenticated-owner semantics
+// kept (the client feedback buttons act for the signed-in owner), but
+// bounded per IP so flag spam cannot amplify trust decay. Dedup of
+// repeated trust-affecting assertions lives in AnalyticsService.
+export const feedbackRateLimiter = rateLimit({
+  windowMs: 60_000,
+  max: 60,
+  message: {
+    success: false,
+    error: {
+      code: "RATE_LIMITED",
+      message: "Too many feedback submissions, please slow down.",
+    },
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+export const clickRateLimiter = rateLimit({
+  windowMs: 60_000,
+  max: 120,
+  message: {
+    success: false,
+    error: {
+      code: "RATE_LIMITED",
+      message: "Too many requests, please slow down.",
+    },
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+router.post(
+  "/feedback",
+  feedbackRateLimiter,
+  validateBody(feedbackSchema),
+  submitFeedback,
+);
 router.post(
   "/analytics/click",
+  clickRateLimiter,
   validateBody(clickTrackSchema),
   trackSearchClick,
 );

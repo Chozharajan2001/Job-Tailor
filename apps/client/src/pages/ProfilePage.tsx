@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "../services/api";
+import { queryKeys } from "../lib/queryKeys";
 import { sanitizeUrl } from "../lib/sanitizeUrl";
 import ConfirmDialog from "../components/ConfirmDialog";
 import {
@@ -161,7 +162,7 @@ export default function ProfilePage() {
 
   // ─── Fetch Profile ─────────────────────────────────────────
   const { data: profileRes, isLoading } = useQuery({
-    queryKey: ["profile"],
+    queryKey: queryKeys.profile.current(),
     queryFn: () => api.get<{ profile: IProfile }>("/profile"),
   });
   const profile = profileRes?.data?.profile || ({} as Partial<IProfile>);
@@ -171,7 +172,7 @@ export default function ProfilePage() {
     mutationFn: (updates: Partial<IProfile>) =>
       api.put<{ profile: IProfile }>("/profile", updates),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["profile"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.profile.current() });
     },
   });
 
@@ -182,7 +183,7 @@ export default function ProfilePage() {
       setSummarySaveStatus("saving");
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["profile"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.profile.current() });
       setSummarySaveStatus("saved");
       setTimeout(() => setSummarySaveStatus("idle"), 3000);
     },
@@ -196,7 +197,7 @@ export default function ProfilePage() {
     mutationFn: (skill: Omit<ISkill, "_id">) =>
       api.post("/profile/skills", skill),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["profile"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.profile.current() });
     },
   });
 
@@ -204,14 +205,14 @@ export default function ProfilePage() {
     mutationFn: ({ id, ...skill }: { id: string } & Partial<ISkill>) =>
       api.put(`/profile/skills/${id}`, skill),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["profile"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.profile.current() });
     },
   });
 
   const deleteSkillMutation = useMutation({
     mutationFn: (id: string) => api.delete(`/profile/skills/${id}`),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["profile"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.profile.current() });
     },
   });
 
@@ -220,7 +221,7 @@ export default function ProfilePage() {
     mutationFn: (exp: Omit<IExperience, "_id">) =>
       api.post("/profile/experience", exp),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["profile"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.profile.current() });
     },
   });
 
@@ -228,14 +229,14 @@ export default function ProfilePage() {
     mutationFn: ({ id, ...exp }: { id: string } & Partial<IExperience>) =>
       api.put(`/profile/experience/${id}`, exp),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["profile"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.profile.current() });
     },
   });
 
   const deleteExpMutation = useMutation({
     mutationFn: (id: string) => api.delete(`/profile/experience/${id}`),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["profile"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.profile.current() });
     },
   });
 
@@ -244,7 +245,7 @@ export default function ProfilePage() {
     mutationFn: (proj: Omit<IProject, "_id">) =>
       api.post("/profile/projects", proj),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["profile"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.profile.current() });
     },
   });
 
@@ -252,14 +253,14 @@ export default function ProfilePage() {
     mutationFn: ({ id, ...proj }: { id: string } & Partial<IProject>) =>
       api.put(`/profile/projects/${id}`, proj),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["profile"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.profile.current() });
     },
   });
 
   const deleteProjectMutation = useMutation({
     mutationFn: (id: string) => api.delete(`/profile/projects/${id}`),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["profile"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.profile.current() });
     },
   });
 
@@ -268,7 +269,7 @@ export default function ProfilePage() {
     mutationFn: (edu: Omit<IEducation, "_id">) =>
       api.post("/profile/education", edu),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["profile"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.profile.current() });
     },
   });
 
@@ -276,14 +277,14 @@ export default function ProfilePage() {
     mutationFn: ({ id, ...edu }: { id: string } & Partial<IEducation>) =>
       api.put(`/profile/education/${id}`, edu),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["profile"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.profile.current() });
     },
   });
 
   const deleteEduMutation = useMutation({
     mutationFn: (id: string) => api.delete(`/profile/education/${id}`),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["profile"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.profile.current() });
     },
   });
 
@@ -292,7 +293,7 @@ export default function ProfilePage() {
     mutationFn: (cert: Omit<ICertification, "_id">) =>
       api.post("/profile/certifications", cert),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["profile"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.profile.current() });
     },
   });
 
@@ -300,14 +301,14 @@ export default function ProfilePage() {
     mutationFn: ({ id, ...cert }: { id: string } & Partial<ICertification>) =>
       api.put(`/profile/certifications/${id}`, cert),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["profile"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.profile.current() });
     },
   });
 
   const deleteCertMutation = useMutation({
     mutationFn: (id: string) => api.delete(`/profile/certifications/${id}`),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["profile"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.profile.current() });
     },
   });
 
@@ -565,7 +566,9 @@ export default function ProfilePage() {
         <ProfileUploadModal
           onClose={() => setShowUploadModal(false)}
           onSuccess={() => {
-            queryClient.invalidateQueries({ queryKey: ["profile"] });
+            queryClient.invalidateQueries({
+              queryKey: queryKeys.profile.current(),
+            });
           }}
         />
       )}
