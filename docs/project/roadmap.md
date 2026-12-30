@@ -1,8 +1,8 @@
 # JobTailor — Prioritized TODO Plan
 
-> Last updated: 2026-09-29 (added #16 ghost-listing detection to Tier 2 above #6; ingestion drift fix recorded as its prerequisite; index, sprints and dependency map re-sequenced)
+> Last updated: 2026-12-30 (Rezifi programme merged: new items #17-#24, #14 expanded into the extension copilot, gated items #24; earlier: #16 ghost-listing added to Tier 2 above #6, index/sprints/dependency map re-sequenced)
 > Prior note: Tier 1 complete; security-audit remediation tier added.
-> Source: post-audit of MVP status, sprint checklists (1–6), feature gaps, and competitor analysis (Teal, Huntr, Jobscan, Simplify, RemoteHunt, Happpy Agent/Uplers, LoopCV, AIHawk).
+> Source: post-audit of MVP status, sprint checklists (1–6), feature gaps, and competitor analysis (Teal, Huntr, Jobscan, Simplify, RemoteHunt, Happpy Agent/Uplers, LoopCV, AIHawk; Rezifi feature audit 2026-12-30 - see #17-#24 and #14).
 > Ordering principle: **must-have before nice-to-have; product viability before polish.**
 
 ---
@@ -27,25 +27,32 @@ sprint order in **Execution Order**, carry the actual priority.
 
 ## Priority Index (single glance)
 
-| Rank | Tier      | Feature                                                     | Effort  |
-| ---- | --------- | ----------------------------------------------------------- | ------- |
-| 0    | Quick Win | Fix stale docs                                              | 30 min  |
-| 1    | MUST      | ✅ Live job discovery — seed the empty index                | 8 h     |
-| 2    | MUST      | ✅ Chrome Extension — code complete (2 sub-items open)      | 15–20 h |
-| 3    | MUST      | ✅ ATS Scoring upgrade (60% → 85%)                          | 8–12 h  |
-| 4    | IMPORTANT | Resume template library                                     | 6 h     |
-| 5    | IMPORTANT | Cover letter generator                                      | 4 h     |
-| 16   | IMPORTANT | ✅ Ghost-listing detection and tagging (shipped 2026-09-30) | 5–7 h   |
-| 6    | IMPORTANT | Email digest recommendations                                | 6–8 h   |
-| 7    | IMPORTANT | UI onboarding fixes (empty state, progress)                 | 2–3 h   |
-| 8    | QUALITY   | Resume tailoring depth                                      | 4–6 h   |
-| 9    | QUALITY   | Real ATS emulation (parsable check)                         | 8 h     |
-| 10   | QUALITY   | Analytics depth                                             | 4–6 h   |
-| 11   | QUALITY   | Testing gaps                                                | 4–6 h   |
-| 12   | POLISH    | Kanban DnD, filters, quick preview, loaders                 | 8–12 h  |
-| 13   | SHIP      | Production deployment verification                          | 4–6 h   |
-| 14   | FUTURE    | Extension v2/v3 (save-job, autofill)                        | 12–24 h |
-| 15   | FUTURE    | JobPilot referral agent                                     | 20–30 h |
+| Rank | Tier      | Feature                                                        | Effort  |
+| ---- | --------- | -------------------------------------------------------------- | ------- |
+| 0    | Quick Win | Fix stale docs                                                 | 30 min  |
+| 1    | MUST      | ✅ Live job discovery — seed the empty index                   | 8 h     |
+| 2    | MUST      | ✅ Chrome Extension — code complete (2 sub-items open)         | 15–20 h |
+| 3    | MUST      | ✅ ATS Scoring upgrade (60% → 85%)                             | 8–12 h  |
+| 4    | IMPORTANT | Resume template library                                        | 6 h     |
+| 5    | IMPORTANT | Cover letter generator                                         | 4 h     |
+| 16   | IMPORTANT | ✅ Ghost-listing detection and tagging (shipped 2026-09-30)    | 5–7 h   |
+| 17   | IMPORTANT | Design-preserving DOCX tailoring (extends #4/#8)               | 20-28 h |
+| 18   | IMPORTANT | Tailoring review UX: per-line accept/dismiss + one-click fixes | 12-16 h |
+| 20   | IMPORTANT | Public no-signup ATS checker (gated on #13)                    | 10-14 h |
+| 6    | IMPORTANT | Email digest recommendations                                   | 6–8 h   |
+| 7    | IMPORTANT | UI onboarding fixes (empty state, progress)                    | 2–3 h   |
+| 8    | QUALITY   | Resume tailoring depth                                         | 4–6 h   |
+| 9    | QUALITY   | Real ATS emulation (parsable check)                            | 8 h     |
+| 10   | QUALITY   | Analytics depth                                                | 4–6 h   |
+| 21   | QUALITY   | Feed scale-up: more connectors incl. India boards (extends #1) | 16 h    |
+| 11   | QUALITY   | Testing gaps                                                   | 4–6 h   |
+| 12   | POLISH    | Kanban DnD, filters, quick preview, loaders                    | 8–12 h  |
+| 22   | POLISH    | Gamification: daily goals, points, badges, seasons             | 16-22 h |
+| 13   | SHIP      | Production deployment verification                             | 4–6 h   |
+| 14   | FUTURE    | Extension copilot v2/v3: capture, autofill, queue, attach      | 48-60 h |
+| 19   | FUTURE    | Learned answers vault (feeds #14 autofill)                     | 12-16 h |
+| 23   | FUTURE    | Google Docs import/export (needs #17)                          | 12-16 h |
+| 15   | FUTURE    | JobPilot referral agent                                        | 20–30 h |
 
 ---
 
@@ -163,6 +170,31 @@ _Nothing is broken without these, but every serious competitor has them._
 
 ---
 
+## 17. Design-Preserving Resume Tailoring - DOCX In-Place (20-28 h)
+
+**Why (Rezifi parity):** Rezifi tailors the user's own Word/Google Doc - fonts, photo, colours and layout survive, only words change, master never overwritten. Ours re-renders in our own template (#4), discarding the user's design - the single biggest tailoring gap vs Rezifi. #4 stays for the PDF path; #17 is the preserve-your-design path. Both feed the same Resume version model (ADR 0002).
+
+- [ ] **Spike first (4 h):** pick the DOCX stack (text-run replacement preserving styles/tables/links/images); fidelity-check round-trip on 3 real resumes (layout diff before/after must be text-only)
+- [ ] Upload .docx as a resume source beside the existing PDF-to-profile import; store the original as the immutable master for this path
+- [ ] AI edit plan over text runs only (summary, bullets, skills): truth-bounded like summary rewrite, Zod-validated, never invents facts not in profile/JD evidence
+- [ ] Download tailored .docx as a new job-specific version; master file + version untouched (ADR 0002), tailored version linked to the application per FR9
+- [ ] PDF input falls back to the structured path (#4 templates) and is labelled as re-templated - no fake "preserved" claim
+- **Done when:** fixture DOCXs (photo, tables, hyperlinks, styled headings) round-trip with text-only diffs, pinned by tests. **Depends on:** #8 tailoring inputs. **Feeds:** #18 (review UX over these edits), #23 (Google Docs shape).
+
+---
+
+## 18. Tailoring Review UX - Per-Line Accept/Dismiss, One-Click Fixes, Projected Score (12-16 h)
+
+**Why (Rezifi parity):** Rezifi shows every edit inline for accept/dismiss and offers one-click fixes with a projected score. Ours regenerates wholesale and rescoring is after-the-fact - the user cannot review or steer individual lines.
+
+- [ ] Diff view master-vs-tailored per section/line (summary, bullets, skills) with accept/dismiss per edit; dismissed edits excluded when the version is saved
+- [ ] One-click fix per missing/weak skill line: suggested rewrite (truth-bounded - only from profile evidence), previewed before applying
+- [ ] **Projected score dry-run:** run the ATS scorer over the preview without persisting (no cache pollution, engine-version key applied), show current -> projected
+- [ ] Accept -> persist + existing POST /resumes/:id/rescore confirms; dismiss -> text byte-identical to before
+- **Done when:** golden test proves preview projected score == rescore after accept, and dismiss is a no-op on stored text. **Depends on:** #3 (done), #8. **Feeds:** #20 (checker fixes), #17 (review over DOCX edits).
+
+---
+
 ## 16. Ghost-Listing Detection and Tagging (5–7 h)
 
 **Plan:** `docs/superpowers/plans/2026-09-30-ghost-listing-detection.md` (9 tasks, TDD, with the measured live-payload evidence the design rests on).
@@ -217,6 +249,18 @@ _Nothing is broken without these, but every serious competitor has them._
 
 ---
 
+## 20. Public No-Signup ATS Checker (10-14 h)
+
+**Why (Rezifi parity):** Rezifi's free /100 checker needs no account and deletes uploads within 24 h - it is their top-of-funnel. Ours is in-app and signed-in only. **Gate: #13 deployment verification lands first** - a public endpoint on an unverified deploy is not shippable.
+
+- [ ] Anonymous flow: upload resume (PDF/DOCX/text, size-capped) + paste JD -> score, matched/missing skills, one-click fixes from #18 - no account, no JWT issued
+- [ ] Ephemeral storage: dedicated collection with 24 h TTL index, auto-delete verified; checker data never copied into user tables; delete-on-completion honoured
+- [ ] Abuse controls: strict per-IP rate limit, payload caps, hard daily AI-call budget per IP - the checker must not become a free side door around REGISTRATION_MODE economics
+- [ ] Public page outside the auth guard with register CTA; privacy copy (24 h deletion, no training use) matches actual behaviour
+- **Done when:** unauthenticated end-to-end curl + TTL deletion + rate-limit behaviour are test-pinned. **Depends on:** #13, #18. **Feeds:** acquisition for FR1 registration under llowlist|closed (checker stays anonymous, accounts stay gated).
+
+---
+
 # TIER 3 — QUALITY & DEPTH
 
 _Makes good features great. Nothing breaks without them._
@@ -256,6 +300,18 @@ _Makes good features great. Nothing breaks without them._
 
 ---
 
+## 21. Job Feed Scale-Up - More Sources incl. India Boards (16 h initial, ongoing)
+
+**Why (Rezifi parity):** Rezifi claims 200k+ jobs / 10k companies, re-checked daily. Ours polls ~23 seeded sources (#1). Index breadth is the feed/digest moat - but every source must be public-API/ToS-safe; no logged-in scraping.
+
+- [ ] Expand seed registry toward 200+ companies on existing public boards (Greenhouse/Lever/Ashby/RemoteOK-style APIs only); per-source trust defaults + circuit-breaker health visible on Quality Dashboard
+- [ ] India boards (Naukri, Indeed India, Internshala): per-source spike - public API/ToS verdict recorded in the PR; only ToS-safe sources get connectors
+- [ ] Poller capacity review at new scale: 6 h GitHub Action window, concurrency 5, per-source timeouts (#Tier1.5 M7) - budget jobs/hour before seeding more
+- [ ] Daily re-verification evidence at scale: lastSeenAt/trust-decay/ghost-rate report stays truthful on the Quality Dashboard
+- **Depends on:** #1 (done), #13 (scheduler home in production). **Feeds:** #6 digest, #14 capture matching.
+
+---
+
 # TIER 4 — POLISH
 
 _Usability improvements. Worth doing, worth deferring._
@@ -278,6 +334,18 @@ _Usability improvements. Worth doing, worth deferring._
 
 ---
 
+## 22. Gamification - Daily Goals, Points, Badges, Seasons (16-22 h)
+
+**Why (Rezifi parity):** Rezifi runs season points, badges, medals and daily goals. Nothing breaks without it - pure retention layer over the existing tracker, deliberately after the copilot work.
+
+- [ ] Daily goals (user-settable, gentle defaults) tied to real events only: tailored, applied, outcome recorded - never self-clickable counters
+- [ ] Append-only points ledger with anti-farm caps (points are derived from verified Application/Resume events, recomputed server-side)
+- [ ] Badges/medals rules + season rollover (scheduled job archives the season, resets counters, keeps ledger history)
+- [ ] Dashboard surface: streak, points, next badge, today's goal; one-click opt-out disables the layer entirely
+- **Done when:** farming paths are test-pinned (duplicate events award once), rollover is idempotent. **Depends on:** tracker/outcomes (built). **Feeds:** #6 digest weekly summary hook.
+
+---
+
 # TIER 5 — SHIP
 
 ---
@@ -296,11 +364,51 @@ _New product dimensions. Deliberately last — they consume the foundation above
 
 ---
 
-## 14. Extension Growth Path (12–24 h)
+## 14. Extension Growth Path - Capture, Autofill Copilot, Queue (48-60 h)
 
-- [ ] **v2 — One-click save job** from LinkedIn/Indeed/board pages → auto-ingest into our search pipeline (Teal's #1 retention feature; ~12 h)
-- [ ] **v3 — Form autofill** from master profile across application sites (Simplify's entire moat; ~20 h)
-- [ ] **v3 — AI answers to open-ended questions** ("Why this company?") — reuses profile + parsedJD (~4 h)
+**Expanded 2026-12-30 (Rezifi copilot parity):** #2 ships auto-track AFTER submit on 4 platforms. Rezifi's copilot works BEFORE submit on ~20 platforms: captures postings in-situ, opens Apply, fills page-after-page, attaches the tailored resume, queues jobs in background tabs - and stops before Submit. That is now this item. **Hard invariant, unchanged: the copilot never submits. A human clicks Submit.**
+
+- [ ] **Gate first:** #2 manual real-DOM verification passes on Greenhouse/Lever/Ashby/Workday live postings (fixtures pin our assumptions, not their DOMs) - no platform broadening before this
+- [ ] **v2 - Capture (12 h):** LinkedIn Easy Apply, Indeed, Naukri + generic board capture into the existing idempotent upsert (`POST /applications/from-extension` widened for save-without-apply); detectors keep the URL + structural-marker anti-false-positive rule; side-panel vs popup decision spiked and recorded
+- [ ] **v3 - Autofill core (20 h):** semantic field mapping (profile -> form), multi-step pages (waits, validation states, SPA route changes), filled fields highlighted for review, per-platform toggles, always-ask default retained from #2
+- [ ] **v3 - Copilot mechanics (16-20 h):** open Apply from the posting, click Next through steps until the review/submit step and STOP; background-tab queue (sequential processing, per-job status, failure isolation, cancel-all); audit-log every fill session
+- [ ] **Auto-attach tailored resume (in copilot mechanics):** generate/fetch the job's tailored resume (#8 path), attach to file inputs across input variants, surface filename + preview at the stop step for the human's final check
+- [ ] **AI answers to open-ended questions (4 h):** profile + parsedJD grounded, truth-bounded; answers sourced from #19 vault when available, provenance shown in popup
+- **Done when:** synthetic multi-step fixture sites + one live sandbox posting per platform fill to the stop step, with a test asserting no Submit click ever fires. **Depends on:** #2 gate, #19 for learned answers. **Feeds:** #15 (knows where the user applied).
+
+---
+
+## 19. Learned Answers Vault - Q&A Memory (12-16 h)
+
+**Why (Rezifi parity):** Rezifi learns recurring answers and reuses them when questions are reworded, scoping job-specific answers to that job. #14's AI answers generate fresh each time; the vault is the memory layer under them.
+
+- [ ] `AnswerVault` model: normalised question, answer, scope (`global|company|job` + scope id), source (`user-typed|correction|ai-suggested`), usage count, timestamps
+- [ ] Learn-on-correction only: when the user edits an autofilled/AI answer, offer "remember this" - never silently store; hard denylist for sensitive fields (gov IDs, bank, passport, salary DOB-class fields)
+- [ ] Semantic reuse: match reworded questions (embedding similarity behind the provider boundary, fuzzy fallback), threshold + tie-breaks pinned by golden tests; profile-field changes invalidate stale entries
+- [ ] Settings UI: list/edit/delete/export/delete-all per answer; job-scoped beats company beats global
+- **Done when:** reworded-question golden set matches correctly, denylisted fields can never be stored, delete-all is verifiable. **Depends on:** #14 v3 core. **Feeds:** #14 copilot (provenance shown per answer).
+
+---
+
+## 23. Google Docs Import/Export (12-16 h)
+
+**Why (Rezifi parity):** users keep masters in Google Docs. #17 preserves file design; #23 meets users where the document already lives. Shares the OAuth decision with #15's Gmail OAuth - spike once, decide once.
+
+- [ ] Spike (in estimate): Google Docs/Drive API scopes (minimal: drive.file + docs read/write on user-picked files), offline access, token storage/encryption server-side, revocation behaviour
+- [ ] Import: Doc -> structured profile via the existing resume-parse path (same Zod/truth rules as PDF upload)
+- [ ] Export: #17 tailored DOCX -> new Google Doc copy, share link stored on the Resume version; original user Doc never mutated
+- **Depends on:** #17. **Feeds:** #15 (shared OAuth infra).
+
+---
+
+## 24. Gated Items - Billing, Employer Marketplace, Android (ADR required, unscheduled)
+
+**2026-12-30 decision:** these Rezifi features enter the programme ONLY as gated items. No estimation or scheduling until the named ADR is Accepted and `docs/requirements.md` gains the matching FR. Until then the "Deliberately NOT Doing" entries below remain in force for sprint planning.
+
+- [ ] **ADR-B1 Billing / Unlimited:** provider choice, non-renewing packs (Rezifi's model) vs subscription, entitlement gates on AI-heavy actions (tailor, autofill, checker budget #20), refunds/dunning. Blocked by: ADR + #13 deploy + payments/legal basics.
+- [ ] **ADR-B2 Employer Post-a-Job:** multi-tenancy impact is systemic (roles on every model, tenant isolation, moderation, trust) - this converts a single-user tool into a marketplace. Default position remains NO (#15 referrals serve this need personally).
+- [ ] **ADR-B3 Android companion:** capture+tracker companion vs full app; responsive mobile web first (cheaper, no store automation policies); autofill automation on Android faces separate platform constraints.
+- **Gate:** accepted ADR per item in `docs/adr/` + requirements amendment. Bulk auto-submit is NOT in #24 - it stays permanently out (see below).
 
 ---
 
@@ -324,9 +432,9 @@ Two independent tracks exist: **Track 1 = Apply & Track** (built), **Track 2 = D
 
 Recorded so it reads as a decision, not an oversight. Matches the MVP scope call in `docs/project/status.md`.
 
-- **Bulk auto-apply** (LazyApply / AIHawk / LoopCV) — ban risk, poor response rates, contradicts the tailored-fit philosophy
-- **Mobile app** — desktop web only for a single-user personal tool
-- **Multi-user / team / enterprise** — out of scope by design
+- **Bulk auto-apply** (LazyApply / AIHawk / LoopCV) — ban risk, poor response rates, contradicts the tailored-fit philosophy; the #14 copilot fills forms and attaches the tailored resume but always stops before Submit for human review (Rezifi-aligned)
+- **Mobile app / employer marketplace / billing** - gated under #24 (ADR required, unscheduled); until an ADR is Accepted they stay out of sprint planning. Responsive mobile web is not an app.
+- **Team/enterprise features** - single-user by design unless ADR-B2 (#24) argues otherwise; no multi-tenancy work is scheduled.
 - **Auto-deleting or hard-filtering "ghost" listings** (#16) — no ground truth for employer intent, so the verdict stays advisory: tag, demote, let the user override. Silently hiding a real job is a worse failure than showing a stale one
 
 ---
@@ -379,3 +487,25 @@ Later:     14 (extension v2/v3), 15 (JobPilot)  → 32–54 h  ← new tracks
 14 (ext v2/v3)  → builds on 2
 15 (JobPilot)   → depends on 1 + 2; should skip 16 high-risk listings
 ```
+
+---
+
+# Rezifi Programme - Execution Order (2026-12-30)
+
+Sprints A-I above stand for the pre-existing items. The Rezifi programme slots around them; labels RZ-n avoid colliding with the older sprint letters.
+
+```
+RZ-1: 13 (deploy verify) + 20 (public checker MVP)        -> 14-20 h   <- public surface, needs live backend
+RZ-2: 18 (review UX: accept/dismiss, fixes, projected)    -> 12-16 h   <- steering over existing generator
+      (+ 8 tailoring depth rides along, 4-6 h)
+RZ-3: 14 v2 capture (LinkedIn/Indeed/Naukri, after #2 gate)-> 12 h      <- intake parity
+RZ-4: 14 v3 autofill core + AI answers                    -> 24 h      <- copilot earns its keep
+RZ-5: 19 (learned vault) + 14 queue/auto-attach mechanics -> 28-36 h   <- memory + hands-free-to-review
+RZ-6: 17 (DOCX preserve) + 23 (Google Docs)               -> 32-44 h   <- design-preserving tailoring
+RZ-7: 21 (feed scale-up) + 6 (digest rides the bigger feed)-> 22-24 h  <- breadth
+Later: 22 (gamification) -> 16-22 h; 15 (JobPilot) unchanged 20-30 h; 24 gated (ADR only, no hours booked)
+```
+
+**Totals:** new items #17-#23 = 98-128 h. #14 grows 12-24 h -> 48-60 h (+36 h copilot mechanics). Incremental programme total: **134-164 h**; counting #14 in full, **146-188 h**.
+
+**Dependency additions:** #20 BLOCKED BY #13; #17 feeds #18/#23 and needs #8; #19 feeds #14 (vault answers with provenance), #14 BLOCKED BY the #2 real-DOM gate; #21 needs #1 (done) + #13 scheduler home; #22 independent (tracker built); #24 blocked by its own ADRs. Items #9/#10/#11/#12 stay parallelizable Tier 3/4 work, unchanged.

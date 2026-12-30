@@ -51,6 +51,11 @@ analyze. Job discovery (Section 3) feeds the front of this loop.
   Application. User confirms in popup; key held only by background worker.
 - FR13 API keys: per-user `jtk_...` keys (hashed, shown once, revocable)
   for the extension; managed via REST + Settings UI.
+- FR14 Copilot (planned, roadmap #14/#19): user-present board capture (LinkedIn/Indeed/Naukri), multi-page form autofill, opens Apply and clicks Next to the review step, attaches the tailored resume, background-tab queue - and stops before Submit, always. Learned Q&A vault supplies answers under user consent.
+- FR15 Tailoring parity (planned, #17/#18): design-preserving DOCX tailoring (user's file layout survives, master untouched), per-line accept/dismiss review, one-click fixes with projected score.
+- FR16 Public ATS checker (planned, #20): anonymous /100 check with 24 h auto-deletion and hard abuse budgets; never an account or entitlement side door.
+- FR17 Feed scale (planned, #21): larger public-API source registry incl. ToS-safe India boards, daily re-verification at scale.
+- FR18 Gamification (planned, #22): daily goals, points ledger, badges/seasons, opt-out - retention layer over FR9 events only.
 
 ## 4. Non-functional requirements
 
@@ -67,13 +72,12 @@ analyze. Job discovery (Section 3) feeds the front of this loop.
 
 ## 5. Out of scope (recorded decisions, not omissions)
 
-- Bulk/auto-submit apply bots (extension confirms, human submits).
-- LinkedIn/Indeed scraping or board capture (extension v2 candidate).
-- Mobile app (desktop web only), team/enterprise/multi-user features.
-- Billing/subscriptions (self-hosted, open-source positioning).
+- At-scale LinkedIn/Indeed scraping. (User-present capture inside the extension is in scope - FR14.)
+- Mobile app, employer marketplace, team/enterprise: gated under roadmap #24 - no work until an ADR accepts the platform/business change. Responsive mobile web is not an app.
+- Billing/subscriptions: gated under roadmap #24 (ADR required). Positioning stays self-hosted/open-source until then.
 - Salary-negotiation or interview-prep generators (Interview Mode view
   itself is in scope, FR11).
-- Employer job posting (source registration is ingestion, not a marketplace).
+- Bulk auto-submit stays permanently out (human submits - see above). Employer posting exists only as gated #24-B2; source registration remains ingestion, not a marketplace.
 
 ## 6. Success measure
 
