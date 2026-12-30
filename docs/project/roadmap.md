@@ -51,7 +51,7 @@ sprint order in **Execution Order**, carry the actual priority.
 | 13   | SHIP      | Production deployment verification (pre-flight done; platform pending)           | 4–6 h   |
 | 14   | FUTURE    | Extension copilot v2/v3: capture, autofill, queue, attach                        | 48-60 h |
 | 19   | FUTURE    | Learned answers vault (feeds #14 autofill)                                       | 12-16 h |
-| 23   | FUTURE    | Google Docs import/export (needs #17)                                            | 12-16 h |
+| 23   | FUTURE    | Google Docs import/export (needs #17) - DONE 2026-12-30                          | 12-16 h |
 | 15   | FUTURE    | JobPilot referral agent                                                          | 20–30 h |
 
 ---
@@ -418,9 +418,9 @@ _New product dimensions. Deliberately last — they consume the foundation above
 
 **Why (Rezifi parity):** users keep masters in Google Docs. #17 preserves file design; #23 meets users where the document already lives. Shares the OAuth decision with #15's Gmail OAuth - spike once, decide once.
 
-- [x] Spike (in estimate): Google Docs/Drive API scopes (minimal: drive.file + docs read/write on user-picked files), offline access, token storage/encryption server-side, revocation behaviour - DONE: ADR 0005 (2026-12-30) - `drive.file` (non-sensitive, Picker per-file) covers #23 import+export with no Docs API scopes; Gmail compose/readonly are restricted, send is sensitive; testing-mode publishing (7-day refresh-token expiry, weekly reconnect as a designed state) recommended over verification+CASA until #24; encrypted refresh-token storage + incremental scopes + `googleapis` decided. Status Proposed pending owner acceptance of option B; live-test checklist in the ADR
-- [ ] Import: Doc -> structured profile via the existing resume-parse path (same Zod/truth rules as PDF upload)
-- [ ] Export: #17 tailored DOCX -> new Google Doc copy, share link stored on the Resume version; original user Doc never mutated
+- [x] Spike (in estimate): Google Docs/Drive API scopes (minimal: drive.file + docs read/write on user-picked files), offline access, token storage/encryption server-side, revocation behaviour - DONE: ADR 0005 (2026-12-30) - `drive.file` (non-sensitive, Picker per-file) covers #23 import+export with no Docs API scopes; Gmail compose/readonly are restricted, send is sensitive; testing-mode publishing (7-day refresh-token expiry, weekly reconnect as a designed state) recommended over verification+CASA until #24; encrypted refresh-token storage + incremental scopes + `googleapis` decided. Owner accepted Option B 2026-12-30 on the #23 build go-ahead; live-test checklist in the ADR remains the manual verification step
+- [x] Import: Doc -> structured profile via the existing resume-parse path (same Zod/truth rules as PDF upload) - DONE 2026-12-30: Picker-granted Doc exported as DOCX, text extracted via the #17 path, same `parseResumeText` -> `upsertProfileFromParsed`; exported DOCX also stored as the DOCX master (Cloudinary or data-URL fallback) so imported Docs feed design-preserving tailoring
+- [x] Export: #17 tailored DOCX -> new Google Doc copy, share link stored on the Resume version; original user Doc never mutated - DONE 2026-12-30: `POST /google/export/:id` creates a NEW Doc via Drive conversion (no update path to any picked file exists in code), `googleDocId`/`googleDocUrl`/`googleExportedAt` stored server-side on the Resume version
 - **Depends on:** #17. **Feeds:** #15 (shared OAuth infra).
 
 ---
@@ -444,7 +444,7 @@ Two independent tracks exist: **Track 1 = Apply & Track** (built), **Track 2 = D
 - [ ] LinkedIn profile import/review — doubles as fast onboarding and connection-pool seeding
 - [ ] Referral finder — match connections to job company/role from parsedJD, rank by relevance (same team, shared background, prior success)
 - [ ] Outreach composer — profile + JD → personalized 2-sentence pitch, attach tailored resume PDF; user approves before send
-- [ ] Gmail OAuth — draft + send + monitor replies (LinkedIn messaging stays manual, ToS risk) (scopes/storage/lifecycle decided by the ADR 0005 spike 2026-12-30 - testing-mode, `gmail.compose`+`gmail.send`+`gmail.readonly`, weekly-reconnect UX; build awaits owner acceptance)
+- [ ] Gmail OAuth — draft + send + monitor replies (LinkedIn messaging stays manual, ToS risk) (scopes/storage/lifecycle decided by ADR 0005, Accepted 2026-12-30 Option B - testing-mode, `gmail.compose`+`gmail.send`+`gmail.readonly`, weekly-reconnect UX; the shared Google connection/token plumbing was built by #23 and is reused here - Gmail scopes + features remain to build)
 - [ ] Conversation state machine — classify replies (positive/negative/question), auto-answer from profile, follow-up sequences
 - [ ] Referral tracking — `ReferralOutreach` + `OutreachThread`; status separate from Application, optionally linked; email open/click tracking on outreach
 

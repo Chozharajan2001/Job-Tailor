@@ -4,6 +4,7 @@ import { api } from "../services/api";
 import { Download, FileText } from "lucide-react";
 import { Link } from "react-router-dom";
 import { toast } from "react-hot-toast";
+import { useGoogleExport } from "../hooks/useGoogle";
 import { QuickATSCheckModal } from "../components/jobs/QuickATSCheckModal";
 import { buildQuickATSRequest } from "./jobs/quick-ats-request";
 import { getMutationErrorMessage } from "./jobs/mutation-error-message";
@@ -76,6 +77,8 @@ interface IResume {
   createdAt: string;
   templateId?: string;
   pdfUrl?: string;
+  googleDocUrl?: string;
+  googleExportedAt?: string;
 }
 
 export default function ResumeTailorPage() {
@@ -194,6 +197,12 @@ export default function ResumeTailorPage() {
       );
     },
   });
+
+  // Google Docs export (#23): creates a NEW Google Doc from the
+  // tailored DOCX bytes and opens it; the link is stored server-side
+  // on this resume version. Errors (no DOCX master / disconnected)
+  // surface the server message directly.
+  const exportGoogleMutation = useGoogleExport();
 
   const updateResumeMutation = useMutation({
     mutationFn: async ({ id, body }: { id: string; body: any }) => {
@@ -375,6 +384,32 @@ export default function ResumeTailorPage() {
                   <FileText className="w-4 h-4" />
                   Export DOCX
                 </button>
+                <button
+                  onClick={() =>
+                    exportGoogleMutation.mutate(latestResume._id, {
+                      onSuccess: (response) => {
+                        const url = response.data.googleDocUrl;
+                        if (url) window.open(url, "_blank", "noopener");
+                        toast.success(
+                          "Google Doc created - opened in a new tab.",
+                        );
+                      },
+                      onError: (err) =>
+                        toast.error(
+                          (err as { message?: string })?.message ||
+                            "Could not export to Google Docs.",
+                        ),
+                    })
+                  }
+                  disabled={exportGoogleMutation.isPending}
+                  className="sm:w-auto py-3 px-5 bg-white border-2 border-primary text-primary font-semibold rounded-xl hover:bg-primary/5 transition-colors disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2"
+                  title="Create a new Google Doc from this tailored resume (original Doc never changed)"
+                >
+                  <FileText className="w-4 h-4" />
+                  {exportGoogleMutation.isPending
+                    ? "Exporting..."
+                    : "Export to Google Docs"}
+                </button>
               </div>
             )}
 
@@ -486,6 +521,17 @@ function ResumeCard({
               v{resume._id.slice(-4)} ·{" "}
               {new Date(resume.createdAt).toLocaleDateString()}
             </span>
+            {resume.googleDocUrl && (
+              <a
+                href={resume.googleDocUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                className="block text-[11px] text-primary hover:underline w-fit"
+              >
+                Google Doc
+              </a>
+            )}
           </div>
           <div className="flex items-center gap-2">
             <ATSScoreBadge score={s?.overallScore || 0} />

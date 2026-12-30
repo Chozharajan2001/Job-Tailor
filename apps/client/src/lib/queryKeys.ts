@@ -29,6 +29,9 @@ export const queryKeys = {
   gamification: {
     me: () => ["gamification", "me"] as const,
   },
+  google: {
+    status: () => ["google", "status"] as const,
+  },
   applications: {
     // The tracker list fetches under exactly ["applications"] (and
     // JobsPage's APPLICATIONS_INVALIDATION_KEY matches it). The old

@@ -1,7 +1,11 @@
 # 0005 - Google OAuth for #15/#23: minimum scopes, testing-mode publishing
 
-Status: Proposed 2026-12-30 (spike complete; pending owner acceptance - see
-Options). No code or dependency changes until accepted.
+Status: Accepted 2026-12-30 - **Option B** accepted by the project owner
+when approving the #23 build (testing-mode OAuth, minimum scopes split
+by feature: `drive.file` for #23 now, Gmail scopes later under #15).
+Built the same day on `feat/google-docs`; the owner live-test checklist
+below remains the manual verification step and may still invoke
+Option C if weekly reconnect proves unacceptable.
 
 ## Context
 

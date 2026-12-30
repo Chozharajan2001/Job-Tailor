@@ -24,6 +24,7 @@ import {
   X,
 } from "lucide-react";
 import ProfileUploadModal from "../components/ProfileUploadModal";
+import GoogleImportButton from "../components/GoogleImportButton";
 
 // ─── Types ────────────────────────────────────────────────────
 interface ISkill {
@@ -354,13 +355,16 @@ export default function ProfilePage() {
             Your source of truth for resume tailoring
           </p>
         </div>
-        <button
-          onClick={() => setShowUploadModal(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-primary to-indigo-600 text-white text-sm font-semibold rounded-lg hover:opacity-95 shadow-sm transition-all cursor-pointer"
-        >
-          <Upload className="w-4 h-4" />
-          Import Resume via AI
-        </button>
+        <div className="flex items-center gap-2">
+          <GoogleImportButton />
+          <button
+            onClick={() => setShowUploadModal(true)}
+            className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-primary to-indigo-600 text-white text-sm font-semibold rounded-lg hover:opacity-95 shadow-sm transition-all cursor-pointer"
+          >
+            <Upload className="w-4 h-4" />
+            Import Resume via AI
+          </button>
+        </div>
       </div>
 
       {/* Profile Completeness Widget */}
