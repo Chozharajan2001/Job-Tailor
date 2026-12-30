@@ -7,10 +7,15 @@ import ConfirmDialog from "../components/ConfirmDialog";
 import { Modal } from "../components/ui/Modal";
 import CoverLetterSection from "../components/tracker/CoverLetterSection";
 import { StatusMenu } from "../components/tracker/StatusMenu";
+import { kanbanKeyboardCoordinates } from "../components/tracker/keyboard-coordinates";
 import {
   DndContext,
   useDraggable,
   useDroppable,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
   DragEndEvent,
 } from "@dnd-kit/core";
 import { queryKeys } from "../lib/queryKeys";
@@ -75,6 +80,15 @@ type KanbanColumnData = (typeof KANBAN_COLUMNS)[number] & {
 
 export default function TrackerPage() {
   const queryClient = useQueryClient();
+
+  // Keyboard drag (#12): core KeyboardSensor + arrow-key coordinate
+  // preset, so the card handle is operable without a pointer. The
+  // StatusMenu remains an equivalent operable path. No @dnd-kit/sortable:
+  // cards move between status columns, they never reorder within one.
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, { coordinateGetter: kanbanKeyboardCoordinates }),
+  );
   const [selectedAppId, setSelectedAppId] = useState<string | null>(null);
   const [showDetail, setShowDetail] = useState(false);
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
@@ -347,7 +361,7 @@ export default function TrackerPage() {
       )}
 
       {/* Kanban Board */}
-      <DndContext onDragEnd={handleDragEnd}>
+      <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
         <div className="flex gap-4 overflow-x-auto pb-4 min-h-[500px]">
           {grouped.map((column) => (
             <KanbanColumn
@@ -485,10 +499,16 @@ function ApplicationCard({
   onStatusChange: (s: string) => void;
   columns: typeof KANBAN_COLUMNS;
 }) {
-  const { attributes, listeners, setNodeRef, transform, isDragging } =
-    useDraggable({
-      id: app._id,
-    });
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    setActivatorNodeRef,
+    transform,
+    isDragging,
+  } = useDraggable({
+    id: app._id,
+  });
 
   const style = transform
     ? {
@@ -514,10 +534,11 @@ function ApplicationCard({
         <div className="min-w-0 flex-1 flex gap-2 items-start">
           <button
             type="button"
+            ref={setActivatorNodeRef}
             {...listeners}
             {...attributes}
             aria-label={`Drag ${app.jobId.jobTitle} to reorder`}
-            title="Drag to reorder (keyboard: use Move to menu)"
+            title="Drag to move between stages (keyboard: Space to pick up, arrow keys to move, Space to drop)"
             className="cursor-grab active:cursor-grabbing p-1 -mt-1 -ml-1 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded shrink-0"
             onClick={(e) => e.stopPropagation()}
           >
