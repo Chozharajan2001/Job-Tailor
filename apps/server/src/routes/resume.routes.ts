@@ -1,4 +1,5 @@
 import { Router } from "express";
+import rateLimit from "express-rate-limit";
 import { z } from "zod";
 import { authenticate } from "../middleware/auth.middleware.js";
 import {
@@ -17,6 +18,7 @@ import {
 } from "../controllers/resume.controller.js";
 import { rescoreResume } from "../controllers/resume-rescore.controller.js";
 import { parsabilityCheck } from "../controllers/resume-parsability.controller.js";
+import { projectedScore } from "../controllers/resume-projected.controller.js";
 import {
   validateBody,
   validateParams,
@@ -90,6 +92,29 @@ const projectSchema = z.object({
   startDate: z.string().optional(),
   endDate: z.string().optional(),
   highlights: z.array(z.string()).optional(),
+});
+
+const projectedScoreSchema = z.object({
+  jobId: z.string().min(1, "jobId is required"),
+  tailoredSummary: z.string().optional(),
+  skills: z.array(skillSchema).optional(),
+  experience: z.array(experienceSchema).optional(),
+  projects: z.array(projectSchema).optional(),
+});
+
+// Preview scoring calls the semantic phase; bound it like feedback writes.
+export const projectedRateLimiter = rateLimit({
+  windowMs: 60_000,
+  max: 60,
+  message: {
+    success: false,
+    error: {
+      code: "RATE_LIMITED",
+      message: "Too many projected-score requests, please slow down.",
+    },
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
 });
 
 const atsScoreSchema = z.object({
@@ -193,5 +218,13 @@ router.post(
 
 // Quick ATS Check endpoint
 router.post("/quick-ats-check", validateBody(quickATSSchema), quickATSCheck);
+
+// Projected (preview) score for review UX (#18) - dry-run, never persists
+router.post(
+  "/projected-score",
+  projectedRateLimiter,
+  validateBody(projectedScoreSchema),
+  projectedScore,
+);
 
 export default router;

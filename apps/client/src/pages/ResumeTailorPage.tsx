@@ -13,6 +13,11 @@ import {
 } from "../components/ParsabilityBadge";
 import { queryKeys } from "../lib/queryKeys";
 import {
+  TailorReviewPanel,
+  type PanelResume,
+} from "../components/tailor/TailorReviewPanel";
+import type { ReviewProfile } from "./tailor/review";
+import {
   DEFAULT_RESUME_TEMPLATE_ID,
   RESUME_TEMPLATE_OPTIONS,
   normalizeResumeTemplateId,
@@ -89,6 +94,13 @@ export default function ResumeTailorPage() {
 
   const allJobs = jobsRes?.data?.jobs || [];
   const parsedJobs = allJobs.filter((j) => j.parsedJD);
+
+  // Master profile for the review diff (#18) - same cache key as ProfilePage.
+  const { data: profileRes } = useQuery({
+    queryKey: queryKeys.profile.current(),
+    queryFn: () => api.get<{ profile: ReviewProfile }>("/profile"),
+  });
+  const masterProfile: ReviewProfile | null = profileRes?.data?.profile ?? null;
 
   // ─── Fetch resumes for selected job ─────────────────────────
   const { data: resumesRes, isLoading: loadingResumes } = useQuery({
@@ -342,6 +354,8 @@ export default function ResumeTailorPage() {
                     key={resume._id}
                     resume={resume}
                     onDownloadPDF={() => downloadPDFMutation.mutate(resume._id)}
+                    profile={masterProfile}
+                    jobId={selectedJobId}
                     isDownloading={downloadPDFMutation.isPending}
                     onUpdateResume={(body) =>
                       updateResumeMutation.mutate({ id: resume._id, body })
@@ -381,12 +395,16 @@ function ResumeCard({
   isDownloading,
   onUpdateResume,
   isUpdating = false,
+  profile = null,
+  jobId = "",
 }: {
   resume: IResume;
   onDownloadPDF: () => void;
   isDownloading: boolean;
   onUpdateResume: (body: any) => void;
   isUpdating?: boolean;
+  profile?: ReviewProfile | null;
+  jobId?: string;
 }) {
   const [expanded, setExpanded] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -556,6 +574,17 @@ function ResumeCard({
             onCheck={() => parsabilityMutation.mutate()}
             isChecking={parsabilityMutation.isPending}
           />
+
+          {/* Tailoring review (#18) - per-line accept/dismiss over master */}
+          {profile && jobId && (
+            <TailorReviewPanel
+              profile={profile}
+              resume={resume as unknown as PanelResume}
+              jobId={jobId}
+              isSaving={isUpdating}
+              onSave={(patch) => onUpdateResume(patch)}
+            />
+          )}
         </div>
       )}
     </div>

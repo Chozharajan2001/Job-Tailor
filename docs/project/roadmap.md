@@ -27,32 +27,32 @@ sprint order in **Execution Order**, carry the actual priority.
 
 ## Priority Index (single glance)
 
-| Rank | Tier      | Feature                                                                | Effort  |
-| ---- | --------- | ---------------------------------------------------------------------- | ------- |
-| 0    | Quick Win | Fix stale docs                                                         | 30 min  |
-| 1    | MUST      | ✅ Live job discovery — seed the empty index                           | 8 h     |
-| 2    | MUST      | ✅ Chrome Extension — code complete (2 sub-items open)                 | 15–20 h |
-| 3    | MUST      | ✅ ATS Scoring upgrade (60% → 85%)                                     | 8–12 h  |
-| 4    | IMPORTANT | Resume template library - DONE 2026-12-30                              | 6 h     |
-| 5    | IMPORTANT | Cover letter generator - DONE 2026-12-30                               | 4 h     |
-| 16   | IMPORTANT | ✅ Ghost-listing detection and tagging (shipped 2026-09-30)            | 5–7 h   |
-| 17   | IMPORTANT | Design-preserving DOCX tailoring (extends #4/#8)                       | 20-28 h |
-| 18   | IMPORTANT | Tailoring review UX: per-line accept/dismiss + one-click fixes         | 12-16 h |
-| 20   | IMPORTANT | Public no-signup ATS checker (gated on #13)                            | 10-14 h |
-| 6    | IMPORTANT | Email digest recommendations - DONE 2026-12-30                         | 6–8 h   |
-| 7    | IMPORTANT | UI onboarding fixes - DONE 2026-12-30                                  | 2–3 h   |
-| 8    | QUALITY   | Resume tailoring depth - DONE 2026-12-30                               | 4–6 h   |
-| 9    | QUALITY   | Real ATS emulation (parsable check) - DONE 2026-12-30                  | 8 h     |
-| 10   | QUALITY   | Analytics depth - DONE 2026-12-30                                      | 4–6 h   |
-| 21   | QUALITY   | Feed scale-up: more connectors incl. India boards (extends #1)         | 16 h    |
-| 11   | QUALITY   | Testing gaps - DONE 2026-12-30                                         | 4–6 h   |
-| 12   | POLISH    | Kanban DnD, filters, quick preview, loaders - DONE 2026-12-30          | 8–12 h  |
-| 22   | POLISH    | Gamification: daily goals, points, badges, seasons                     | 16-22 h |
-| 13   | SHIP      | Production deployment verification (pre-flight done; platform pending) | 4–6 h   |
-| 14   | FUTURE    | Extension copilot v2/v3: capture, autofill, queue, attach              | 48-60 h |
-| 19   | FUTURE    | Learned answers vault (feeds #14 autofill)                             | 12-16 h |
-| 23   | FUTURE    | Google Docs import/export (needs #17)                                  | 12-16 h |
-| 15   | FUTURE    | JobPilot referral agent                                                | 20–30 h |
+| Rank | Tier      | Feature                                                                          | Effort  |
+| ---- | --------- | -------------------------------------------------------------------------------- | ------- |
+| 0    | Quick Win | Fix stale docs                                                                   | 30 min  |
+| 1    | MUST      | ✅ Live job discovery — seed the empty index                                     | 8 h     |
+| 2    | MUST      | ✅ Chrome Extension — code complete (2 sub-items open)                           | 15–20 h |
+| 3    | MUST      | ✅ ATS Scoring upgrade (60% → 85%)                                               | 8–12 h  |
+| 4    | IMPORTANT | Resume template library - DONE 2026-12-30                                        | 6 h     |
+| 5    | IMPORTANT | Cover letter generator - DONE 2026-12-30                                         | 4 h     |
+| 16   | IMPORTANT | ✅ Ghost-listing detection and tagging (shipped 2026-09-30)                      | 5–7 h   |
+| 17   | IMPORTANT | Design-preserving DOCX tailoring (extends #4/#8)                                 | 20-28 h |
+| 18   | IMPORTANT | Tailoring review UX: per-line accept/dismiss + one-click fixes - DONE 2026-12-30 | 12-16 h |
+| 20   | IMPORTANT | Public no-signup ATS checker (gated on #13)                                      | 10-14 h |
+| 6    | IMPORTANT | Email digest recommendations - DONE 2026-12-30                                   | 6–8 h   |
+| 7    | IMPORTANT | UI onboarding fixes - DONE 2026-12-30                                            | 2–3 h   |
+| 8    | QUALITY   | Resume tailoring depth - DONE 2026-12-30                                         | 4–6 h   |
+| 9    | QUALITY   | Real ATS emulation (parsable check) - DONE 2026-12-30                            | 8 h     |
+| 10   | QUALITY   | Analytics depth - DONE 2026-12-30                                                | 4–6 h   |
+| 21   | QUALITY   | Feed scale-up: more connectors incl. India boards (extends #1)                   | 16 h    |
+| 11   | QUALITY   | Testing gaps - DONE 2026-12-30                                                   | 4–6 h   |
+| 12   | POLISH    | Kanban DnD, filters, quick preview, loaders - DONE 2026-12-30                    | 8–12 h  |
+| 22   | POLISH    | Gamification: daily goals, points, badges, seasons                               | 16-22 h |
+| 13   | SHIP      | Production deployment verification (pre-flight done; platform pending)           | 4–6 h   |
+| 14   | FUTURE    | Extension copilot v2/v3: capture, autofill, queue, attach                        | 48-60 h |
+| 19   | FUTURE    | Learned answers vault (feeds #14 autofill)                                       | 12-16 h |
+| 23   | FUTURE    | Google Docs import/export (needs #17)                                            | 12-16 h |
+| 15   | FUTURE    | JobPilot referral agent                                                          | 20–30 h |
 
 ---
 
@@ -200,14 +200,14 @@ _Nothing is broken without these, but every serious competitor has them._
 
 ---
 
-## 18. Tailoring Review UX - Per-Line Accept/Dismiss, One-Click Fixes, Projected Score (12-16 h)
+## 18. Tailoring Review UX - Per-Line Accept/Dismiss, One-Click Fixes, Projected Score (12-16 h) - DONE (2026-12-30)
 
 **Why (Rezifi parity):** Rezifi shows every edit inline for accept/dismiss and offers one-click fixes with a projected score. Ours regenerates wholesale and rescoring is after-the-fact - the user cannot review or steer individual lines.
 
-- [ ] Diff view master-vs-tailored per section/line (summary, bullets, skills) with accept/dismiss per edit; dismissed edits excluded when the version is saved
-- [ ] One-click fix per missing/weak skill line: suggested rewrite (truth-bounded - only from profile evidence), previewed before applying
-- [ ] **Projected score dry-run:** run the ATS scorer over the preview without persisting (no cache pollution, engine-version key applied), show current -> projected
-- [ ] Accept -> persist + existing POST /resumes/:id/rescore confirms; dismiss -> text byte-identical to before
+- [x] Diff view master-vs-tailored per section/line (summary, bullets, skills) with accept/dismiss per edit; dismissed edits excluded when the version is saved - DONE: `buildReviewDiff` + `applyReviewDecisions` (`pages/tailor/review.ts`), `TailorReviewPanel` on ResumeTailorPage saves through the existing PUT contract
+- [x] One-click fix per missing/weak skill line: suggested rewrite (truth-bounded - only from profile evidence), previewed before applying - DONE v1 deterministic: synonym/evidence search over profile skills+bullets offers emphasize-skill/emphasize-bullet move-to-front actions, previewed on the working copy with honest projected deltas; no-evidence skills get no fabricated fix. LLM wording rewrites remain a follow-up
+- [x] **Projected score dry-run:** run the ATS scorer over the preview without persisting (no cache pollution, engine-version key applied), show current -> projected - DONE: `POST /resumes/projected-score` calls `scoreATS` only (no cache read/write, no persistence), rate-limited 60/min
+- [x] Accept -> persist + existing POST /resumes/:id/rescore confirms; dismiss -> text byte-identical to before - DONE: golden tests prove projected == rescore-after-accept for identical content and dismiss-all reproduces master sections exactly
 - **Done when:** golden test proves preview projected score == rescore after accept, and dismiss is a no-op on stored text. **Depends on:** #3 (done), #8. **Feeds:** #20 (checker fixes), #17 (review over DOCX edits).
 
 ---

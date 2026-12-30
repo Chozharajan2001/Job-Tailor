@@ -40,6 +40,21 @@ test("core loop: login -> job -> tailor -> application -> interview", async ({
     timeout: 60_000,
   });
 
+  // Review UX (#18): expand the generated card, dismiss the summary
+  // rewrite, and save the reviewed version through the real PUT.
+  await page.locator("h4", { hasText: "Senior_Frontend_Engineer_v1" }).click();
+  await expect(page.getByText("Review tailored edits")).toBeVisible({
+    timeout: 15_000,
+  });
+  await page
+    .getByRole("button", { name: /Dismiss edit: Summary rewritten/ })
+    .click();
+  const saveResponse = page.waitForResponse(
+    (r) => r.url().includes("/resumes/") && r.request().method() === "PUT",
+  );
+  await page.getByRole("button", { name: "Save reviewed version" }).click();
+  await saveResponse;
+
   // Tracker deep link from the tailor page auto-opens create-application.
   await page
     .getByRole("link", { name: /Create Application & Track Progress/ })
