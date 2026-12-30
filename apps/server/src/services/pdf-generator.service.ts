@@ -15,6 +15,7 @@ import { config } from "../config/index.js";
 import { v2 as cloudinary } from "cloudinary";
 import {
   buildResumeHTML,
+  buildCoverLetterHTML,
   resolveResumeTemplateId,
 } from "./resume-templates.js";
 
@@ -57,22 +58,12 @@ export async function closePdfBrowser(): Promise<void> {
 
 // -- PDF Generation -------------------------------------------------------
 
-export async function generatePDF(
-  resume: IResume,
-): Promise<{ pdfUrl: string; pdfBuffer?: Buffer }> {
-  // Build HTML from resume data (all user content escaped in the renderer)
-  const html = buildResumeHTML(
-    resume,
-    resolveResumeTemplateId(resume.templateId),
-  );
-
+async function htmlToPdfBuffer(html: string): Promise<Buffer> {
   const browser = await getBrowser();
   const page = await browser.newPage();
-
   try {
     await page.setContent(html, { waitUntil: "load" });
-
-    const pdfBuffer = Buffer.from(
+    return Buffer.from(
       await page.pdf({
         format: "A4",
         printBackground: true,
@@ -86,25 +77,50 @@ export async function generatePDF(
         displayHeaderFooter: false,
       }),
     );
-
-    // If Cloudinary is configured, upload
-    if (config.cloudinary.cloudName && config.cloudinary.apiKey) {
-      const cloudinaryUrl = await uploadToCloudinary(
-        pdfBuffer,
-        resume.versionLabel,
-      );
-      return { pdfUrl: cloudinaryUrl, pdfBuffer };
-    }
-
-    // Fallback: return as data URL for direct download
-    const dataUrl = `data:application/pdf;base64,${pdfBuffer.toString("base64")}`;
-    return { pdfUrl: dataUrl, pdfBuffer };
   } finally {
     // Always release the page so the shared browser never leaks tabs
     await page.close().catch(() => {});
   }
 }
 
+async function uploadOrDataUrl(
+  pdfBuffer: Buffer,
+  uploadLabel: string,
+): Promise<{ pdfUrl: string; pdfBuffer: Buffer }> {
+  if (config.cloudinary.cloudName && config.cloudinary.apiKey) {
+    const cloudinaryUrl = await uploadToCloudinary(pdfBuffer, uploadLabel);
+    return { pdfUrl: cloudinaryUrl, pdfBuffer };
+  }
+  const dataUrl = `data:application/pdf;base64,${pdfBuffer.toString("base64")}`;
+  return { pdfUrl: dataUrl, pdfBuffer };
+}
+
+export async function generatePDF(
+  resume: IResume,
+): Promise<{ pdfUrl: string; pdfBuffer?: Buffer }> {
+  // Build HTML from resume data (all user content escaped in the renderer)
+  const html = buildResumeHTML(
+    resume,
+    resolveResumeTemplateId(resume.templateId),
+  );
+  const pdfBuffer = await htmlToPdfBuffer(html);
+  return uploadOrDataUrl(pdfBuffer, resume.versionLabel);
+}
+
+/**
+ * Render a cover letter (#5) to PDF through the same #4 template family.
+ * Template choice is the linked resume's stored template (default classic).
+ */
+export async function generateCoverLetterPDF(
+  letter: string,
+  templateId: unknown,
+  meta: { companyName?: string; jobTitle?: string },
+  uploadLabel: string,
+): Promise<{ pdfUrl: string; pdfBuffer?: Buffer }> {
+  const html = buildCoverLetterHTML(letter, templateId, meta);
+  const pdfBuffer = await htmlToPdfBuffer(html);
+  return uploadOrDataUrl(pdfBuffer, uploadLabel);
+}
 // -- Cloudinary Upload ----------------------------------------------------
 
 export async function uploadToCloudinary(
