@@ -80,3 +80,33 @@ jobs:
       # measurement (services-only surface measured 67-75% the same day).
       - name: Server coverage floor
         run: npm run test:coverage --workspace=job-tailor-server
+
+  e2e:
+    name: Playwright smoke (core loop)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    # Separate from the quality gate by design (#11): browsers are not
+    # guaranteed everywhere, so E2E is its own job/script while unit
+    # tests remain the merge gate. The harness boots its own API +
+    # in-memory Mongo (downloads a mongod binary on first run) and
+    # seeds deterministic data - no services or secrets required.
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Setup Node.js
+        uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af # v4.1.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        working-directory: apps/client
+        run: npx playwright install --with-deps chromium
+
+      - name: E2E smoke
+        run: npm run test:e2e --workspace=job-tailor-client

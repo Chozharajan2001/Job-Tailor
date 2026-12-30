@@ -71,3 +71,7 @@ apps/server/uploads/
 .zcode/
 .agents/
 .docx-build/
+
+# Playwright (#11) run artifacts
+test-results/
+playwright-report/
