@@ -43,7 +43,7 @@ sprint order in **Execution Order**, carry the actual priority.
 | 7    | IMPORTANT | UI onboarding fixes - DONE 2026-12-30                                  | 2–3 h   |
 | 8    | QUALITY   | Resume tailoring depth - DONE 2026-12-30                               | 4–6 h   |
 | 9    | QUALITY   | Real ATS emulation (parsable check) - DONE 2026-12-30                  | 8 h     |
-| 10   | QUALITY   | Analytics depth                                                        | 4–6 h   |
+| 10   | QUALITY   | Analytics depth - DONE 2026-12-30                                      | 4–6 h   |
 | 21   | QUALITY   | Feed scale-up: more connectors incl. India boards (extends #1)         | 16 h    |
 | 11   | QUALITY   | Testing gaps                                                           | 4–6 h   |
 | 12   | POLISH    | Kanban DnD, filters, quick preview, loaders                            | 8–12 h  |
@@ -301,11 +301,11 @@ _Makes good features great. Nothing breaks without them._
 
 ---
 
-## 10. Analytics Depth — 75% → 90% (4–6 h)
+## 10. Analytics Depth — 75% → 90% (4–6 h) - DONE (2026-12-30)
 
-- [ ] Time-series views — applications per week, interview rate trend, score distribution over time
-- [ ] Cohort analysis — score bands (0–49 / 50–74 / 75+) vs interview rate per band
-- [ ] KPI tooltips — what the metric means, benchmark range, actionable tip
+- [x] Time-series views - DONE: `GET /analytics/time-series` returns 12 zero-filled UTC-Monday buckets (applications, interviews, interviewRate, avgAtsScore) with explicit current-status labeling in the UI; WeeklyTrendPanel renders volume/rate/avg-ATS series.
+- [x] Cohort analysis - DONE: `GET /analytics/score-cohorts` groups all-time applications by linked-resume ATS band (0-49 / 50-74 / 75+ / no-score) with interview/offer rates; ScoreCohortsPanel flags small samples (<10).
+- [x] KPI tooltips - VERIFIED already shipped (AWKWARD #6): KpiCards benchmark/action tips + AnalyticsCharts stage/callback tips; #10 added a client test pinning them and extended the same tip pattern to the new panels.
 
 ---
 

@@ -1,4 +1,8 @@
-import { useAnalyticsOverview } from "../hooks/useAnalyticsOverview";
+import {
+  useAnalyticsOverview,
+  useAnalyticsTimeSeries,
+  useAnalyticsScoreCohorts,
+} from "../hooks/useAnalyticsOverview";
 import { KpiCards } from "../components/analytics/KpiCards";
 import {
   FunnelChart,
@@ -9,9 +13,15 @@ import {
   SkillGapsPanel,
 } from "../components/analytics/SkillsPanels";
 import { InsightsPanel } from "../components/analytics/InsightsPanel";
+import {
+  WeeklyTrendPanel,
+  ScoreCohortsPanel,
+} from "../components/analytics/TrendsPanels";
 
 export default function AnalyticsPage() {
   const { data, isLoading } = useAnalyticsOverview();
+  const { data: timeSeriesData } = useAnalyticsTimeSeries();
+  const { data: cohortsData } = useAnalyticsScoreCohorts();
 
   const d = data?.data;
 
@@ -75,6 +85,11 @@ export default function AnalyticsPage() {
         {/* Resume Performance */}
         <PerformanceChart data={performanceData} />
       </div>
+
+      {/* Trend + score cohorts (#10) */}
+      <WeeklyTrendPanel series={timeSeriesData?.data.series ?? []} />
+
+      <ScoreCohortsPanel cohorts={cohortsData?.data.cohorts ?? []} />
 
       {/* Skills Analysis (extracted: SkillsPanels with match/gap tooltips) */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
