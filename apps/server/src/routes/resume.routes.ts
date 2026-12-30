@@ -28,6 +28,9 @@ router.use(authenticate);
 // ─── Validation Schemas ────────────────────────────────────────
 const generateSchema = z.object({
   jobId: z.string().min(1, "jobId is required"),
+  templateId: z
+    .enum(["classic", "modern", "minimal", "professional", "compact"])
+    .optional(),
   options: z
     .object({
       rewriteSummary: z.boolean().default(true),
@@ -104,6 +107,9 @@ const atsScoreSchema = z.object({
 
 const createProfileResumeSchema = z.object({
   versionLabel: z.string().min(1, "versionLabel is required"),
+  templateId: z
+    .enum(["classic", "modern", "minimal", "professional", "compact"])
+    .optional(),
   tailoredSummary: z.string().optional(),
   skills: z.array(skillSchema).optional(),
   experience: z.array(experienceSchema).optional(),
@@ -116,6 +122,9 @@ const createProfileResumeSchema = z.object({
 // ownership/control fields (userId, jobId, version, isProfileResume, pdfUrl, status)
 const resumeUpdateFieldsSchema = z.object({
   versionLabel: z.string().min(1).optional(),
+  templateId: z
+    .enum(["classic", "modern", "minimal", "professional", "compact"])
+    .optional(),
   tailoredSummary: z.string().optional(),
   skills: z.array(skillSchema).optional(),
   experience: z.array(experienceSchema).optional(),

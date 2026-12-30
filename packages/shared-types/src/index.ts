@@ -245,12 +245,30 @@ export interface IATSScore {
   };
 }
 
+export type ResumeTemplateId =
+  | "classic"
+  | "modern"
+  | "minimal"
+  | "professional"
+  | "compact";
+
+export const RESUME_TEMPLATE_IDS: readonly ResumeTemplateId[] = [
+  "classic",
+  "modern",
+  "minimal",
+  "professional",
+  "compact",
+];
+
+export const DEFAULT_RESUME_TEMPLATE_ID: ResumeTemplateId = "classic";
+
 export interface IResume {
   _id: ID;
   userId: ID;
   jobId: ID;
   version: number;
   versionLabel: string;
+  templateId?: ResumeTemplateId;
   tailoredSummary: string;
   skillIds: ID[];
   experienceIds: ID[];

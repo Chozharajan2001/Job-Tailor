@@ -5,6 +5,12 @@ import { Download, FileText } from "lucide-react";
 import { Link } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { queryKeys } from "../lib/queryKeys";
+import {
+  DEFAULT_RESUME_TEMPLATE_ID,
+  RESUME_TEMPLATE_OPTIONS,
+  normalizeResumeTemplateId,
+  type ResumeTemplateId,
+} from "../utils/resumeTemplates";
 
 // ─── Types ────────────────────────────────────────────────────
 interface IJob {
@@ -55,12 +61,15 @@ interface IResume {
   projects: unknown[];
   status: string;
   createdAt: string;
+  templateId?: string;
   pdfUrl?: string;
 }
 
 export default function ResumeTailorPage() {
   const queryClient = useQueryClient();
   const [selectedJobId, setSelectedJobId] = useState<string>("");
+  const [selectedTemplateId, setSelectedTemplateId] =
+    useState<ResumeTemplateId>(DEFAULT_RESUME_TEMPLATE_ID);
 
   // ─── Fetch jobs that have been parsed ───────────────────────
   // Distinct cache key from the Jobs page list (different payload shape)
@@ -87,6 +96,7 @@ export default function ResumeTailorPage() {
     mutationFn: () =>
       api.post<{ resume: IResume }>("/resumes/generate", {
         jobId: selectedJobId,
+        templateId: selectedTemplateId,
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({
@@ -196,6 +206,39 @@ export default function ResumeTailorPage() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Left: Generate + Existing Versions */}
           <div className="space-y-4">
+            {/* Template Picker (#4) - stored on the generated resume version */}
+            <div className="bg-white border rounded-xl p-3 space-y-1.5">
+              <label
+                htmlFor="resume-template"
+                className="text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+              >
+                Resume Template
+              </label>
+              <select
+                id="resume-template"
+                value={selectedTemplateId}
+                onChange={(e) =>
+                  setSelectedTemplateId(
+                    normalizeResumeTemplateId(e.target.value),
+                  )
+                }
+                className="w-full text-sm p-2.5 border rounded-lg bg-white outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 text-slate-800 cursor-pointer"
+              >
+                {RESUME_TEMPLATE_OPTIONS.map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+              <p className="text-xs text-muted-foreground">
+                {
+                  RESUME_TEMPLATE_OPTIONS.find(
+                    (o) => o.id === selectedTemplateId,
+                  )?.description
+                }
+              </p>
+            </div>
+
             {/* Generate Button */}
             <button
               onClick={() => generateMutation.mutate()}
@@ -336,6 +379,22 @@ function ResumeCard({
           </div>
           <div className="flex items-center gap-2">
             <ATSScoreBadge score={s?.overallScore || 0} />
+            {/* Template switcher - stored on this resume version */}
+            <select
+              aria-label="Resume template"
+              title="Resume template"
+              value={normalizeResumeTemplateId(resume.templateId)}
+              disabled={isUpdating}
+              onClick={(e) => e.stopPropagation()}
+              onChange={(e) => onUpdateResume({ templateId: e.target.value })}
+              className="px-2 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs rounded-lg font-semibold outline-none cursor-pointer disabled:opacity-50"
+            >
+              {RESUME_TEMPLATE_OPTIONS.map((option) => (
+                <option key={option.id} value={option.id}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
             {/* Edit Trigger Button */}
             <button
               onClick={(e) => {

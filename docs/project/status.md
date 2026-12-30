@@ -92,6 +92,7 @@ All suites are hermetic (in-memory MongoDB, AI providers stubbed at the boundary
 - **MVP Workflow (Sprint 5 Complete)**:
   - Application creation flow: `POST /applications`, `CreateApplicationModal`, and Kanban board wired.
   - PDF export: `generatePDF` service, `POST /resumes/:id/pdf` endpoint, download buttons on tailor page and tracker.
+- **Resume Template Library (#4, 2026-12-30)**: 5 Puppeteer templates (classic/modern/minimal/professional/compact) in `resume-templates.ts` over one identical section structure; picker on the tailor page stored per resume version (`templateId` in shared-types + model + Zod on generate/create/update), per-card switcher via the existing update endpoint; classic preserves the pre-#4 rendering and is the default for legacy resumes.
   - Outcome recording: `PATCH /applications/:id/outcome` with `callbackReceived`, `rejectedReason`, `offerAmount` and timeline events.
   - Reminder completion: `PATCH /applications/:id/reminders/:rid/complete` marks done with timeline event.
   - Tracker Outcomes tab: callback toggle, rejection reason, offer details, and reminders list with Mark Complete.

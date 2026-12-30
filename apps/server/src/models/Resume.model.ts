@@ -42,12 +42,30 @@ export interface IATSScore {
   };
 }
 
+export type ResumeTemplateId =
+  | "classic"
+  | "modern"
+  | "minimal"
+  | "professional"
+  | "compact";
+
+export const RESUME_TEMPLATE_IDS: readonly ResumeTemplateId[] = [
+  "classic",
+  "modern",
+  "minimal",
+  "professional",
+  "compact",
+];
+
+export const DEFAULT_RESUME_TEMPLATE_ID: ResumeTemplateId = "classic";
+
 export interface IResume extends Document {
   userId: Types.ObjectId;
   jobId?: Types.ObjectId; // Optional - if null, it's a profile-based master resume
   isProfileResume?: boolean; // Flag to indicate this is the user's master/profile resume
   version: number;
   versionLabel: string;
+  templateId?: ResumeTemplateId;
   tailoredSummary: string;
   skills: Array<{
     name: string;
@@ -124,6 +142,11 @@ const resumeSchema = new Schema<IResume>(
     // Versioning
     version: { type: Number, required: true },
     versionLabel: { type: String, required: true },
+    templateId: {
+      type: String,
+      enum: [...RESUME_TEMPLATE_IDS],
+      default: DEFAULT_RESUME_TEMPLATE_ID,
+    },
 
     // Tailored content (snapshots from master profile)
     tailoredSummary: { type: String, default: "" },

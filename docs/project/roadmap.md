@@ -33,7 +33,7 @@ sprint order in **Execution Order**, carry the actual priority.
 | 1    | MUST      | ✅ Live job discovery — seed the empty index                   | 8 h     |
 | 2    | MUST      | ✅ Chrome Extension — code complete (2 sub-items open)         | 15–20 h |
 | 3    | MUST      | ✅ ATS Scoring upgrade (60% → 85%)                             | 8–12 h  |
-| 4    | IMPORTANT | Resume template library                                        | 6 h     |
+| 4    | IMPORTANT | Resume template library - DONE 2026-12-30                      | 6 h     |
 | 5    | IMPORTANT | Cover letter generator                                         | 4 h     |
 | 16   | IMPORTANT | ✅ Ghost-listing detection and tagging (shipped 2026-09-30)    | 5–7 h   |
 | 17   | IMPORTANT | Design-preserving DOCX tailoring (extends #4/#8)               | 20-28 h |
@@ -167,13 +167,13 @@ _Nothing is broken without these, but every serious competitor has them._
 
 ---
 
-## 4. Resume Template Library (6 h)
+## 4. Resume Template Library (6 h) - DONE (2026-12-30)
 
 **Why:** our PDF output is one plain template. Rezi/Teal/Jobscan win on how the resume _looks_, and a user's perception of product quality is set by the artifact they actually send out. This is the cheapest visible quality upgrade.
 
-- [ ] 3–5 professional Puppeteer HTML templates
-- [ ] Theme/template picker on the tailor page, stored per resume version
-- [ ] Template applied to existing PDF export path
+- [x] 5 professional Puppeteer HTML templates (classic/modern/minimal/professional/compact in `resume-templates.ts`, verified by rendered-PDF screenshots 2026-12-30)
+- [x] Theme/template picker on the tailor page, stored per resume version (`templateId` - shared-types + model enum/default classic + Zod on generate/create/update; pre-generation picker + per-card switcher via existing PUT)
+- [x] Template applied to existing PDF export path (`POST /resumes/:id/pdf` resolves the stored template; legacy resumes without one render classic)
 
 ---
 

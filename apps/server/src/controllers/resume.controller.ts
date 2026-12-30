@@ -58,7 +58,7 @@ export async function generateResume(
   res: Response,
 ): Promise<void> {
   const userId = req.user!.userId;
-  const { jobId, options = {} } = req.body;
+  const { jobId, options = {}, templateId } = req.body;
 
   // Validate inputs
   if (!jobId) {
@@ -137,6 +137,7 @@ export async function generateResume(
           jobId: job._id,
           version: nextVersion,
           versionLabel,
+          templateId: templateId ?? "classic",
           tailoredSummary: tailored.tailoredSummary,
           skills: tailored.skills,
           experience: tailored.experience,
@@ -594,6 +595,7 @@ export async function createProfileResume(
     projects,
     sectionOrder,
     atsScore,
+    templateId,
   } = req.body;
 
   // Validate required fields
@@ -654,6 +656,7 @@ export async function createProfileResume(
       userId,
       version: 1,
       versionLabel,
+      templateId: templateId ?? "classic",
       tailoredSummary: tailoredSummary || "",
       skills: validatedSkills,
       experience: validatedExperience,
