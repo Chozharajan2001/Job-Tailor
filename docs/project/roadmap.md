@@ -80,6 +80,7 @@ sprint order in **Execution Order**, carry the actual priority.
 - Both checkboxes `[x]` with DONE date 2026-09-25 recorded in the item heading
 - Claims cross-checked against code: PDF route actually wired, tests actually present, scoring fallback actually replaced. Re-verified 2026-12-30: README states PDF export operational via `POST /resumes/:id/pdf`, and the archived architecture doc contains none of the three stale phrases
 - Note: the "9 files, 50+ tests" figure is a 2026-09-25 snapshot - later baselines supersede it in `docs/project/status.md`; re-measure with `npm test` before quoting any count today
+- Re-measured 2026-12-30 (Tier 0 completion): `npm test` = 567 passed (client 255/106 files, server 277/42 incl. auth+job rerun 17/17 after binary-download hook timeouts, extension 35/4); README + `docs/project/status.md` baselines refreshed; stale phrases remain only as historical quotes in this item
 
 ---
 

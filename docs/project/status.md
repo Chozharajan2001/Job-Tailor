@@ -1,6 +1,6 @@
 # JobTailor MVP Status
 
-> Last updated: 2026-10-05 (Tier 1.5 remediation: H1–H5 fixed and test-pinned, H6 cross-tab refresh lock + H7 registration gate + H8 SSRF pinned lookup shipped 2026-09-30, H9 retracted as a false finding; M2 static 5xx bodies and M3 admin-key hardening shipped 2026-10-05, M4 closed as won't-fix; Tier 1 complete — discovery shipped, #16 ghost-listing detection shipped, extension code-complete with 2 open sub-items, ATS engine v2 done)
+> Last updated: 2026-12-30 (test baseline re-measured - see Verified; feature record below as of 2026-10-05. Tier 1.5 remediation: H1–H5 fixed and test-pinned, H6 cross-tab refresh lock + H7 registration gate + H8 SSRF pinned lookup shipped 2026-09-30, H9 retracted as a false finding; M2 static 5xx bodies and M3 admin-key hardening shipped 2026-10-05, M4 closed as won't-fix; Tier 1 complete — discovery shipped, #16 ghost-listing detection shipped, extension code-complete with 2 open sub-items, ATS engine v2 done)
 > Prioritized next-work roadmap lives in [docs/project/roadmap.md](./roadmap.md). This file records what is built.
 
 ## Tier 1 Feature 2 Code-Complete (2 Open Sub-Items): Chrome Extension Auto-Track
@@ -56,6 +56,8 @@ npm run test:coverage --workspace=job-tailor-server
                    ✅ (measured surface incl. controllers+routes: 62.2 stmts /
                        71.5 branch / 65.9 funcs / 62.2 lines; floors 55/50/59/55)
 ```
+
+**Re-measured 2026-12-30:** `npm test` (turbo `--force --concurrency=1`): **567 passed** - client 255 tests/106 files, server 277 tests/42 files, extension 35 tests/4 files. First server run: `auth.test.ts` and `job.test.ts` hit 60s suite-hook timeouts while mongodb-memory-server downloaded its binary (781MB) - 260 passed, 17 skipped, 0 assertion failures; rerun of both suites passed 17/17, hence server 277. The 332-test block above is the 2026-10-05 snapshot kept for history; coverage figures likewise not re-measured (floors 55/50/59/55, last measured above them 2026-10-05).
 
 All suites are hermetic (in-memory MongoDB, AI providers stubbed at the boundary) — identical results with or without real keys in `apps/server/.env`. Not yet verified: production deployment, and the extension's real-DOM pass (open manual step above).
 
