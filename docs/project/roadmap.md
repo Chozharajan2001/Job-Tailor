@@ -369,6 +369,8 @@ _Usability improvements. Worth doing, worth deferring._
 
 ## 13. Production Deployment Verification (4–6 h)
 
+**Pre-flight 2026-12-30** (`fix/deployment-config`): local production builds (server via the exact Render command; client Vite) and a production boot smoke (config validation, Mongo connect, scheduler, `/health` 200) passed; `vercel.json` legacy secret/rewrite removed in favour of the proven build-time `VITE_API_BASE_URL`. Platform verification (accounts, secrets in dashboards, prod smoke loop, poll dispatch) is still pending - checkboxes below stay unchecked until actually run on Vercel/Render/Atlas. Checklist: `docs/deployment.md`.
+
 - [ ] Verify Vercel (client) + Render (server) + MongoDB Atlas end-to-end: register → profile → job → parse → tailor → apply → track
 - [ ] Environment variable audit & secrets rotation
 - [ ] Confirm the Tier 1 crawl runner and Tier 2 scheduler have a home in production (Render cron / GH Actions schedule)
