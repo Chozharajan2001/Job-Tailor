@@ -1,0 +1,4349 @@
+{
+  "items": [
+    {
+      "name": "Stripe",
+      "connectorType": "greenhouse",
+      "companyId": "stripe"
+    },
+    {
+      "name": "Figma",
+      "connectorType": "greenhouse",
+      "companyId": "figma"
+    },
+    {
+      "name": "Discord",
+      "connectorType": "greenhouse",
+      "companyId": "discord"
+    },
+    {
+      "name": "Duolingo",
+      "connectorType": "greenhouse",
+      "companyId": "duolingo"
+    },
+    {
+      "name": "HubSpot",
+      "connectorType": "greenhouse",
+      "companyId": "hubspot"
+    },
+    {
+      "name": "Okta",
+      "connectorType": "greenhouse",
+      "companyId": "okta"
+    },
+    {
+      "name": "Snowflake",
+      "connectorType": "greenhouse",
+      "companyId": "snowflake"
+    },
+    {
+      "name": "Robinhood",
+      "connectorType": "greenhouse",
+      "companyId": "robinhood"
+    },
+    {
+      "name": "Pinterest",
+      "connectorType": "greenhouse",
+      "companyId": "pinterest"
+    },
+    {
+      "name": "Shopify",
+      "connectorType": "greenhouse",
+      "companyId": "shopify"
+    },
+    {
+      "name": "Twitch",
+      "connectorType": "greenhouse",
+      "companyId": "twitch"
+    },
+    {
+      "name": "Uber",
+      "connectorType": "greenhouse",
+      "companyId": "uber"
+    },
+    {
+      "name": "Lyft",
+      "connectorType": "greenhouse",
+      "companyId": "lyft"
+    },
+    {
+      "name": "Instacart",
+      "connectorType": "greenhouse",
+      "companyId": "instacart"
+    },
+    {
+      "name": "DoorDash",
+      "connectorType": "greenhouse",
+      "companyId": "doordash"
+    },
+    {
+      "name": "Reddit",
+      "connectorType": "greenhouse",
+      "companyId": "reddit"
+    },
+    {
+      "name": "Roblox",
+      "connectorType": "greenhouse",
+      "companyId": "roblox"
+    },
+    {
+      "name": "Affirm",
+      "connectorType": "greenhouse",
+      "companyId": "affirm"
+    },
+    {
+      "name": "Asana",
+      "connectorType": "greenhouse",
+      "companyId": "asana"
+    },
+    {
+      "name": "Dropbox",
+      "connectorType": "greenhouse",
+      "companyId": "dropbox"
+    },
+    {
+      "name": "Box",
+      "connectorType": "greenhouse",
+      "companyId": "box"
+    },
+    {
+      "name": "Confluent",
+      "connectorType": "greenhouse",
+      "companyId": "confluent"
+    },
+    {
+      "name": "Databricks",
+      "connectorType": "greenhouse",
+      "companyId": "databricks"
+    },
+    {
+      "name": "Sumo Logic",
+      "connectorType": "greenhouse",
+      "companyId": "sumologic"
+    },
+    {
+      "name": "Splunk",
+      "connectorType": "greenhouse",
+      "companyId": "splunk"
+    },
+    {
+      "name": "Twilio",
+      "connectorType": "greenhouse",
+      "companyId": "twilio"
+    },
+    {
+      "name": "Zendesk",
+      "connectorType": "greenhouse",
+      "companyId": "zendesk"
+    },
+    {
+      "name": "Freshworks",
+      "connectorType": "greenhouse",
+      "companyId": "freshworks"
+    },
+    {
+      "name": "Airtable",
+      "connectorType": "greenhouse",
+      "companyId": "airtable"
+    },
+    {
+      "name": "Webflow",
+      "connectorType": "greenhouse",
+      "companyId": "webflow"
+    },
+    {
+      "name": "Gusto",
+      "connectorType": "greenhouse",
+      "companyId": "gusto"
+    },
+    {
+      "name": "Rippling",
+      "connectorType": "greenhouse",
+      "companyId": "rippling"
+    },
+    {
+      "name": "Carta",
+      "connectorType": "greenhouse",
+      "companyId": "carta"
+    },
+    {
+      "name": "Canva",
+      "connectorType": "greenhouse",
+      "companyId": "canva"
+    },
+    {
+      "name": "Atlassian",
+      "connectorType": "greenhouse",
+      "companyId": "atlassian"
+    },
+    {
+      "name": "Etsy",
+      "connectorType": "greenhouse",
+      "companyId": "etsy"
+    },
+    {
+      "name": "Wayfair",
+      "connectorType": "greenhouse",
+      "companyId": "wayfair"
+    },
+    {
+      "name": "Zillow",
+      "connectorType": "greenhouse",
+      "companyId": "zillow"
+    },
+    {
+      "name": "Redfin",
+      "connectorType": "greenhouse",
+      "companyId": "redfin"
+    },
+    {
+      "name": "Opendoor",
+      "connectorType": "greenhouse",
+      "companyId": "opendoor"
+    },
+    {
+      "name": "Compass",
+      "connectorType": "greenhouse",
+      "companyId": "compass"
+    },
+    {
+      "name": "ServiceNow",
+      "connectorType": "greenhouse",
+      "companyId": "servicenow"
+    },
+    {
+      "name": "Workday",
+      "connectorType": "greenhouse",
+      "companyId": "workday"
+    },
+    {
+      "name": "NVIDIA",
+      "connectorType": "greenhouse",
+      "companyId": "nvidia"
+    },
+    {
+      "name": "Intel",
+      "connectorType": "greenhouse",
+      "companyId": "intel"
+    },
+    {
+      "name": "AMD",
+      "connectorType": "greenhouse",
+      "companyId": "amd"
+    },
+    {
+      "name": "Qualcomm",
+      "connectorType": "greenhouse",
+      "companyId": "qualcomm"
+    },
+    {
+      "name": "CrowdStrike",
+      "connectorType": "greenhouse",
+      "companyId": "crowdstrike"
+    },
+    {
+      "name": "Zscaler",
+      "connectorType": "greenhouse",
+      "companyId": "zscaler"
+    },
+    {
+      "name": "Fastly",
+      "connectorType": "greenhouse",
+      "companyId": "fastly"
+    },
+    {
+      "name": "Akamai",
+      "connectorType": "greenhouse",
+      "companyId": "akamai"
+    },
+    {
+      "name": "Sentry",
+      "connectorType": "greenhouse",
+      "companyId": "sentry"
+    },
+    {
+      "name": "PostHog",
+      "connectorType": "greenhouse",
+      "companyId": "posthog"
+    },
+    {
+      "name": "Mixpanel",
+      "connectorType": "greenhouse",
+      "companyId": "mixpanel"
+    },
+    {
+      "name": "Amplitude",
+      "connectorType": "greenhouse",
+      "companyId": "amplitude"
+    },
+    {
+      "name": "Braze",
+      "connectorType": "greenhouse",
+      "companyId": "braze"
+    },
+    {
+      "name": "Klaviyo",
+      "connectorType": "greenhouse",
+      "companyId": "klaviyo"
+    },
+    {
+      "name": "Looker",
+      "connectorType": "greenhouse",
+      "companyId": "looker"
+    },
+    {
+      "name": "Tableau",
+      "connectorType": "greenhouse",
+      "companyId": "tableau"
+    },
+    {
+      "name": "ThoughtSpot",
+      "connectorType": "greenhouse",
+      "companyId": "thoughtspot"
+    },
+    {
+      "name": "Domo",
+      "connectorType": "greenhouse",
+      "companyId": "domo"
+    },
+    {
+      "name": "Mode",
+      "connectorType": "greenhouse",
+      "companyId": "mode"
+    },
+    {
+      "name": "Hex",
+      "connectorType": "greenhouse",
+      "companyId": "hex"
+    },
+    {
+      "name": "Palantir",
+      "connectorType": "greenhouse",
+      "companyId": "palantir"
+    },
+    {
+      "name": "Scale AI",
+      "connectorType": "greenhouse",
+      "companyId": "scaleai"
+    },
+    {
+      "name": "Anduril",
+      "connectorType": "greenhouse",
+      "companyId": "anduril"
+    },
+    {
+      "name": "Hugging Face",
+      "connectorType": "greenhouse",
+      "companyId": "huggingface"
+    },
+    {
+      "name": "Replit",
+      "connectorType": "greenhouse",
+      "companyId": "replit"
+    },
+    {
+      "name": "Supabase",
+      "connectorType": "greenhouse",
+      "companyId": "supabase"
+    },
+    {
+      "name": "PlanetScale",
+      "connectorType": "greenhouse",
+      "companyId": "planetscale"
+    },
+    {
+      "name": "Temporal",
+      "connectorType": "greenhouse",
+      "companyId": "temporal"
+    },
+    {
+      "name": "dbt Labs",
+      "connectorType": "greenhouse",
+      "companyId": "dbt"
+    },
+    {
+      "name": "Fivetran",
+      "connectorType": "greenhouse",
+      "companyId": "fivetran"
+    },
+    {
+      "name": "Airbyte",
+      "connectorType": "greenhouse",
+      "companyId": "airbyte"
+    },
+    {
+      "name": "Sourcegraph",
+      "connectorType": "greenhouse",
+      "companyId": "sourcegraph"
+    },
+    {
+      "name": "GitBook",
+      "connectorType": "greenhouse",
+      "companyId": "gitbook"
+    },
+    {
+      "name": "Mintlify",
+      "connectorType": "greenhouse",
+      "companyId": "mintlify"
+    },
+    {
+      "name": "LangChain",
+      "connectorType": "greenhouse",
+      "companyId": "langchain"
+    },
+    {
+      "name": "Pinecone",
+      "connectorType": "greenhouse",
+      "companyId": "pinecone"
+    },
+    {
+      "name": "ClickHouse",
+      "connectorType": "greenhouse",
+      "companyId": "clickhouse"
+    },
+    {
+      "name": "Neon",
+      "connectorType": "greenhouse",
+      "companyId": "neon"
+    },
+    {
+      "name": "Turso",
+      "connectorType": "greenhouse",
+      "companyId": "turso"
+    },
+    {
+      "name": "MotherDuck",
+      "connectorType": "greenhouse",
+      "companyId": "motherduck"
+    },
+    {
+      "name": "Anyscale",
+      "connectorType": "greenhouse",
+      "companyId": "anyscale"
+    },
+    {
+      "name": "Modal",
+      "connectorType": "greenhouse",
+      "companyId": "modal"
+    },
+    {
+      "name": "Replicate",
+      "connectorType": "greenhouse",
+      "companyId": "replicate"
+    },
+    {
+      "name": "Groq",
+      "connectorType": "greenhouse",
+      "companyId": "groq"
+    },
+    {
+      "name": "Together AI",
+      "connectorType": "greenhouse",
+      "companyId": "together"
+    },
+    {
+      "name": "Fireworks AI",
+      "connectorType": "greenhouse",
+      "companyId": "fireworks"
+    },
+    {
+      "name": "OpenRouter",
+      "connectorType": "greenhouse",
+      "companyId": "openrouter"
+    },
+    {
+      "name": "Railway",
+      "connectorType": "greenhouse",
+      "companyId": "railway"
+    },
+    {
+      "name": "Render",
+      "connectorType": "greenhouse",
+      "companyId": "render"
+    },
+    {
+      "name": "Deno",
+      "connectorType": "greenhouse",
+      "companyId": "deno"
+    },
+    {
+      "name": "Sanity",
+      "connectorType": "greenhouse",
+      "companyId": "sanity"
+    },
+    {
+      "name": "Contentful",
+      "connectorType": "greenhouse",
+      "companyId": "contentful"
+    },
+    {
+      "name": "Strapi",
+      "connectorType": "greenhouse",
+      "companyId": "strapi"
+    },
+    {
+      "name": "Substack",
+      "connectorType": "greenhouse",
+      "companyId": "substack"
+    },
+    {
+      "name": "Beehiiv",
+      "connectorType": "greenhouse",
+      "companyId": "beehiiv"
+    },
+    {
+      "name": "Benchling",
+      "connectorType": "greenhouse",
+      "companyId": "benchling"
+    },
+    {
+      "name": "Oscar Health",
+      "connectorType": "greenhouse",
+      "companyId": "oscar"
+    },
+    {
+      "name": "Veeva",
+      "connectorType": "greenhouse",
+      "companyId": "veeva"
+    },
+    {
+      "name": "Tempus",
+      "connectorType": "greenhouse",
+      "companyId": "tempus"
+    },
+    {
+      "name": "GoodRx",
+      "connectorType": "greenhouse",
+      "companyId": "goodrx"
+    },
+    {
+      "name": "Headspace",
+      "connectorType": "greenhouse",
+      "companyId": "headspace"
+    },
+    {
+      "name": "Calm",
+      "connectorType": "greenhouse",
+      "companyId": "calm"
+    },
+    {
+      "name": "Noom",
+      "connectorType": "greenhouse",
+      "companyId": "noom"
+    },
+    {
+      "name": "Peloton",
+      "connectorType": "greenhouse",
+      "companyId": "peloton"
+    },
+    {
+      "name": "Whoop",
+      "connectorType": "greenhouse",
+      "companyId": "whoop"
+    },
+    {
+      "name": "Squarespace",
+      "connectorType": "greenhouse",
+      "companyId": "squarespace"
+    },
+    {
+      "name": "Snapchat",
+      "connectorType": "greenhouse",
+      "companyId": "snapchat"
+    },
+    {
+      "name": "Block",
+      "connectorType": "greenhouse",
+      "companyId": "block"
+    },
+    {
+      "name": "Square",
+      "connectorType": "greenhouse",
+      "companyId": "square"
+    },
+    {
+      "name": "SoFi",
+      "connectorType": "greenhouse",
+      "companyId": "sofi"
+    },
+    {
+      "name": "Chime",
+      "connectorType": "greenhouse",
+      "companyId": "chime"
+    },
+    {
+      "name": "Kraken",
+      "connectorType": "greenhouse",
+      "companyId": "kraken"
+    },
+    {
+      "name": "Gemini",
+      "connectorType": "greenhouse",
+      "companyId": "gemini"
+    },
+    {
+      "name": "Chainalysis",
+      "connectorType": "greenhouse",
+      "companyId": "chainalysis"
+    },
+    {
+      "name": "Marvell",
+      "connectorType": "greenhouse",
+      "companyId": "marvell"
+    },
+    {
+      "name": "Micron",
+      "connectorType": "greenhouse",
+      "companyId": "micron"
+    },
+    {
+      "name": "Dell",
+      "connectorType": "greenhouse",
+      "companyId": "dell"
+    },
+    {
+      "name": "Oracle",
+      "connectorType": "greenhouse",
+      "companyId": "oracle"
+    },
+    {
+      "name": "IBM",
+      "connectorType": "greenhouse",
+      "companyId": "ibm"
+    },
+    {
+      "name": "SAP",
+      "connectorType": "greenhouse",
+      "companyId": "sap"
+    },
+    {
+      "name": "Salesforce",
+      "connectorType": "greenhouse",
+      "companyId": "salesforce"
+    },
+    {
+      "name": "Adobe",
+      "connectorType": "greenhouse",
+      "companyId": "adobe"
+    },
+    {
+      "name": "Intuit",
+      "connectorType": "greenhouse",
+      "companyId": "intuit"
+    },
+    {
+      "name": "PayPal",
+      "connectorType": "greenhouse",
+      "companyId": "paypal"
+    },
+    {
+      "name": "eBay",
+      "connectorType": "greenhouse",
+      "companyId": "ebay"
+    },
+    {
+      "name": "Booking.com",
+      "connectorType": "greenhouse",
+      "companyId": "booking"
+    },
+    {
+      "name": "Expedia",
+      "connectorType": "greenhouse",
+      "companyId": "expedia"
+    },
+    {
+      "name": "Tripadvisor",
+      "connectorType": "greenhouse",
+      "companyId": "tripadvisor"
+    },
+    {
+      "name": "Yelp",
+      "connectorType": "greenhouse",
+      "companyId": "yelp"
+    },
+    {
+      "name": "Grubhub",
+      "connectorType": "greenhouse",
+      "companyId": "grubhub"
+    },
+    {
+      "name": "Zocdoc",
+      "connectorType": "greenhouse",
+      "companyId": "zocdoc"
+    },
+    {
+      "name": "Moderna",
+      "connectorType": "greenhouse",
+      "companyId": "moderna"
+    },
+    {
+      "name": "Recursion Pharmaceuticals",
+      "connectorType": "greenhouse",
+      "companyId": "recursion"
+    },
+    {
+      "name": "xAI",
+      "connectorType": "greenhouse",
+      "companyId": "xai"
+    },
+    {
+      "name": "Mistral AI",
+      "connectorType": "greenhouse",
+      "companyId": "mistral"
+    },
+    {
+      "name": "Cohere",
+      "connectorType": "greenhouse",
+      "companyId": "cohere"
+    },
+    {
+      "name": "ElevenLabs",
+      "connectorType": "greenhouse",
+      "companyId": "elevenlabs"
+    },
+    {
+      "name": "Stability AI",
+      "connectorType": "greenhouse",
+      "companyId": "stability"
+    },
+    {
+      "name": "Runway",
+      "connectorType": "greenhouse",
+      "companyId": "runway"
+    },
+    {
+      "name": "Character.AI",
+      "connectorType": "greenhouse",
+      "companyId": "characterai"
+    },
+    {
+      "name": "Inflection AI",
+      "connectorType": "greenhouse",
+      "companyId": "inflection"
+    },
+    {
+      "name": "Adept",
+      "connectorType": "greenhouse",
+      "companyId": "adept"
+    },
+    {
+      "name": "Imbue",
+      "connectorType": "greenhouse",
+      "companyId": "imbue"
+    },
+    {
+      "name": "Harvey",
+      "connectorType": "greenhouse",
+      "companyId": "harvey"
+    },
+    {
+      "name": "Glean",
+      "connectorType": "greenhouse",
+      "companyId": "glean"
+    },
+    {
+      "name": "Writer",
+      "connectorType": "greenhouse",
+      "companyId": "writer"
+    },
+    {
+      "name": "Jasper",
+      "connectorType": "greenhouse",
+      "companyId": "jasper"
+    },
+    {
+      "name": "Descript",
+      "connectorType": "greenhouse",
+      "companyId": "descript"
+    },
+    {
+      "name": "HeyGen",
+      "connectorType": "greenhouse",
+      "companyId": "heygen"
+    },
+    {
+      "name": "Synthesia",
+      "connectorType": "greenhouse",
+      "companyId": "synthesia"
+    },
+    {
+      "name": "Deepgram",
+      "connectorType": "greenhouse",
+      "companyId": "deepgram"
+    },
+    {
+      "name": "AssemblyAI",
+      "connectorType": "greenhouse",
+      "companyId": "assemblyai"
+    },
+    {
+      "name": "Notion",
+      "connectorType": "greenhouse",
+      "companyId": "notion"
+    },
+    {
+      "name": "Linear",
+      "connectorType": "greenhouse",
+      "companyId": "linear"
+    },
+    {
+      "name": "Vercel",
+      "connectorType": "greenhouse",
+      "companyId": "vercel"
+    },
+    {
+      "name": "Ramp",
+      "connectorType": "greenhouse",
+      "companyId": "ramp"
+    },
+    {
+      "name": "Framer",
+      "connectorType": "greenhouse",
+      "companyId": "framer"
+    },
+    {
+      "name": "Mercury",
+      "connectorType": "greenhouse",
+      "companyId": "mercury"
+    },
+    {
+      "name": "Deel",
+      "connectorType": "greenhouse",
+      "companyId": "deel"
+    },
+    {
+      "name": "Brex",
+      "connectorType": "greenhouse",
+      "companyId": "brex"
+    },
+    {
+      "name": "Anthropic",
+      "connectorType": "greenhouse",
+      "companyId": "anthropic"
+    },
+    {
+      "name": "OpenAI",
+      "connectorType": "greenhouse",
+      "companyId": "openai"
+    },
+    {
+      "name": "Perplexity",
+      "connectorType": "greenhouse",
+      "companyId": "perplexity"
+    },
+    {
+      "name": "Cursor",
+      "connectorType": "greenhouse",
+      "companyId": "cursor"
+    },
+    {
+      "name": "Midjourney",
+      "connectorType": "greenhouse",
+      "companyId": "midjourney"
+    },
+    {
+      "name": "Wand",
+      "connectorType": "greenhouse",
+      "companyId": "wand"
+    },
+    {
+      "name": "Netflix",
+      "connectorType": "lever",
+      "companyId": "netflix"
+    },
+    {
+      "name": "Spotify",
+      "connectorType": "lever",
+      "companyId": "spotify"
+    },
+    {
+      "name": "Shopify",
+      "connectorType": "lever",
+      "companyId": "shopify"
+    },
+    {
+      "name": "Atlassian",
+      "connectorType": "lever",
+      "companyId": "atlassian"
+    },
+    {
+      "name": "Square",
+      "connectorType": "lever",
+      "companyId": "square"
+    },
+    {
+      "name": "Eventbrite",
+      "connectorType": "lever",
+      "companyId": "eventbrite"
+    },
+    {
+      "name": "Kabbage",
+      "connectorType": "lever",
+      "companyId": "kabbage"
+    },
+    {
+      "name": "Benchling",
+      "connectorType": "lever",
+      "companyId": "benchling"
+    },
+    {
+      "name": "Deel",
+      "connectorType": "lever",
+      "companyId": "deel"
+    },
+    {
+      "name": "Remote",
+      "connectorType": "lever",
+      "companyId": "remote"
+    },
+    {
+      "name": "Zapier",
+      "connectorType": "lever",
+      "companyId": "zapier"
+    },
+    {
+      "name": "Automattic",
+      "connectorType": "lever",
+      "companyId": "automattic"
+    },
+    {
+      "name": "Etsy",
+      "connectorType": "lever",
+      "companyId": "etsy"
+    },
+    {
+      "name": "Wayfair",
+      "connectorType": "lever",
+      "companyId": "wayfair"
+    },
+    {
+      "name": "Chewy",
+      "connectorType": "lever",
+      "companyId": "chewy"
+    },
+    {
+      "name": "Gong",
+      "connectorType": "lever",
+      "companyId": "gong"
+    },
+    {
+      "name": "Outreach",
+      "connectorType": "lever",
+      "companyId": "outreach"
+    },
+    {
+      "name": "Salesloft",
+      "connectorType": "lever",
+      "companyId": "salesloft"
+    },
+    {
+      "name": "Fullstory",
+      "connectorType": "lever",
+      "companyId": "fullstory"
+    },
+    {
+      "name": "Pendo",
+      "connectorType": "lever",
+      "companyId": "pendo"
+    },
+    {
+      "name": "Amplitude",
+      "connectorType": "lever",
+      "companyId": "amplitude"
+    },
+    {
+      "name": "Mixpanel",
+      "connectorType": "lever",
+      "companyId": "mixpanel"
+    },
+    {
+      "name": "Heap",
+      "connectorType": "lever",
+      "companyId": "heap"
+    },
+    {
+      "name": "LogRocket",
+      "connectorType": "lever",
+      "companyId": "logrocket"
+    },
+    {
+      "name": "Medallia",
+      "connectorType": "lever",
+      "companyId": "medallia"
+    },
+    {
+      "name": "Qualtrics",
+      "connectorType": "lever",
+      "companyId": "qualtrics"
+    },
+    {
+      "name": "Typeform",
+      "connectorType": "lever",
+      "companyId": "typeform"
+    },
+    {
+      "name": "Coda",
+      "connectorType": "lever",
+      "companyId": "coda"
+    },
+    {
+      "name": "ClickUp",
+      "connectorType": "lever",
+      "companyId": "clickup"
+    },
+    {
+      "name": "Smartsheet",
+      "connectorType": "lever",
+      "companyId": "smartsheet"
+    },
+    {
+      "name": "Headspace",
+      "connectorType": "lever",
+      "companyId": "headspace"
+    },
+    {
+      "name": "Calm",
+      "connectorType": "lever",
+      "companyId": "calm"
+    },
+    {
+      "name": "Noom",
+      "connectorType": "lever",
+      "companyId": "noom"
+    },
+    {
+      "name": "Peloton",
+      "connectorType": "lever",
+      "companyId": "peloton"
+    },
+    {
+      "name": "Whoop",
+      "connectorType": "lever",
+      "companyId": "whoop"
+    },
+    {
+      "name": "Oura",
+      "connectorType": "lever",
+      "companyId": "ouraring"
+    },
+    {
+      "name": "Block",
+      "connectorType": "lever",
+      "companyId": "block"
+    },
+    {
+      "name": "SoFi",
+      "connectorType": "lever",
+      "companyId": "sofi"
+    },
+    {
+      "name": "Chime",
+      "connectorType": "lever",
+      "companyId": "chime"
+    },
+    {
+      "name": "Kraken",
+      "connectorType": "lever",
+      "companyId": "kraken"
+    },
+    {
+      "name": "Gemini",
+      "connectorType": "lever",
+      "companyId": "gemini"
+    },
+    {
+      "name": "Chainalysis",
+      "connectorType": "lever",
+      "companyId": "chainalysis"
+    },
+    {
+      "name": "Epic Games",
+      "connectorType": "lever",
+      "companyId": "epicgames"
+    },
+    {
+      "name": "Supercell",
+      "connectorType": "lever",
+      "companyId": "supercell"
+    },
+    {
+      "name": "Unity",
+      "connectorType": "lever",
+      "companyId": "unity"
+    },
+    {
+      "name": "Palantir",
+      "connectorType": "lever",
+      "companyId": "palantir"
+    },
+    {
+      "name": "Brex",
+      "connectorType": "lever",
+      "companyId": "brex"
+    },
+    {
+      "name": "Mercury",
+      "connectorType": "lever",
+      "companyId": "mercury"
+    },
+    {
+      "name": "Gusto",
+      "connectorType": "lever",
+      "companyId": "gusto"
+    },
+    {
+      "name": "Rippling",
+      "connectorType": "lever",
+      "companyId": "rippling"
+    },
+    {
+      "name": "Carta",
+      "connectorType": "lever",
+      "companyId": "carta"
+    },
+    {
+      "name": "Figma",
+      "connectorType": "lever",
+      "companyId": "figma"
+    },
+    {
+      "name": "Notion",
+      "connectorType": "lever",
+      "companyId": "notion"
+    },
+    {
+      "name": "Airtable",
+      "connectorType": "lever",
+      "companyId": "airtable"
+    },
+    {
+      "name": "Webflow",
+      "connectorType": "lever",
+      "companyId": "webflow"
+    },
+    {
+      "name": "DoorDash",
+      "connectorType": "lever",
+      "companyId": "doordash"
+    },
+    {
+      "name": "Instacart",
+      "connectorType": "lever",
+      "companyId": "instacart"
+    },
+    {
+      "name": "Lyft",
+      "connectorType": "lever",
+      "companyId": "lyft"
+    },
+    {
+      "name": "Pinterest",
+      "connectorType": "lever",
+      "companyId": "pinterest"
+    },
+    {
+      "name": "Reddit",
+      "connectorType": "lever",
+      "companyId": "reddit"
+    },
+    {
+      "name": "Robinhood",
+      "connectorType": "lever",
+      "companyId": "robinhood"
+    },
+    {
+      "name": "Discord",
+      "connectorType": "lever",
+      "companyId": "discord"
+    },
+    {
+      "name": "Twitch",
+      "connectorType": "lever",
+      "companyId": "twitch"
+    },
+    {
+      "name": "Uber",
+      "connectorType": "lever",
+      "companyId": "uber"
+    },
+    {
+      "name": "Oscar Health",
+      "connectorType": "lever",
+      "companyId": "oscar"
+    },
+    {
+      "name": "Flatiron",
+      "connectorType": "lever",
+      "companyId": "flatiron"
+    },
+    {
+      "name": "Veeva",
+      "connectorType": "lever",
+      "companyId": "veeva"
+    },
+    {
+      "name": "Tempus",
+      "connectorType": "lever",
+      "companyId": "tempus"
+    },
+    {
+      "name": "Devoted",
+      "connectorType": "lever",
+      "companyId": "devoted"
+    },
+    {
+      "name": "Cityblock",
+      "connectorType": "lever",
+      "companyId": "cityblock"
+    },
+    {
+      "name": "Oakstreethealth",
+      "connectorType": "lever",
+      "companyId": "oakstreethealth"
+    },
+    {
+      "name": "Ro",
+      "connectorType": "lever",
+      "companyId": "ro"
+    },
+    {
+      "name": "Hims",
+      "connectorType": "lever",
+      "companyId": "hims"
+    },
+    {
+      "name": "Gravie",
+      "connectorType": "lever",
+      "companyId": "gravie"
+    },
+    {
+      "name": "OpenAI",
+      "connectorType": "lever",
+      "companyId": "openai"
+    },
+    {
+      "name": "Anthropic",
+      "connectorType": "lever",
+      "companyId": "anthropic"
+    },
+    {
+      "name": "Perplexity",
+      "connectorType": "lever",
+      "companyId": "perplexity"
+    },
+    {
+      "name": "Cohere",
+      "connectorType": "lever",
+      "companyId": "cohere"
+    },
+    {
+      "name": "Hugging Face",
+      "connectorType": "lever",
+      "companyId": "huggingface"
+    },
+    {
+      "name": "Runway ML",
+      "connectorType": "lever",
+      "companyId": "runwayml"
+    },
+    {
+      "name": "Stability AI",
+      "connectorType": "lever",
+      "companyId": "stabilityai"
+    },
+    {
+      "name": "Character.AI",
+      "connectorType": "lever",
+      "companyId": "characterai"
+    },
+    {
+      "name": "Adept",
+      "connectorType": "lever",
+      "companyId": "adept"
+    },
+    {
+      "name": "Imbue",
+      "connectorType": "lever",
+      "companyId": "imbue"
+    },
+    {
+      "name": "Harvey",
+      "connectorType": "lever",
+      "companyId": "harvey"
+    },
+    {
+      "name": "Glean",
+      "connectorType": "lever",
+      "companyId": "glean"
+    },
+    {
+      "name": "Writer",
+      "connectorType": "lever",
+      "companyId": "writer"
+    },
+    {
+      "name": "Jasper",
+      "connectorType": "lever",
+      "companyId": "jasper"
+    },
+    {
+      "name": "Copy.ai",
+      "connectorType": "lever",
+      "companyId": "copyai"
+    },
+    {
+      "name": "Descript",
+      "connectorType": "lever",
+      "companyId": "descript"
+    },
+    {
+      "name": "ElevenLabs",
+      "connectorType": "lever",
+      "companyId": "elevenlabs"
+    },
+    {
+      "name": "Verkada",
+      "connectorType": "lever",
+      "companyId": "verkada"
+    },
+    {
+      "name": "Shield AI",
+      "connectorType": "lever",
+      "companyId": "shieldai"
+    },
+    {
+      "name": "Chainguard",
+      "connectorType": "lever",
+      "companyId": "chainguard"
+    },
+    {
+      "name": "Wiz",
+      "connectorType": "lever",
+      "companyId": "wiz"
+    },
+    {
+      "name": "Snyk",
+      "connectorType": "lever",
+      "companyId": "snyk"
+    },
+    {
+      "name": "Moveworks",
+      "connectorType": "lever",
+      "companyId": "moveworks"
+    },
+    {
+      "name": "Dust",
+      "connectorType": "lever",
+      "companyId": "dust"
+    },
+    {
+      "name": "Vectara",
+      "connectorType": "lever",
+      "companyId": "vectara"
+    },
+    {
+      "name": "Airbyte",
+      "connectorType": "lever",
+      "companyId": "airbyte"
+    },
+    {
+      "name": "Fivetran",
+      "connectorType": "lever",
+      "companyId": "fivetran"
+    },
+    {
+      "name": "dbt Labs",
+      "connectorType": "lever",
+      "companyId": "dbt"
+    },
+    {
+      "name": "Temporal",
+      "connectorType": "lever",
+      "companyId": "temporal"
+    },
+    {
+      "name": "Supabase",
+      "connectorType": "lever",
+      "companyId": "supabase"
+    },
+    {
+      "name": "Replit",
+      "connectorType": "lever",
+      "companyId": "replit"
+    },
+    {
+      "name": "Vercel",
+      "connectorType": "lever",
+      "companyId": "vercel"
+    },
+    {
+      "name": "Ramp",
+      "connectorType": "lever",
+      "companyId": "ramp"
+    },
+    {
+      "name": "Notion",
+      "connectorType": "ashby",
+      "companyId": "notion"
+    },
+    {
+      "name": "Linear",
+      "connectorType": "ashby",
+      "companyId": "linear"
+    },
+    {
+      "name": "Vercel",
+      "connectorType": "ashby",
+      "companyId": "vercel"
+    },
+    {
+      "name": "Ramp",
+      "connectorType": "ashby",
+      "companyId": "ramp"
+    },
+    {
+      "name": "Mercury",
+      "connectorType": "ashby",
+      "companyId": "mercury"
+    },
+    {
+      "name": "Deel",
+      "connectorType": "ashby",
+      "companyId": "deel"
+    },
+    {
+      "name": "OpenAI",
+      "connectorType": "ashby",
+      "companyId": "openai"
+    },
+    {
+      "name": "Anthropic",
+      "connectorType": "ashby",
+      "companyId": "anthropic"
+    },
+    {
+      "name": "Perplexity",
+      "connectorType": "ashby",
+      "companyId": "perplexity"
+    },
+    {
+      "name": "Replit",
+      "connectorType": "ashby",
+      "companyId": "replit"
+    },
+    {
+      "name": "Supabase",
+      "connectorType": "ashby",
+      "companyId": "supabase"
+    },
+    {
+      "name": "ElevenLabs",
+      "connectorType": "ashby",
+      "companyId": "elevenlabs"
+    },
+    {
+      "name": "Cohere",
+      "connectorType": "ashby",
+      "companyId": "cohere"
+    },
+    {
+      "name": "Mistral AI",
+      "connectorType": "ashby",
+      "companyId": "mistral"
+    },
+    {
+      "name": "Temporal",
+      "connectorType": "ashby",
+      "companyId": "temporal"
+    },
+    {
+      "name": "dbt Labs",
+      "connectorType": "ashby",
+      "companyId": "dbt"
+    },
+    {
+      "name": "Prefect",
+      "connectorType": "ashby",
+      "companyId": "prefect"
+    },
+    {
+      "name": "PlanetScale",
+      "connectorType": "ashby",
+      "companyId": "planetscale"
+    },
+    {
+      "name": "Convex",
+      "connectorType": "ashby",
+      "companyId": "convex"
+    },
+    {
+      "name": "Neon",
+      "connectorType": "ashby",
+      "companyId": "neon"
+    },
+    {
+      "name": "Turso",
+      "connectorType": "ashby",
+      "companyId": "turso"
+    },
+    {
+      "name": "Mintlify",
+      "connectorType": "ashby",
+      "companyId": "mintlify"
+    },
+    {
+      "name": "PostHog",
+      "connectorType": "ashby",
+      "companyId": "posthog"
+    },
+    {
+      "name": "Sourcegraph",
+      "connectorType": "ashby",
+      "companyId": "sourcegraph"
+    },
+    {
+      "name": "GitBook",
+      "connectorType": "ashby",
+      "companyId": "gitbook"
+    },
+    {
+      "name": "LangChain",
+      "connectorType": "ashby",
+      "companyId": "langchain"
+    },
+    {
+      "name": "Pinecone",
+      "connectorType": "ashby",
+      "companyId": "pinecone"
+    },
+    {
+      "name": "Weaviate",
+      "connectorType": "ashby",
+      "companyId": "weaviate"
+    },
+    {
+      "name": "ClickHouse",
+      "connectorType": "ashby",
+      "companyId": "clickhouse"
+    },
+    {
+      "name": "MotherDuck",
+      "connectorType": "ashby",
+      "companyId": "motherduck"
+    },
+    {
+      "name": "Hex",
+      "connectorType": "ashby",
+      "companyId": "hex"
+    },
+    {
+      "name": "Mode",
+      "connectorType": "ashby",
+      "companyId": "mode"
+    },
+    {
+      "name": "Deepnote",
+      "connectorType": "ashby",
+      "companyId": "deepnote"
+    },
+    {
+      "name": "Fivetran",
+      "connectorType": "ashby",
+      "companyId": "fivetran"
+    },
+    {
+      "name": "Airbyte",
+      "connectorType": "ashby",
+      "companyId": "airbyte"
+    },
+    {
+      "name": "Anyscale",
+      "connectorType": "ashby",
+      "companyId": "anyscale"
+    },
+    {
+      "name": "Modal",
+      "connectorType": "ashby",
+      "companyId": "modal"
+    },
+    {
+      "name": "Replicate",
+      "connectorType": "ashby",
+      "companyId": "replicate"
+    },
+    {
+      "name": "Together AI",
+      "connectorType": "ashby",
+      "companyId": "together"
+    },
+    {
+      "name": "Fireworks AI",
+      "connectorType": "ashby",
+      "companyId": "fireworks"
+    },
+    {
+      "name": "Groq",
+      "connectorType": "ashby",
+      "companyId": "groq"
+    },
+    {
+      "name": "OpenRouter",
+      "connectorType": "ashby",
+      "companyId": "openrouter"
+    },
+    {
+      "name": "Railway",
+      "connectorType": "ashby",
+      "companyId": "railway"
+    },
+    {
+      "name": "Render",
+      "connectorType": "ashby",
+      "companyId": "render"
+    },
+    {
+      "name": "Deno",
+      "connectorType": "ashby",
+      "companyId": "deno"
+    },
+    {
+      "name": "Sanity",
+      "connectorType": "ashby",
+      "companyId": "sanity"
+    },
+    {
+      "name": "Contentful",
+      "connectorType": "ashby",
+      "companyId": "contentful"
+    },
+    {
+      "name": "Strapi",
+      "connectorType": "ashby",
+      "companyId": "strapi"
+    },
+    {
+      "name": "Substack",
+      "connectorType": "ashby",
+      "companyId": "substack"
+    },
+    {
+      "name": "Beehiiv",
+      "connectorType": "ashby",
+      "companyId": "beehiiv"
+    },
+    {
+      "name": "Benchling",
+      "connectorType": "ashby",
+      "companyId": "benchling"
+    },
+    {
+      "name": "Cursor",
+      "connectorType": "ashby",
+      "companyId": "cursor"
+    },
+    {
+      "name": "Anysphere",
+      "connectorType": "ashby",
+      "companyId": "anysphere"
+    },
+    {
+      "name": "Scale AI",
+      "connectorType": "ashby",
+      "companyId": "scaleai"
+    },
+    {
+      "name": "Anduril",
+      "connectorType": "ashby",
+      "companyId": "anduril"
+    },
+    {
+      "name": "Weights & Biases",
+      "connectorType": "ashby",
+      "companyId": "wandb"
+    },
+    {
+      "name": "Weights & Biases",
+      "connectorType": "ashby",
+      "companyId": "weightsandbiases"
+    },
+    {
+      "name": "Character.AI",
+      "connectorType": "ashby",
+      "companyId": "characterai"
+    },
+    {
+      "name": "Midjourney",
+      "connectorType": "ashby",
+      "companyId": "midjourney"
+    },
+    {
+      "name": "Runway",
+      "connectorType": "ashby",
+      "companyId": "runway"
+    },
+    {
+      "name": "Stability AI",
+      "connectorType": "ashby",
+      "companyId": "stability"
+    },
+    {
+      "name": "Hugging Face",
+      "connectorType": "ashby",
+      "companyId": "huggingface"
+    },
+    {
+      "name": "Sierra",
+      "connectorType": "ashby",
+      "companyId": "sierra"
+    },
+    {
+      "name": "Decagon",
+      "connectorType": "ashby",
+      "companyId": "decagon"
+    },
+    {
+      "name": "Harvey",
+      "connectorType": "ashby",
+      "companyId": "harvey"
+    },
+    {
+      "name": "Glean",
+      "connectorType": "ashby",
+      "companyId": "glean"
+    },
+    {
+      "name": "Writer",
+      "connectorType": "ashby",
+      "companyId": "writer"
+    },
+    {
+      "name": "Jasper",
+      "connectorType": "ashby",
+      "companyId": "jasper"
+    },
+    {
+      "name": "Descript",
+      "connectorType": "ashby",
+      "companyId": "descript"
+    },
+    {
+      "name": "HeyGen",
+      "connectorType": "ashby",
+      "companyId": "heygen"
+    },
+    {
+      "name": "Synthesia",
+      "connectorType": "ashby",
+      "companyId": "synthesia"
+    },
+    {
+      "name": "Deepgram",
+      "connectorType": "ashby",
+      "companyId": "deepgram"
+    },
+    {
+      "name": "AssemblyAI",
+      "connectorType": "ashby",
+      "companyId": "assemblyai"
+    },
+    {
+      "name": "Arize AI",
+      "connectorType": "ashby",
+      "companyId": "arize"
+    },
+    {
+      "name": "Clerk",
+      "connectorType": "ashby",
+      "companyId": "clerk"
+    },
+    {
+      "name": "Stytch",
+      "connectorType": "ashby",
+      "companyId": "stytch"
+    },
+    {
+      "name": "WorkOS",
+      "connectorType": "ashby",
+      "companyId": "workos"
+    },
+    {
+      "name": "Appwrite",
+      "connectorType": "ashby",
+      "companyId": "appwrite"
+    },
+    {
+      "name": "Netlify",
+      "connectorType": "ashby",
+      "companyId": "netlify"
+    },
+    {
+      "name": "Zapier",
+      "connectorType": "ashby",
+      "companyId": "zapier"
+    },
+    {
+      "name": "Airtable",
+      "connectorType": "ashby",
+      "companyId": "airtable"
+    },
+    {
+      "name": "Webflow",
+      "connectorType": "ashby",
+      "companyId": "webflow"
+    },
+    {
+      "name": "Gusto",
+      "connectorType": "ashby",
+      "companyId": "gusto"
+    },
+    {
+      "name": "Rippling",
+      "connectorType": "ashby",
+      "companyId": "rippling"
+    },
+    {
+      "name": "Carta",
+      "connectorType": "ashby",
+      "companyId": "carta"
+    },
+    {
+      "name": "Brex",
+      "connectorType": "ashby",
+      "companyId": "brex"
+    },
+    {
+      "name": "Figma",
+      "connectorType": "ashby",
+      "companyId": "figma"
+    },
+    {
+      "name": "Discord",
+      "connectorType": "ashby",
+      "companyId": "discord"
+    },
+    {
+      "name": "Spotify",
+      "connectorType": "ashby",
+      "companyId": "spotify"
+    },
+    {
+      "name": "Plaid",
+      "connectorType": "ashby",
+      "companyId": "plaid"
+    },
+    {
+      "name": "Browserbase",
+      "connectorType": "ashby",
+      "companyId": "browserbase"
+    },
+    {
+      "name": "Loops",
+      "connectorType": "ashby",
+      "companyId": "loops"
+    },
+    {
+      "name": "Framer",
+      "connectorType": "ashby",
+      "companyId": "framer"
+    },
+    {
+      "name": "Sentiance",
+      "connectorType": "ashby",
+      "companyId": "sentiance"
+    },
+    {
+      "name": "Voleon",
+      "connectorType": "ashby",
+      "companyId": "voleon"
+    },
+    {
+      "name": "1password",
+      "connectorType": "greenhouse",
+      "companyId": "1password"
+    },
+    {
+      "name": "Addepar",
+      "connectorType": "greenhouse",
+      "companyId": "addepar"
+    },
+    {
+      "name": "Agoda",
+      "connectorType": "greenhouse",
+      "companyId": "agoda"
+    },
+    {
+      "name": "Algolia",
+      "connectorType": "greenhouse",
+      "companyId": "algolia"
+    },
+    {
+      "name": "Alloy",
+      "connectorType": "greenhouse",
+      "companyId": "alloy"
+    },
+    {
+      "name": "Alphasense",
+      "connectorType": "greenhouse",
+      "companyId": "alphasense"
+    },
+    {
+      "name": "Alteryx",
+      "connectorType": "greenhouse",
+      "companyId": "alteryx"
+    },
+    {
+      "name": "Appian",
+      "connectorType": "greenhouse",
+      "companyId": "appian"
+    },
+    {
+      "name": "Auth0",
+      "connectorType": "greenhouse",
+      "companyId": "auth0"
+    },
+    {
+      "name": "Axon",
+      "connectorType": "greenhouse",
+      "companyId": "axon"
+    },
+    {
+      "name": "Bamboohr",
+      "connectorType": "greenhouse",
+      "companyId": "bamboohr"
+    },
+    {
+      "name": "Bench",
+      "connectorType": "greenhouse",
+      "companyId": "bench"
+    },
+    {
+      "name": "Betterup",
+      "connectorType": "greenhouse",
+      "companyId": "betterup"
+    },
+    {
+      "name": "Bill",
+      "connectorType": "greenhouse",
+      "companyId": "bill"
+    },
+    {
+      "name": "Bitgo",
+      "connectorType": "greenhouse",
+      "companyId": "bitgo"
+    },
+    {
+      "name": "Bloomreach",
+      "connectorType": "greenhouse",
+      "companyId": "bloomreach"
+    },
+    {
+      "name": "Brightcove",
+      "connectorType": "greenhouse",
+      "companyId": "brightcove"
+    },
+    {
+      "name": "Buildkite",
+      "connectorType": "greenhouse",
+      "companyId": "buildkite"
+    },
+    {
+      "name": "Calendly",
+      "connectorType": "greenhouse",
+      "companyId": "calendly"
+    },
+    {
+      "name": "Censys",
+      "connectorType": "greenhouse",
+      "companyId": "censys"
+    },
+    {
+      "name": "Circle",
+      "connectorType": "greenhouse",
+      "companyId": "circle"
+    },
+    {
+      "name": "Clarity",
+      "connectorType": "greenhouse",
+      "companyId": "clarity"
+    },
+    {
+      "name": "Cloudbees",
+      "connectorType": "greenhouse",
+      "companyId": "cloudbees"
+    },
+    {
+      "name": "Cockroachlabs",
+      "connectorType": "greenhouse",
+      "companyId": "cockroachlabs"
+    },
+    {
+      "name": "Codecov",
+      "connectorType": "greenhouse",
+      "companyId": "codecov"
+    },
+    {
+      "name": "Commonroom",
+      "connectorType": "greenhouse",
+      "companyId": "commonroom"
+    },
+    {
+      "name": "Contentstack",
+      "connectorType": "greenhouse",
+      "companyId": "contentstack"
+    },
+    {
+      "name": "Dataminr",
+      "connectorType": "greenhouse",
+      "companyId": "dataminr"
+    },
+    {
+      "name": "Dayforce",
+      "connectorType": "greenhouse",
+      "companyId": "dayforce"
+    },
+    {
+      "name": "Deepwatch",
+      "connectorType": "greenhouse",
+      "companyId": "deepwatch"
+    },
+    {
+      "name": "Demandbase",
+      "connectorType": "greenhouse",
+      "companyId": "demandbase"
+    },
+    {
+      "name": "Denodo",
+      "connectorType": "greenhouse",
+      "companyId": "denodo"
+    },
+    {
+      "name": "Devrev",
+      "connectorType": "greenhouse",
+      "companyId": "devrev"
+    },
+    {
+      "name": "Drata",
+      "connectorType": "greenhouse",
+      "companyId": "drata"
+    },
+    {
+      "name": "Elastic",
+      "connectorType": "greenhouse",
+      "companyId": "elastic"
+    },
+    {
+      "name": "Electric",
+      "connectorType": "greenhouse",
+      "companyId": "electric"
+    },
+    {
+      "name": "Elsevier",
+      "connectorType": "greenhouse",
+      "companyId": "elsevier"
+    },
+    {
+      "name": "Employ",
+      "connectorType": "greenhouse",
+      "companyId": "employ"
+    },
+    {
+      "name": "Enverus",
+      "connectorType": "greenhouse",
+      "companyId": "enverus"
+    },
+    {
+      "name": "Equifax",
+      "connectorType": "greenhouse",
+      "companyId": "equifax"
+    },
+    {
+      "name": "Everbridge",
+      "connectorType": "greenhouse",
+      "companyId": "everbridge"
+    },
+    {
+      "name": "Expensify",
+      "connectorType": "greenhouse",
+      "companyId": "expensify"
+    },
+    {
+      "name": "Fabric",
+      "connectorType": "greenhouse",
+      "companyId": "fabric"
+    },
+    {
+      "name": "Factorial",
+      "connectorType": "greenhouse",
+      "companyId": "factorial"
+    },
+    {
+      "name": "Fanatics",
+      "connectorType": "greenhouse",
+      "companyId": "fanatics"
+    },
+    {
+      "name": "Fauna",
+      "connectorType": "greenhouse",
+      "companyId": "fauna"
+    },
+    {
+      "name": "Flexport",
+      "connectorType": "greenhouse",
+      "companyId": "flexport"
+    },
+    {
+      "name": "Flipkart",
+      "connectorType": "greenhouse",
+      "companyId": "flipkart"
+    },
+    {
+      "name": "Flo",
+      "connectorType": "greenhouse",
+      "companyId": "flo"
+    },
+    {
+      "name": "Forcepoint",
+      "connectorType": "greenhouse",
+      "companyId": "forcepoint"
+    },
+    {
+      "name": "Fortinet",
+      "connectorType": "greenhouse",
+      "companyId": "fortinet"
+    },
+    {
+      "name": "Forward",
+      "connectorType": "greenhouse",
+      "companyId": "forward"
+    },
+    {
+      "name": "Fourkites",
+      "connectorType": "greenhouse",
+      "companyId": "fourkites"
+    },
+    {
+      "name": "Frameio",
+      "connectorType": "greenhouse",
+      "companyId": "frameio"
+    },
+    {
+      "name": "Freshbooks",
+      "connectorType": "greenhouse",
+      "companyId": "freshbooks"
+    },
+    {
+      "name": "Logmein",
+      "connectorType": "greenhouse",
+      "companyId": "logmein"
+    },
+    {
+      "name": "Lucid",
+      "connectorType": "greenhouse",
+      "companyId": "lucid"
+    },
+    {
+      "name": "Lucidsoftware",
+      "connectorType": "greenhouse",
+      "companyId": "lucidsoftware"
+    },
+    {
+      "name": "Masterclass",
+      "connectorType": "greenhouse",
+      "companyId": "masterclass"
+    },
+    {
+      "name": "Mattermost",
+      "connectorType": "greenhouse",
+      "companyId": "mattermost"
+    },
+    {
+      "name": "Medallia",
+      "connectorType": "greenhouse",
+      "companyId": "medallia"
+    },
+    {
+      "name": "Mercadolibre",
+      "connectorType": "greenhouse",
+      "companyId": "mercadolibre"
+    },
+    {
+      "name": "Moov",
+      "connectorType": "greenhouse",
+      "companyId": "moov"
+    },
+    {
+      "name": "Mparticle",
+      "connectorType": "greenhouse",
+      "companyId": "mparticle"
+    },
+    {
+      "name": "Mx",
+      "connectorType": "greenhouse",
+      "companyId": "mx"
+    },
+    {
+      "name": "Newrelic",
+      "connectorType": "greenhouse",
+      "companyId": "newrelic"
+    },
+    {
+      "name": "Newsela",
+      "connectorType": "greenhouse",
+      "companyId": "newsela"
+    },
+    {
+      "name": "Nextdoor",
+      "connectorType": "greenhouse",
+      "companyId": "nextdoor"
+    },
+    {
+      "name": "Nutshell",
+      "connectorType": "greenhouse",
+      "companyId": "nutshell"
+    },
+    {
+      "name": "Nutanix",
+      "connectorType": "greenhouse",
+      "companyId": "nutanix"
+    },
+    {
+      "name": "Omnicell",
+      "connectorType": "greenhouse",
+      "companyId": "omnicell"
+    },
+    {
+      "name": "On24",
+      "connectorType": "greenhouse",
+      "companyId": "on24"
+    },
+    {
+      "name": "Onelogin",
+      "connectorType": "greenhouse",
+      "companyId": "onelogin"
+    },
+    {
+      "name": "Optimizely",
+      "connectorType": "greenhouse",
+      "companyId": "optimizely"
+    },
+    {
+      "name": "Pagerduty",
+      "connectorType": "greenhouse",
+      "companyId": "pagerduty"
+    },
+    {
+      "name": "Paloaltonetworks",
+      "connectorType": "greenhouse",
+      "companyId": "paloaltonetworks"
+    },
+    {
+      "name": "Paylocity",
+      "connectorType": "greenhouse",
+      "companyId": "paylocity"
+    },
+    {
+      "name": "Teamwork",
+      "connectorType": "greenhouse",
+      "companyId": "teamwork"
+    },
+    {
+      "name": "Teamviewer",
+      "connectorType": "greenhouse",
+      "companyId": "teamviewer"
+    },
+    {
+      "name": "Toaststack",
+      "connectorType": "greenhouse",
+      "companyId": "toaststack"
+    },
+    {
+      "name": "Vivid",
+      "connectorType": "greenhouse",
+      "companyId": "vivid"
+    },
+    {
+      "name": "Voltage",
+      "connectorType": "greenhouse",
+      "companyId": "voltage"
+    },
+    {
+      "name": "Wrike",
+      "connectorType": "greenhouse",
+      "companyId": "wrike"
+    },
+    {
+      "name": "Xero",
+      "connectorType": "greenhouse",
+      "companyId": "xero"
+    },
+    {
+      "name": "Younited",
+      "connectorType": "greenhouse",
+      "companyId": "younited"
+    },
+    {
+      "name": "Zenoti",
+      "connectorType": "greenhouse",
+      "companyId": "zenoti"
+    },
+    {
+      "name": "Zoho",
+      "connectorType": "greenhouse",
+      "companyId": "zoho"
+    },
+    {
+      "name": "Zoominfo",
+      "connectorType": "greenhouse",
+      "companyId": "zoominfo"
+    },
+    {
+      "name": "Anduril",
+      "connectorType": "lever",
+      "companyId": "anduril"
+    },
+    {
+      "name": "Scaleai",
+      "connectorType": "lever",
+      "companyId": "scaleai"
+    },
+    {
+      "name": "Groq",
+      "connectorType": "lever",
+      "companyId": "groq"
+    },
+    {
+      "name": "G",
+      "connectorType": "lever",
+      "companyId": "g"
+    },
+    {
+      "name": "Paradox",
+      "connectorType": "lever",
+      "companyId": "paradox"
+    },
+    {
+      "name": "Eightfold",
+      "connectorType": "lever",
+      "companyId": "eightfold"
+    },
+    {
+      "name": "Gem",
+      "connectorType": "lever",
+      "companyId": "gem"
+    },
+    {
+      "name": "Ashbyhq",
+      "connectorType": "lever",
+      "companyId": "ashbyhq"
+    },
+    {
+      "name": "Greenhouse",
+      "connectorType": "lever",
+      "companyId": "greenhouse"
+    },
+    {
+      "name": "Workable",
+      "connectorType": "lever",
+      "companyId": "workable"
+    },
+    {
+      "name": "Smartrecruiters",
+      "connectorType": "lever",
+      "companyId": "smartrecruiters"
+    },
+    {
+      "name": "Icims",
+      "connectorType": "lever",
+      "companyId": "icims"
+    },
+    {
+      "name": "Jobvite",
+      "connectorType": "lever",
+      "companyId": "jobvite"
+    },
+    {
+      "name": "Breezy",
+      "connectorType": "lever",
+      "companyId": "breezy"
+    },
+    {
+      "name": "Jazzhr",
+      "connectorType": "lever",
+      "companyId": "jazzhr"
+    },
+    {
+      "name": "Netflix",
+      "connectorType": "ashby",
+      "companyId": "netflix"
+    },
+    {
+      "name": "HubSpot",
+      "connectorType": "lever",
+      "companyId": "hubspot"
+    },
+    {
+      "name": "HubSpot",
+      "connectorType": "ashby",
+      "companyId": "hubspot"
+    },
+    {
+      "name": "Snowflake",
+      "connectorType": "lever",
+      "companyId": "snowflake"
+    },
+    {
+      "name": "Snowflake",
+      "connectorType": "ashby",
+      "companyId": "snowflake"
+    },
+    {
+      "name": "Shopify",
+      "connectorType": "ashby",
+      "companyId": "shopify"
+    },
+    {
+      "name": "Uber",
+      "connectorType": "ashby",
+      "companyId": "uber"
+    },
+    {
+      "name": "DoorDash",
+      "connectorType": "ashby",
+      "companyId": "doordash"
+    },
+    {
+      "name": "Box",
+      "connectorType": "lever",
+      "companyId": "box"
+    },
+    {
+      "name": "Box",
+      "connectorType": "ashby",
+      "companyId": "box"
+    },
+    {
+      "name": "Confluent",
+      "connectorType": "lever",
+      "companyId": "confluent"
+    },
+    {
+      "name": "Confluent",
+      "connectorType": "ashby",
+      "companyId": "confluent"
+    },
+    {
+      "name": "Splunk",
+      "connectorType": "lever",
+      "companyId": "splunk"
+    },
+    {
+      "name": "Splunk",
+      "connectorType": "ashby",
+      "companyId": "splunk"
+    },
+    {
+      "name": "Zendesk",
+      "connectorType": "lever",
+      "companyId": "zendesk"
+    },
+    {
+      "name": "Zendesk",
+      "connectorType": "ashby",
+      "companyId": "zendesk"
+    },
+    {
+      "name": "Freshworks",
+      "connectorType": "lever",
+      "companyId": "freshworks"
+    },
+    {
+      "name": "Freshworks",
+      "connectorType": "ashby",
+      "companyId": "freshworks"
+    },
+    {
+      "name": "Canva",
+      "connectorType": "lever",
+      "companyId": "canva"
+    },
+    {
+      "name": "Canva",
+      "connectorType": "ashby",
+      "companyId": "canva"
+    },
+    {
+      "name": "Atlassian",
+      "connectorType": "ashby",
+      "companyId": "atlassian"
+    },
+    {
+      "name": "Etsy",
+      "connectorType": "ashby",
+      "companyId": "etsy"
+    },
+    {
+      "name": "Wayfair",
+      "connectorType": "ashby",
+      "companyId": "wayfair"
+    },
+    {
+      "name": "Zillow",
+      "connectorType": "lever",
+      "companyId": "zillow"
+    },
+    {
+      "name": "Zillow",
+      "connectorType": "ashby",
+      "companyId": "zillow"
+    },
+    {
+      "name": "Redfin",
+      "connectorType": "lever",
+      "companyId": "redfin"
+    },
+    {
+      "name": "Redfin",
+      "connectorType": "ashby",
+      "companyId": "redfin"
+    },
+    {
+      "name": "Opendoor",
+      "connectorType": "lever",
+      "companyId": "opendoor"
+    },
+    {
+      "name": "Opendoor",
+      "connectorType": "ashby",
+      "companyId": "opendoor"
+    },
+    {
+      "name": "Compass",
+      "connectorType": "lever",
+      "companyId": "compass"
+    },
+    {
+      "name": "Compass",
+      "connectorType": "ashby",
+      "companyId": "compass"
+    },
+    {
+      "name": "ServiceNow",
+      "connectorType": "lever",
+      "companyId": "servicenow"
+    },
+    {
+      "name": "ServiceNow",
+      "connectorType": "ashby",
+      "companyId": "servicenow"
+    },
+    {
+      "name": "Workday",
+      "connectorType": "lever",
+      "companyId": "workday"
+    },
+    {
+      "name": "Workday",
+      "connectorType": "ashby",
+      "companyId": "workday"
+    },
+    {
+      "name": "NVIDIA",
+      "connectorType": "lever",
+      "companyId": "nvidia"
+    },
+    {
+      "name": "NVIDIA",
+      "connectorType": "ashby",
+      "companyId": "nvidia"
+    },
+    {
+      "name": "Intel",
+      "connectorType": "lever",
+      "companyId": "intel"
+    },
+    {
+      "name": "Intel",
+      "connectorType": "ashby",
+      "companyId": "intel"
+    },
+    {
+      "name": "AMD",
+      "connectorType": "lever",
+      "companyId": "amd"
+    },
+    {
+      "name": "AMD",
+      "connectorType": "ashby",
+      "companyId": "amd"
+    },
+    {
+      "name": "Qualcomm",
+      "connectorType": "lever",
+      "companyId": "qualcomm"
+    },
+    {
+      "name": "Qualcomm",
+      "connectorType": "ashby",
+      "companyId": "qualcomm"
+    },
+    {
+      "name": "CrowdStrike",
+      "connectorType": "lever",
+      "companyId": "crowdstrike"
+    },
+    {
+      "name": "CrowdStrike",
+      "connectorType": "ashby",
+      "companyId": "crowdstrike"
+    },
+    {
+      "name": "Akamai",
+      "connectorType": "lever",
+      "companyId": "akamai"
+    },
+    {
+      "name": "Akamai",
+      "connectorType": "ashby",
+      "companyId": "akamai"
+    },
+    {
+      "name": "Sentry",
+      "connectorType": "lever",
+      "companyId": "sentry"
+    },
+    {
+      "name": "Sentry",
+      "connectorType": "ashby",
+      "companyId": "sentry"
+    },
+    {
+      "name": "PostHog",
+      "connectorType": "lever",
+      "companyId": "posthog"
+    },
+    {
+      "name": "Amplitude",
+      "connectorType": "ashby",
+      "companyId": "amplitude"
+    },
+    {
+      "name": "Looker",
+      "connectorType": "lever",
+      "companyId": "looker"
+    },
+    {
+      "name": "Looker",
+      "connectorType": "ashby",
+      "companyId": "looker"
+    },
+    {
+      "name": "Tableau",
+      "connectorType": "lever",
+      "companyId": "tableau"
+    },
+    {
+      "name": "Tableau",
+      "connectorType": "ashby",
+      "companyId": "tableau"
+    },
+    {
+      "name": "ThoughtSpot",
+      "connectorType": "lever",
+      "companyId": "thoughtspot"
+    },
+    {
+      "name": "ThoughtSpot",
+      "connectorType": "ashby",
+      "companyId": "thoughtspot"
+    },
+    {
+      "name": "Domo",
+      "connectorType": "lever",
+      "companyId": "domo"
+    },
+    {
+      "name": "Domo",
+      "connectorType": "ashby",
+      "companyId": "domo"
+    },
+    {
+      "name": "Mode",
+      "connectorType": "lever",
+      "companyId": "mode"
+    },
+    {
+      "name": "Hex",
+      "connectorType": "lever",
+      "companyId": "hex"
+    },
+    {
+      "name": "Palantir",
+      "connectorType": "ashby",
+      "companyId": "palantir"
+    },
+    {
+      "name": "Sourcegraph",
+      "connectorType": "lever",
+      "companyId": "sourcegraph"
+    },
+    {
+      "name": "GitBook",
+      "connectorType": "lever",
+      "companyId": "gitbook"
+    },
+    {
+      "name": "Mintlify",
+      "connectorType": "lever",
+      "companyId": "mintlify"
+    },
+    {
+      "name": "LangChain",
+      "connectorType": "lever",
+      "companyId": "langchain"
+    },
+    {
+      "name": "Pinecone",
+      "connectorType": "lever",
+      "companyId": "pinecone"
+    },
+    {
+      "name": "ClickHouse",
+      "connectorType": "lever",
+      "companyId": "clickhouse"
+    },
+    {
+      "name": "Neon",
+      "connectorType": "lever",
+      "companyId": "neon"
+    },
+    {
+      "name": "Turso",
+      "connectorType": "lever",
+      "companyId": "turso"
+    },
+    {
+      "name": "MotherDuck",
+      "connectorType": "lever",
+      "companyId": "motherduck"
+    },
+    {
+      "name": "Anyscale",
+      "connectorType": "lever",
+      "companyId": "anyscale"
+    },
+    {
+      "name": "Modal",
+      "connectorType": "lever",
+      "companyId": "modal"
+    },
+    {
+      "name": "Replicate",
+      "connectorType": "lever",
+      "companyId": "replicate"
+    },
+    {
+      "name": "Together AI",
+      "connectorType": "lever",
+      "companyId": "together"
+    },
+    {
+      "name": "Fireworks AI",
+      "connectorType": "lever",
+      "companyId": "fireworks"
+    },
+    {
+      "name": "OpenRouter",
+      "connectorType": "lever",
+      "companyId": "openrouter"
+    },
+    {
+      "name": "Railway",
+      "connectorType": "lever",
+      "companyId": "railway"
+    },
+    {
+      "name": "Render",
+      "connectorType": "lever",
+      "companyId": "render"
+    },
+    {
+      "name": "Deno",
+      "connectorType": "lever",
+      "companyId": "deno"
+    },
+    {
+      "name": "Sanity",
+      "connectorType": "lever",
+      "companyId": "sanity"
+    },
+    {
+      "name": "Strapi",
+      "connectorType": "lever",
+      "companyId": "strapi"
+    },
+    {
+      "name": "Substack",
+      "connectorType": "lever",
+      "companyId": "substack"
+    },
+    {
+      "name": "Beehiiv",
+      "connectorType": "lever",
+      "companyId": "beehiiv"
+    },
+    {
+      "name": "Veeva",
+      "connectorType": "ashby",
+      "companyId": "veeva"
+    },
+    {
+      "name": "Tempus",
+      "connectorType": "ashby",
+      "companyId": "tempus"
+    },
+    {
+      "name": "GoodRx",
+      "connectorType": "lever",
+      "companyId": "goodrx"
+    },
+    {
+      "name": "GoodRx",
+      "connectorType": "ashby",
+      "companyId": "goodrx"
+    },
+    {
+      "name": "Headspace",
+      "connectorType": "ashby",
+      "companyId": "headspace"
+    },
+    {
+      "name": "Noom",
+      "connectorType": "ashby",
+      "companyId": "noom"
+    },
+    {
+      "name": "Whoop",
+      "connectorType": "ashby",
+      "companyId": "whoop"
+    },
+    {
+      "name": "Snapchat",
+      "connectorType": "lever",
+      "companyId": "snapchat"
+    },
+    {
+      "name": "Snapchat",
+      "connectorType": "ashby",
+      "companyId": "snapchat"
+    },
+    {
+      "name": "Square",
+      "connectorType": "ashby",
+      "companyId": "square"
+    },
+    {
+      "name": "Kraken",
+      "connectorType": "ashby",
+      "companyId": "kraken"
+    },
+    {
+      "name": "Chainalysis",
+      "connectorType": "ashby",
+      "companyId": "chainalysis"
+    },
+    {
+      "name": "Marvell",
+      "connectorType": "lever",
+      "companyId": "marvell"
+    },
+    {
+      "name": "Marvell",
+      "connectorType": "ashby",
+      "companyId": "marvell"
+    },
+    {
+      "name": "Micron",
+      "connectorType": "lever",
+      "companyId": "micron"
+    },
+    {
+      "name": "Micron",
+      "connectorType": "ashby",
+      "companyId": "micron"
+    },
+    {
+      "name": "Dell",
+      "connectorType": "lever",
+      "companyId": "dell"
+    },
+    {
+      "name": "Dell",
+      "connectorType": "ashby",
+      "companyId": "dell"
+    },
+    {
+      "name": "Oracle",
+      "connectorType": "lever",
+      "companyId": "oracle"
+    },
+    {
+      "name": "Oracle",
+      "connectorType": "ashby",
+      "companyId": "oracle"
+    },
+    {
+      "name": "IBM",
+      "connectorType": "lever",
+      "companyId": "ibm"
+    },
+    {
+      "name": "IBM",
+      "connectorType": "ashby",
+      "companyId": "ibm"
+    },
+    {
+      "name": "SAP",
+      "connectorType": "lever",
+      "companyId": "sap"
+    },
+    {
+      "name": "SAP",
+      "connectorType": "ashby",
+      "companyId": "sap"
+    },
+    {
+      "name": "Salesforce",
+      "connectorType": "lever",
+      "companyId": "salesforce"
+    },
+    {
+      "name": "Salesforce",
+      "connectorType": "ashby",
+      "companyId": "salesforce"
+    },
+    {
+      "name": "Adobe",
+      "connectorType": "lever",
+      "companyId": "adobe"
+    },
+    {
+      "name": "Adobe",
+      "connectorType": "ashby",
+      "companyId": "adobe"
+    },
+    {
+      "name": "Intuit",
+      "connectorType": "lever",
+      "companyId": "intuit"
+    },
+    {
+      "name": "Intuit",
+      "connectorType": "ashby",
+      "companyId": "intuit"
+    },
+    {
+      "name": "PayPal",
+      "connectorType": "lever",
+      "companyId": "paypal"
+    },
+    {
+      "name": "PayPal",
+      "connectorType": "ashby",
+      "companyId": "paypal"
+    },
+    {
+      "name": "eBay",
+      "connectorType": "lever",
+      "companyId": "ebay"
+    },
+    {
+      "name": "eBay",
+      "connectorType": "ashby",
+      "companyId": "ebay"
+    },
+    {
+      "name": "Booking.com",
+      "connectorType": "lever",
+      "companyId": "booking"
+    },
+    {
+      "name": "Booking.com",
+      "connectorType": "ashby",
+      "companyId": "booking"
+    },
+    {
+      "name": "Expedia",
+      "connectorType": "lever",
+      "companyId": "expedia"
+    },
+    {
+      "name": "Expedia",
+      "connectorType": "ashby",
+      "companyId": "expedia"
+    },
+    {
+      "name": "Yelp",
+      "connectorType": "lever",
+      "companyId": "yelp"
+    },
+    {
+      "name": "Yelp",
+      "connectorType": "ashby",
+      "companyId": "yelp"
+    },
+    {
+      "name": "Grubhub",
+      "connectorType": "lever",
+      "companyId": "grubhub"
+    },
+    {
+      "name": "Grubhub",
+      "connectorType": "ashby",
+      "companyId": "grubhub"
+    },
+    {
+      "name": "Moderna",
+      "connectorType": "lever",
+      "companyId": "moderna"
+    },
+    {
+      "name": "Moderna",
+      "connectorType": "ashby",
+      "companyId": "moderna"
+    },
+    {
+      "name": "Recursion Pharmaceuticals",
+      "connectorType": "lever",
+      "companyId": "recursion"
+    },
+    {
+      "name": "Recursion Pharmaceuticals",
+      "connectorType": "ashby",
+      "companyId": "recursion"
+    },
+    {
+      "name": "xAI",
+      "connectorType": "lever",
+      "companyId": "xai"
+    },
+    {
+      "name": "xAI",
+      "connectorType": "ashby",
+      "companyId": "xai"
+    },
+    {
+      "name": "Mistral AI",
+      "connectorType": "lever",
+      "companyId": "mistral"
+    },
+    {
+      "name": "Stability AI",
+      "connectorType": "lever",
+      "companyId": "stability"
+    },
+    {
+      "name": "Runway",
+      "connectorType": "lever",
+      "companyId": "runway"
+    },
+    {
+      "name": "Inflection AI",
+      "connectorType": "lever",
+      "companyId": "inflection"
+    },
+    {
+      "name": "Inflection AI",
+      "connectorType": "ashby",
+      "companyId": "inflection"
+    },
+    {
+      "name": "Adept",
+      "connectorType": "ashby",
+      "companyId": "adept"
+    },
+    {
+      "name": "Synthesia",
+      "connectorType": "lever",
+      "companyId": "synthesia"
+    },
+    {
+      "name": "Deepgram",
+      "connectorType": "lever",
+      "companyId": "deepgram"
+    },
+    {
+      "name": "Linear",
+      "connectorType": "lever",
+      "companyId": "linear"
+    },
+    {
+      "name": "Framer",
+      "connectorType": "lever",
+      "companyId": "framer"
+    },
+    {
+      "name": "Cursor",
+      "connectorType": "lever",
+      "companyId": "cursor"
+    },
+    {
+      "name": "Midjourney",
+      "connectorType": "lever",
+      "companyId": "midjourney"
+    },
+    {
+      "name": "Wand",
+      "connectorType": "lever",
+      "companyId": "wand"
+    },
+    {
+      "name": "Wand",
+      "connectorType": "ashby",
+      "companyId": "wand"
+    },
+    {
+      "name": "Eventbrite",
+      "connectorType": "greenhouse",
+      "companyId": "eventbrite"
+    },
+    {
+      "name": "Eventbrite",
+      "connectorType": "ashby",
+      "companyId": "eventbrite"
+    },
+    {
+      "name": "Kabbage",
+      "connectorType": "greenhouse",
+      "companyId": "kabbage"
+    },
+    {
+      "name": "Kabbage",
+      "connectorType": "ashby",
+      "companyId": "kabbage"
+    },
+    {
+      "name": "Remote",
+      "connectorType": "greenhouse",
+      "companyId": "remote"
+    },
+    {
+      "name": "Remote",
+      "connectorType": "ashby",
+      "companyId": "remote"
+    },
+    {
+      "name": "Zapier",
+      "connectorType": "greenhouse",
+      "companyId": "zapier"
+    },
+    {
+      "name": "Automattic",
+      "connectorType": "greenhouse",
+      "companyId": "automattic"
+    },
+    {
+      "name": "Automattic",
+      "connectorType": "ashby",
+      "companyId": "automattic"
+    },
+    {
+      "name": "Chewy",
+      "connectorType": "greenhouse",
+      "companyId": "chewy"
+    },
+    {
+      "name": "Chewy",
+      "connectorType": "ashby",
+      "companyId": "chewy"
+    },
+    {
+      "name": "Gong",
+      "connectorType": "greenhouse",
+      "companyId": "gong"
+    },
+    {
+      "name": "Gong",
+      "connectorType": "ashby",
+      "companyId": "gong"
+    },
+    {
+      "name": "Salesloft",
+      "connectorType": "greenhouse",
+      "companyId": "salesloft"
+    },
+    {
+      "name": "Salesloft",
+      "connectorType": "ashby",
+      "companyId": "salesloft"
+    },
+    {
+      "name": "Fullstory",
+      "connectorType": "greenhouse",
+      "companyId": "fullstory"
+    },
+    {
+      "name": "Fullstory",
+      "connectorType": "ashby",
+      "companyId": "fullstory"
+    },
+    {
+      "name": "Pendo",
+      "connectorType": "greenhouse",
+      "companyId": "pendo"
+    },
+    {
+      "name": "Pendo",
+      "connectorType": "ashby",
+      "companyId": "pendo"
+    },
+    {
+      "name": "Mixpanel",
+      "connectorType": "ashby",
+      "companyId": "mixpanel"
+    },
+    {
+      "name": "Heap",
+      "connectorType": "greenhouse",
+      "companyId": "heap"
+    },
+    {
+      "name": "Heap",
+      "connectorType": "ashby",
+      "companyId": "heap"
+    },
+    {
+      "name": "Medallia",
+      "connectorType": "ashby",
+      "companyId": "medallia"
+    },
+    {
+      "name": "Qualtrics",
+      "connectorType": "greenhouse",
+      "companyId": "qualtrics"
+    },
+    {
+      "name": "Qualtrics",
+      "connectorType": "ashby",
+      "companyId": "qualtrics"
+    },
+    {
+      "name": "Typeform",
+      "connectorType": "greenhouse",
+      "companyId": "typeform"
+    },
+    {
+      "name": "Typeform",
+      "connectorType": "ashby",
+      "companyId": "typeform"
+    },
+    {
+      "name": "Coda",
+      "connectorType": "greenhouse",
+      "companyId": "coda"
+    },
+    {
+      "name": "Coda",
+      "connectorType": "ashby",
+      "companyId": "coda"
+    },
+    {
+      "name": "ClickUp",
+      "connectorType": "greenhouse",
+      "companyId": "clickup"
+    },
+    {
+      "name": "ClickUp",
+      "connectorType": "ashby",
+      "companyId": "clickup"
+    },
+    {
+      "name": "Smartsheet",
+      "connectorType": "greenhouse",
+      "companyId": "smartsheet"
+    },
+    {
+      "name": "Smartsheet",
+      "connectorType": "ashby",
+      "companyId": "smartsheet"
+    },
+    {
+      "name": "Calm",
+      "connectorType": "ashby",
+      "companyId": "calm"
+    },
+    {
+      "name": "Peloton",
+      "connectorType": "ashby",
+      "companyId": "peloton"
+    },
+    {
+      "name": "Oura",
+      "connectorType": "greenhouse",
+      "companyId": "ouraring"
+    },
+    {
+      "name": "Oura",
+      "connectorType": "ashby",
+      "companyId": "ouraring"
+    },
+    {
+      "name": "Block",
+      "connectorType": "ashby",
+      "companyId": "block"
+    },
+    {
+      "name": "SoFi",
+      "connectorType": "ashby",
+      "companyId": "sofi"
+    },
+    {
+      "name": "Chime",
+      "connectorType": "ashby",
+      "companyId": "chime"
+    },
+    {
+      "name": "Gemini",
+      "connectorType": "ashby",
+      "companyId": "gemini"
+    },
+    {
+      "name": "Epic Games",
+      "connectorType": "greenhouse",
+      "companyId": "epicgames"
+    },
+    {
+      "name": "Epic Games",
+      "connectorType": "ashby",
+      "companyId": "epicgames"
+    },
+    {
+      "name": "Supercell",
+      "connectorType": "greenhouse",
+      "companyId": "supercell"
+    },
+    {
+      "name": "Supercell",
+      "connectorType": "ashby",
+      "companyId": "supercell"
+    },
+    {
+      "name": "Unity",
+      "connectorType": "greenhouse",
+      "companyId": "unity"
+    },
+    {
+      "name": "Unity",
+      "connectorType": "ashby",
+      "companyId": "unity"
+    },
+    {
+      "name": "Instacart",
+      "connectorType": "ashby",
+      "companyId": "instacart"
+    },
+    {
+      "name": "Lyft",
+      "connectorType": "ashby",
+      "companyId": "lyft"
+    },
+    {
+      "name": "Pinterest",
+      "connectorType": "ashby",
+      "companyId": "pinterest"
+    },
+    {
+      "name": "Reddit",
+      "connectorType": "ashby",
+      "companyId": "reddit"
+    },
+    {
+      "name": "Robinhood",
+      "connectorType": "ashby",
+      "companyId": "robinhood"
+    },
+    {
+      "name": "Twitch",
+      "connectorType": "ashby",
+      "companyId": "twitch"
+    },
+    {
+      "name": "Oscar Health",
+      "connectorType": "ashby",
+      "companyId": "oscar"
+    },
+    {
+      "name": "Flatiron",
+      "connectorType": "greenhouse",
+      "companyId": "flatiron"
+    },
+    {
+      "name": "Flatiron",
+      "connectorType": "ashby",
+      "companyId": "flatiron"
+    },
+    {
+      "name": "Devoted",
+      "connectorType": "greenhouse",
+      "companyId": "devoted"
+    },
+    {
+      "name": "Devoted",
+      "connectorType": "ashby",
+      "companyId": "devoted"
+    },
+    {
+      "name": "Cityblock",
+      "connectorType": "greenhouse",
+      "companyId": "cityblock"
+    },
+    {
+      "name": "Cityblock",
+      "connectorType": "ashby",
+      "companyId": "cityblock"
+    },
+    {
+      "name": "Oakstreethealth",
+      "connectorType": "greenhouse",
+      "companyId": "oakstreethealth"
+    },
+    {
+      "name": "Oakstreethealth",
+      "connectorType": "ashby",
+      "companyId": "oakstreethealth"
+    },
+    {
+      "name": "Hims",
+      "connectorType": "greenhouse",
+      "companyId": "hims"
+    },
+    {
+      "name": "Hims",
+      "connectorType": "ashby",
+      "companyId": "hims"
+    },
+    {
+      "name": "Gravie",
+      "connectorType": "greenhouse",
+      "companyId": "gravie"
+    },
+    {
+      "name": "Gravie",
+      "connectorType": "ashby",
+      "companyId": "gravie"
+    },
+    {
+      "name": "Runway ML",
+      "connectorType": "greenhouse",
+      "companyId": "runwayml"
+    },
+    {
+      "name": "Runway ML",
+      "connectorType": "ashby",
+      "companyId": "runwayml"
+    },
+    {
+      "name": "Stability AI",
+      "connectorType": "greenhouse",
+      "companyId": "stabilityai"
+    },
+    {
+      "name": "Stability AI",
+      "connectorType": "ashby",
+      "companyId": "stabilityai"
+    },
+    {
+      "name": "Imbue",
+      "connectorType": "ashby",
+      "companyId": "imbue"
+    },
+    {
+      "name": "Copy.ai",
+      "connectorType": "greenhouse",
+      "companyId": "copyai"
+    },
+    {
+      "name": "Copy.ai",
+      "connectorType": "ashby",
+      "companyId": "copyai"
+    },
+    {
+      "name": "Verkada",
+      "connectorType": "greenhouse",
+      "companyId": "verkada"
+    },
+    {
+      "name": "Verkada",
+      "connectorType": "ashby",
+      "companyId": "verkada"
+    },
+    {
+      "name": "Chainguard",
+      "connectorType": "greenhouse",
+      "companyId": "chainguard"
+    },
+    {
+      "name": "Chainguard",
+      "connectorType": "ashby",
+      "companyId": "chainguard"
+    },
+    {
+      "name": "Wiz",
+      "connectorType": "greenhouse",
+      "companyId": "wiz"
+    },
+    {
+      "name": "Wiz",
+      "connectorType": "ashby",
+      "companyId": "wiz"
+    },
+    {
+      "name": "Snyk",
+      "connectorType": "greenhouse",
+      "companyId": "snyk"
+    },
+    {
+      "name": "Snyk",
+      "connectorType": "ashby",
+      "companyId": "snyk"
+    },
+    {
+      "name": "Moveworks",
+      "connectorType": "greenhouse",
+      "companyId": "moveworks"
+    },
+    {
+      "name": "Moveworks",
+      "connectorType": "ashby",
+      "companyId": "moveworks"
+    },
+    {
+      "name": "Dust",
+      "connectorType": "greenhouse",
+      "companyId": "dust"
+    },
+    {
+      "name": "Dust",
+      "connectorType": "ashby",
+      "companyId": "dust"
+    },
+    {
+      "name": "Vectara",
+      "connectorType": "greenhouse",
+      "companyId": "vectara"
+    },
+    {
+      "name": "Vectara",
+      "connectorType": "ashby",
+      "companyId": "vectara"
+    },
+    {
+      "name": "PlanetScale",
+      "connectorType": "lever",
+      "companyId": "planetscale"
+    },
+    {
+      "name": "Convex",
+      "connectorType": "greenhouse",
+      "companyId": "convex"
+    },
+    {
+      "name": "Convex",
+      "connectorType": "lever",
+      "companyId": "convex"
+    },
+    {
+      "name": "Deepnote",
+      "connectorType": "greenhouse",
+      "companyId": "deepnote"
+    },
+    {
+      "name": "Deepnote",
+      "connectorType": "lever",
+      "companyId": "deepnote"
+    },
+    {
+      "name": "Contentful",
+      "connectorType": "lever",
+      "companyId": "contentful"
+    },
+    {
+      "name": "Anysphere",
+      "connectorType": "greenhouse",
+      "companyId": "anysphere"
+    },
+    {
+      "name": "Anysphere",
+      "connectorType": "lever",
+      "companyId": "anysphere"
+    },
+    {
+      "name": "Weights & Biases",
+      "connectorType": "greenhouse",
+      "companyId": "wandb"
+    },
+    {
+      "name": "Weights & Biases",
+      "connectorType": "lever",
+      "companyId": "wandb"
+    },
+    {
+      "name": "Weights & Biases",
+      "connectorType": "greenhouse",
+      "companyId": "weightsandbiases"
+    },
+    {
+      "name": "Weights & Biases",
+      "connectorType": "lever",
+      "companyId": "weightsandbiases"
+    },
+    {
+      "name": "HeyGen",
+      "connectorType": "lever",
+      "companyId": "heygen"
+    },
+    {
+      "name": "AssemblyAI",
+      "connectorType": "lever",
+      "companyId": "assemblyai"
+    },
+    {
+      "name": "Arize AI",
+      "connectorType": "greenhouse",
+      "companyId": "arize"
+    },
+    {
+      "name": "Arize AI",
+      "connectorType": "lever",
+      "companyId": "arize"
+    },
+    {
+      "name": "Appwrite",
+      "connectorType": "greenhouse",
+      "companyId": "appwrite"
+    },
+    {
+      "name": "Appwrite",
+      "connectorType": "lever",
+      "companyId": "appwrite"
+    },
+    {
+      "name": "Netlify",
+      "connectorType": "greenhouse",
+      "companyId": "netlify"
+    },
+    {
+      "name": "Netlify",
+      "connectorType": "lever",
+      "companyId": "netlify"
+    },
+    {
+      "name": "Spotify",
+      "connectorType": "greenhouse",
+      "companyId": "spotify"
+    },
+    {
+      "name": "Sentiance",
+      "connectorType": "greenhouse",
+      "companyId": "sentiance"
+    },
+    {
+      "name": "Sentiance",
+      "connectorType": "lever",
+      "companyId": "sentiance"
+    },
+    {
+      "name": "1password",
+      "connectorType": "lever",
+      "companyId": "1password"
+    },
+    {
+      "name": "1password",
+      "connectorType": "ashby",
+      "companyId": "1password"
+    },
+    {
+      "name": "Addepar",
+      "connectorType": "lever",
+      "companyId": "addepar"
+    },
+    {
+      "name": "Addepar",
+      "connectorType": "ashby",
+      "companyId": "addepar"
+    },
+    {
+      "name": "Alteryx",
+      "connectorType": "lever",
+      "companyId": "alteryx"
+    },
+    {
+      "name": "Alteryx",
+      "connectorType": "ashby",
+      "companyId": "alteryx"
+    },
+    {
+      "name": "Auth0",
+      "connectorType": "lever",
+      "companyId": "auth0"
+    },
+    {
+      "name": "Auth0",
+      "connectorType": "ashby",
+      "companyId": "auth0"
+    },
+    {
+      "name": "Bamboohr",
+      "connectorType": "lever",
+      "companyId": "bamboohr"
+    },
+    {
+      "name": "Bamboohr",
+      "connectorType": "ashby",
+      "companyId": "bamboohr"
+    },
+    {
+      "name": "Bench",
+      "connectorType": "lever",
+      "companyId": "bench"
+    },
+    {
+      "name": "Bench",
+      "connectorType": "ashby",
+      "companyId": "bench"
+    },
+    {
+      "name": "Betterup",
+      "connectorType": "lever",
+      "companyId": "betterup"
+    },
+    {
+      "name": "Betterup",
+      "connectorType": "ashby",
+      "companyId": "betterup"
+    },
+    {
+      "name": "Bill",
+      "connectorType": "lever",
+      "companyId": "bill"
+    },
+    {
+      "name": "Bill",
+      "connectorType": "ashby",
+      "companyId": "bill"
+    },
+    {
+      "name": "Brightcove",
+      "connectorType": "lever",
+      "companyId": "brightcove"
+    },
+    {
+      "name": "Brightcove",
+      "connectorType": "ashby",
+      "companyId": "brightcove"
+    },
+    {
+      "name": "Circle",
+      "connectorType": "lever",
+      "companyId": "circle"
+    },
+    {
+      "name": "Circle",
+      "connectorType": "ashby",
+      "companyId": "circle"
+    },
+    {
+      "name": "Clarity",
+      "connectorType": "lever",
+      "companyId": "clarity"
+    },
+    {
+      "name": "Clarity",
+      "connectorType": "ashby",
+      "companyId": "clarity"
+    },
+    {
+      "name": "Cloudbees",
+      "connectorType": "lever",
+      "companyId": "cloudbees"
+    },
+    {
+      "name": "Cloudbees",
+      "connectorType": "ashby",
+      "companyId": "cloudbees"
+    },
+    {
+      "name": "Codecov",
+      "connectorType": "lever",
+      "companyId": "codecov"
+    },
+    {
+      "name": "Codecov",
+      "connectorType": "ashby",
+      "companyId": "codecov"
+    },
+    {
+      "name": "Commonroom",
+      "connectorType": "lever",
+      "companyId": "commonroom"
+    },
+    {
+      "name": "Commonroom",
+      "connectorType": "ashby",
+      "companyId": "commonroom"
+    },
+    {
+      "name": "Dataminr",
+      "connectorType": "lever",
+      "companyId": "dataminr"
+    },
+    {
+      "name": "Dataminr",
+      "connectorType": "ashby",
+      "companyId": "dataminr"
+    },
+    {
+      "name": "Dayforce",
+      "connectorType": "lever",
+      "companyId": "dayforce"
+    },
+    {
+      "name": "Dayforce",
+      "connectorType": "ashby",
+      "companyId": "dayforce"
+    },
+    {
+      "name": "Deepwatch",
+      "connectorType": "lever",
+      "companyId": "deepwatch"
+    },
+    {
+      "name": "Deepwatch",
+      "connectorType": "ashby",
+      "companyId": "deepwatch"
+    },
+    {
+      "name": "Demandbase",
+      "connectorType": "lever",
+      "companyId": "demandbase"
+    },
+    {
+      "name": "Demandbase",
+      "connectorType": "ashby",
+      "companyId": "demandbase"
+    },
+    {
+      "name": "Denodo",
+      "connectorType": "lever",
+      "companyId": "denodo"
+    },
+    {
+      "name": "Denodo",
+      "connectorType": "ashby",
+      "companyId": "denodo"
+    },
+    {
+      "name": "Drata",
+      "connectorType": "lever",
+      "companyId": "drata"
+    },
+    {
+      "name": "Drata",
+      "connectorType": "ashby",
+      "companyId": "drata"
+    },
+    {
+      "name": "Electric",
+      "connectorType": "lever",
+      "companyId": "electric"
+    },
+    {
+      "name": "Electric",
+      "connectorType": "ashby",
+      "companyId": "electric"
+    },
+    {
+      "name": "Employ",
+      "connectorType": "lever",
+      "companyId": "employ"
+    },
+    {
+      "name": "Employ",
+      "connectorType": "ashby",
+      "companyId": "employ"
+    },
+    {
+      "name": "Enverus",
+      "connectorType": "lever",
+      "companyId": "enverus"
+    },
+    {
+      "name": "Enverus",
+      "connectorType": "ashby",
+      "companyId": "enverus"
+    },
+    {
+      "name": "Equifax",
+      "connectorType": "lever",
+      "companyId": "equifax"
+    },
+    {
+      "name": "Equifax",
+      "connectorType": "ashby",
+      "companyId": "equifax"
+    },
+    {
+      "name": "Everbridge",
+      "connectorType": "lever",
+      "companyId": "everbridge"
+    },
+    {
+      "name": "Everbridge",
+      "connectorType": "ashby",
+      "companyId": "everbridge"
+    },
+    {
+      "name": "Expensify",
+      "connectorType": "lever",
+      "companyId": "expensify"
+    },
+    {
+      "name": "Expensify",
+      "connectorType": "ashby",
+      "companyId": "expensify"
+    },
+    {
+      "name": "Fabric",
+      "connectorType": "lever",
+      "companyId": "fabric"
+    },
+    {
+      "name": "Fabric",
+      "connectorType": "ashby",
+      "companyId": "fabric"
+    },
+    {
+      "name": "Factorial",
+      "connectorType": "lever",
+      "companyId": "factorial"
+    },
+    {
+      "name": "Factorial",
+      "connectorType": "ashby",
+      "companyId": "factorial"
+    },
+    {
+      "name": "Fanatics",
+      "connectorType": "lever",
+      "companyId": "fanatics"
+    },
+    {
+      "name": "Fanatics",
+      "connectorType": "ashby",
+      "companyId": "fanatics"
+    },
+    {
+      "name": "Fauna",
+      "connectorType": "lever",
+      "companyId": "fauna"
+    },
+    {
+      "name": "Fauna",
+      "connectorType": "ashby",
+      "companyId": "fauna"
+    },
+    {
+      "name": "Flipkart",
+      "connectorType": "lever",
+      "companyId": "flipkart"
+    },
+    {
+      "name": "Flipkart",
+      "connectorType": "ashby",
+      "companyId": "flipkart"
+    },
+    {
+      "name": "Flo",
+      "connectorType": "lever",
+      "companyId": "flo"
+    },
+    {
+      "name": "Flo",
+      "connectorType": "ashby",
+      "companyId": "flo"
+    },
+    {
+      "name": "Forcepoint",
+      "connectorType": "lever",
+      "companyId": "forcepoint"
+    },
+    {
+      "name": "Forcepoint",
+      "connectorType": "ashby",
+      "companyId": "forcepoint"
+    },
+    {
+      "name": "Fortinet",
+      "connectorType": "lever",
+      "companyId": "fortinet"
+    },
+    {
+      "name": "Fortinet",
+      "connectorType": "ashby",
+      "companyId": "fortinet"
+    },
+    {
+      "name": "Frameio",
+      "connectorType": "lever",
+      "companyId": "frameio"
+    },
+    {
+      "name": "Frameio",
+      "connectorType": "ashby",
+      "companyId": "frameio"
+    },
+    {
+      "name": "Freshbooks",
+      "connectorType": "lever",
+      "companyId": "freshbooks"
+    },
+    {
+      "name": "Freshbooks",
+      "connectorType": "ashby",
+      "companyId": "freshbooks"
+    },
+    {
+      "name": "Logmein",
+      "connectorType": "lever",
+      "companyId": "logmein"
+    },
+    {
+      "name": "Logmein",
+      "connectorType": "ashby",
+      "companyId": "logmein"
+    },
+    {
+      "name": "Lucid",
+      "connectorType": "lever",
+      "companyId": "lucid"
+    },
+    {
+      "name": "Lucid",
+      "connectorType": "ashby",
+      "companyId": "lucid"
+    },
+    {
+      "name": "Mercadolibre",
+      "connectorType": "lever",
+      "companyId": "mercadolibre"
+    },
+    {
+      "name": "Mercadolibre",
+      "connectorType": "ashby",
+      "companyId": "mercadolibre"
+    },
+    {
+      "name": "Moov",
+      "connectorType": "lever",
+      "companyId": "moov"
+    },
+    {
+      "name": "Moov",
+      "connectorType": "ashby",
+      "companyId": "moov"
+    },
+    {
+      "name": "Mparticle",
+      "connectorType": "lever",
+      "companyId": "mparticle"
+    },
+    {
+      "name": "Mparticle",
+      "connectorType": "ashby",
+      "companyId": "mparticle"
+    },
+    {
+      "name": "Mx",
+      "connectorType": "lever",
+      "companyId": "mx"
+    },
+    {
+      "name": "Mx",
+      "connectorType": "ashby",
+      "companyId": "mx"
+    },
+    {
+      "name": "Nutshell",
+      "connectorType": "lever",
+      "companyId": "nutshell"
+    },
+    {
+      "name": "Nutshell",
+      "connectorType": "ashby",
+      "companyId": "nutshell"
+    },
+    {
+      "name": "Nutanix",
+      "connectorType": "lever",
+      "companyId": "nutanix"
+    },
+    {
+      "name": "Nutanix",
+      "connectorType": "ashby",
+      "companyId": "nutanix"
+    },
+    {
+      "name": "Omnicell",
+      "connectorType": "lever",
+      "companyId": "omnicell"
+    },
+    {
+      "name": "Omnicell",
+      "connectorType": "ashby",
+      "companyId": "omnicell"
+    },
+    {
+      "name": "On24",
+      "connectorType": "lever",
+      "companyId": "on24"
+    },
+    {
+      "name": "On24",
+      "connectorType": "ashby",
+      "companyId": "on24"
+    },
+    {
+      "name": "Onelogin",
+      "connectorType": "lever",
+      "companyId": "onelogin"
+    },
+    {
+      "name": "Onelogin",
+      "connectorType": "ashby",
+      "companyId": "onelogin"
+    },
+    {
+      "name": "Optimizely",
+      "connectorType": "lever",
+      "companyId": "optimizely"
+    },
+    {
+      "name": "Optimizely",
+      "connectorType": "ashby",
+      "companyId": "optimizely"
+    },
+    {
+      "name": "Paloaltonetworks",
+      "connectorType": "lever",
+      "companyId": "paloaltonetworks"
+    },
+    {
+      "name": "Paloaltonetworks",
+      "connectorType": "ashby",
+      "companyId": "paloaltonetworks"
+    },
+    {
+      "name": "Paylocity",
+      "connectorType": "lever",
+      "companyId": "paylocity"
+    },
+    {
+      "name": "Paylocity",
+      "connectorType": "ashby",
+      "companyId": "paylocity"
+    },
+    {
+      "name": "Teamwork",
+      "connectorType": "lever",
+      "companyId": "teamwork"
+    },
+    {
+      "name": "Teamwork",
+      "connectorType": "ashby",
+      "companyId": "teamwork"
+    },
+    {
+      "name": "Teamviewer",
+      "connectorType": "lever",
+      "companyId": "teamviewer"
+    },
+    {
+      "name": "Teamviewer",
+      "connectorType": "ashby",
+      "companyId": "teamviewer"
+    },
+    {
+      "name": "Toaststack",
+      "connectorType": "lever",
+      "companyId": "toaststack"
+    },
+    {
+      "name": "Toaststack",
+      "connectorType": "ashby",
+      "companyId": "toaststack"
+    },
+    {
+      "name": "Vivid",
+      "connectorType": "lever",
+      "companyId": "vivid"
+    },
+    {
+      "name": "Vivid",
+      "connectorType": "ashby",
+      "companyId": "vivid"
+    },
+    {
+      "name": "Voltage",
+      "connectorType": "lever",
+      "companyId": "voltage"
+    },
+    {
+      "name": "Voltage",
+      "connectorType": "ashby",
+      "companyId": "voltage"
+    },
+    {
+      "name": "Xero",
+      "connectorType": "lever",
+      "companyId": "xero"
+    },
+    {
+      "name": "Xero",
+      "connectorType": "ashby",
+      "companyId": "xero"
+    },
+    {
+      "name": "Younited",
+      "connectorType": "lever",
+      "companyId": "younited"
+    },
+    {
+      "name": "Younited",
+      "connectorType": "ashby",
+      "companyId": "younited"
+    },
+    {
+      "name": "Zoho",
+      "connectorType": "lever",
+      "companyId": "zoho"
+    },
+    {
+      "name": "Zoho",
+      "connectorType": "ashby",
+      "companyId": "zoho"
+    },
+    {
+      "name": "G",
+      "connectorType": "greenhouse",
+      "companyId": "g"
+    },
+    {
+      "name": "G",
+      "connectorType": "ashby",
+      "companyId": "g"
+    },
+    {
+      "name": "Paradox",
+      "connectorType": "greenhouse",
+      "companyId": "paradox"
+    },
+    {
+      "name": "Paradox",
+      "connectorType": "ashby",
+      "companyId": "paradox"
+    },
+    {
+      "name": "Eightfold",
+      "connectorType": "greenhouse",
+      "companyId": "eightfold"
+    },
+    {
+      "name": "Eightfold",
+      "connectorType": "ashby",
+      "companyId": "eightfold"
+    },
+    {
+      "name": "Gem",
+      "connectorType": "greenhouse",
+      "companyId": "gem"
+    },
+    {
+      "name": "Gem",
+      "connectorType": "ashby",
+      "companyId": "gem"
+    },
+    {
+      "name": "Ashbyhq",
+      "connectorType": "greenhouse",
+      "companyId": "ashbyhq"
+    },
+    {
+      "name": "Ashbyhq",
+      "connectorType": "ashby",
+      "companyId": "ashbyhq"
+    },
+    {
+      "name": "Greenhouse",
+      "connectorType": "greenhouse",
+      "companyId": "greenhouse"
+    },
+    {
+      "name": "Greenhouse",
+      "connectorType": "ashby",
+      "companyId": "greenhouse"
+    },
+    {
+      "name": "Workable",
+      "connectorType": "greenhouse",
+      "companyId": "workable"
+    },
+    {
+      "name": "Workable",
+      "connectorType": "ashby",
+      "companyId": "workable"
+    },
+    {
+      "name": "Smartrecruiters",
+      "connectorType": "greenhouse",
+      "companyId": "smartrecruiters"
+    },
+    {
+      "name": "Smartrecruiters",
+      "connectorType": "ashby",
+      "companyId": "smartrecruiters"
+    },
+    {
+      "name": "Icims",
+      "connectorType": "greenhouse",
+      "companyId": "icims"
+    },
+    {
+      "name": "Icims",
+      "connectorType": "ashby",
+      "companyId": "icims"
+    },
+    {
+      "name": "Breezy",
+      "connectorType": "greenhouse",
+      "companyId": "breezy"
+    },
+    {
+      "name": "Breezy",
+      "connectorType": "ashby",
+      "companyId": "breezy"
+    },
+    {
+      "name": "Jazzhr",
+      "connectorType": "greenhouse",
+      "companyId": "jazzhr"
+    },
+    {
+      "name": "Jazzhr",
+      "connectorType": "ashby",
+      "companyId": "jazzhr"
+    },
+    {
+      "name": "Netflix",
+      "connectorType": "greenhouse",
+      "companyId": "netflix"
+    }
+  ]
+}

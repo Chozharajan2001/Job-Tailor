@@ -1,6 +1,9 @@
 import { Request, Response } from "express";
 import { z } from "zod";
-import { pollDueSources } from "../services/source-poller.service.js";
+import {
+  getPollState,
+  startPollDueSources,
+} from "../services/source-poller.service.js";
 import { seedSources, type SeedItem } from "../services/source-seed.service.js";
 
 /**
@@ -31,8 +34,18 @@ export async function pollDueSourcesHandler(
   _req: Request,
   res: Response,
 ): Promise<void> {
-  const summary = await pollDueSources();
-  res.json({ success: true, data: summary });
+  // Async (#21): a full cycle at 200+ sources outlasts HTTP timeouts,
+  // so start the run and answer 202 immediately; the summary lands in
+  // GET /poll-status when it finishes. started=false when one is live.
+  const { started, state } = startPollDueSources();
+  res.status(202).json({ success: true, data: { started, state } });
+}
+
+export async function pollStatusHandler(
+  _req: Request,
+  res: Response,
+): Promise<void> {
+  res.json({ success: true, data: { state: getPollState() } });
 }
 
 export async function seedSourcesHandler(

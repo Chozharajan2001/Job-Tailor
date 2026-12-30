@@ -159,6 +159,73 @@ export async function pollSource(sourceId: string): Promise<PollResult> {
  * query — the collection is small enough (dozens of rows, not millions)
  * that this is simpler than a $expr match.
  */
+export interface PollRunState {
+  running: boolean;
+  startedAt: string | null;
+  finishedAt: string | null;
+  summary: PollSummary | null;
+  lastError: string | null;
+}
+
+let pollState: PollRunState = {
+  running: false,
+  startedAt: null,
+  finishedAt: null,
+  summary: null,
+  lastError: null,
+};
+let currentRun: Promise<PollSummary | null> | null = null;
+
+export function getPollState(): PollRunState {
+  return { ...pollState };
+}
+
+/**
+ * Start a poll cycle without holding the HTTP request open (#21):
+ * at 200+ sources a cycle can run for minutes, longer than proxy
+ * timeouts. Returns started=false when a run is already in flight;
+ * progress/completion is read via getPollState (GET /admin/poll-status).
+ * The run promise never rejects (errors land in lastError).
+ */
+export function startPollDueSources(): {
+  started: boolean;
+  state: PollRunState;
+} {
+  if (currentRun) return { started: false, state: getPollState() };
+  pollState = {
+    running: true,
+    startedAt: new Date().toISOString(),
+    finishedAt: null,
+    summary: null,
+    lastError: null,
+  };
+  currentRun = (async () => {
+    try {
+      const summary = await pollDueSources();
+      pollState = {
+        running: false,
+        startedAt: pollState.startedAt,
+        finishedAt: new Date().toISOString(),
+        summary,
+        lastError: null,
+      };
+      return summary;
+    } catch (err) {
+      pollState = {
+        running: false,
+        startedAt: pollState.startedAt,
+        finishedAt: new Date().toISOString(),
+        summary: null,
+        lastError: err instanceof Error ? err.message : String(err),
+      };
+      return null;
+    } finally {
+      currentRun = null;
+    }
+  })();
+  return { started: true, state: getPollState() };
+}
+
 export async function pollDueSources(): Promise<PollSummary> {
   const now = Date.now();
   const sources = await SourceRegistry.find({

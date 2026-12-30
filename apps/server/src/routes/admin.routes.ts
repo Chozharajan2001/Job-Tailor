@@ -3,6 +3,7 @@ import rateLimit from "express-rate-limit";
 import { requireAdminKey } from "../middleware/admin-auth.js";
 import {
   pollDueSourcesHandler,
+  pollStatusHandler,
   seedSourcesHandler,
 } from "../controllers/admin.controller.js";
 
@@ -33,6 +34,7 @@ router.use(adminLimiter);
 router.use(requireAdminKey);
 
 router.post("/poll-due-sources", pollDueSourcesHandler);
+router.get("/poll-status", pollStatusHandler);
 router.post("/seed-sources", seedSourcesHandler);
 
 export default router;
