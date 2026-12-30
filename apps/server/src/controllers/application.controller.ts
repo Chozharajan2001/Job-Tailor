@@ -2,6 +2,10 @@ import { Request, Response } from "express";
 import { Application, IApplication } from "../models/Application.model.js";
 import { Job } from "../models/Job.model.js";
 import { Resume } from "../models/Resume.model.js";
+import { Profile } from "../models/Profile.model.js";
+import { User } from "../models/User.model.js";
+import { generateCoverLetter as generateCoverLetterText } from "../services/cover-letter.service.js";
+import { generateCoverLetterPDF } from "../services/pdf-generator.service.js";
 
 /**
  * POST /api/v1/applications — Create a new job application (link job + resume).
@@ -370,14 +374,12 @@ export async function addReminder(req: Request, res: Response): Promise<void> {
     return;
   }
 
-  res
-    .status(201)
-    .json({
-      success: true,
-      data: {
-        reminder: application.reminders[application.reminders.length - 1],
-      },
-    });
+  res.status(201).json({
+    success: true,
+    data: {
+      reminder: application.reminders[application.reminders.length - 1],
+    },
+  });
 }
 
 /**
@@ -559,4 +561,198 @@ export async function completeReminder(
   await application.save();
 
   res.json({ success: true, data: { application: application.toObject() } });
+}
+
+/**
+ * POST /api/v1/applications/:id/cover-letter - Generate a tailored cover
+ * letter from the master profile + the job's parsed JD (#5). Truth-bounded:
+ * the service only claims facts present in the profile and falls back to a
+ * deterministic profile-based letter when the AI provider fails.
+ */
+export async function generateCoverLetterForApplication(
+  req: Request,
+  res: Response,
+): Promise<void> {
+  const userId = req.user!.userId;
+
+  const application = await Application.findOne({
+    _id: req.params.id,
+    userId,
+  }).exec();
+  if (!application) {
+    res.status(404).json({
+      success: false,
+      error: {
+        code: "APPLICATION_NOT_FOUND",
+        message: "Application not found.",
+      },
+    });
+    return;
+  }
+
+  const job = await Job.findOne({ _id: application.jobId, userId })
+    .lean()
+    .exec();
+  if (!job) {
+    res.status(404).json({
+      success: false,
+      error: { code: "JOB_NOT_FOUND", message: "Job not found." },
+    });
+    return;
+  }
+
+  if (!job.parsedJD) {
+    res.status(400).json({
+      success: false,
+      error: {
+        code: "JD_NOT_PARSED",
+        message:
+          "Job JD has not been parsed yet. Call POST /jobs/:id/parse first.",
+      },
+    });
+    return;
+  }
+
+  const profile = await Profile.findOne({ userId }).lean().exec();
+  if (!profile) {
+    res.status(404).json({
+      success: false,
+      error: {
+        code: "PROFILE_NOT_FOUND",
+        message: "Master profile not found. Create your profile first.",
+      },
+    });
+    return;
+  }
+
+  const user = await User.findById(userId)
+    .select("firstName lastName")
+    .lean()
+    .exec();
+  const candidateName =
+    [user?.firstName, user?.lastName].filter(Boolean).join(" ") || undefined;
+
+  const coverLetter = await generateCoverLetterText(
+    profile as never,
+    job.parsedJD,
+    { companyName: job.companyName, jobTitle: job.jobTitle, candidateName },
+  );
+  application.coverLetter = coverLetter;
+  await application.save();
+
+  const populatedApplication = await Application.findById(application._id)
+    .populate("jobId", "companyName jobTitle location workType")
+    .populate("resumeId", "versionLabel atsScore pdfUrl templateId")
+    .lean()
+    .exec();
+
+  res
+    .status(201)
+    .json({ success: true, data: { application: populatedApplication } });
+}
+
+/**
+ * PUT /api/v1/applications/:id/cover-letter - Save inline edits to the
+ * stored cover letter (#5).
+ */
+export async function updateCoverLetter(
+  req: Request,
+  res: Response,
+): Promise<void> {
+  const userId = req.user!.userId;
+
+  const application = await Application.findOne({
+    _id: req.params.id,
+    userId,
+  }).exec();
+  if (!application) {
+    res.status(404).json({
+      success: false,
+      error: {
+        code: "APPLICATION_NOT_FOUND",
+        message: "Application not found.",
+      },
+    });
+    return;
+  }
+
+  application.coverLetter = req.body.coverLetter;
+  await application.save();
+
+  res.json({ success: true, data: { application } });
+}
+
+/**
+ * POST /api/v1/applications/:id/cover-letter/pdf - Export the stored cover
+ * letter as PDF through the #4 template engine (linked resume's template,
+ * classic by default).
+ */
+export async function downloadCoverLetterPDF(
+  req: Request,
+  res: Response,
+): Promise<void> {
+  const userId = req.user!.userId;
+
+  const application = await Application.findOne({ _id: req.params.id, userId })
+    .lean()
+    .exec();
+  if (!application) {
+    res.status(404).json({
+      success: false,
+      error: {
+        code: "APPLICATION_NOT_FOUND",
+        message: "Application not found.",
+      },
+    });
+    return;
+  }
+
+  if (!application.coverLetter?.trim()) {
+    res.status(400).json({
+      success: false,
+      error: {
+        code: "COVER_LETTER_NOT_FOUND",
+        message: "Generate a cover letter first.",
+      },
+    });
+    return;
+  }
+
+  try {
+    const job = await Job.findOne({ _id: application.jobId, userId })
+      .select("companyName jobTitle")
+      .lean()
+      .exec();
+    let templateId: string | undefined;
+    if (application.resumeId) {
+      const resume = await Resume.findOne({ _id: application.resumeId, userId })
+        .select("templateId")
+        .lean()
+        .exec();
+      templateId = resume?.templateId;
+    }
+    const uploadLabel = `${job?.companyName || "Company"}_Cover_Letter`.replace(
+      /\s+/g,
+      "_",
+    );
+    const { pdfUrl } = await generateCoverLetterPDF(
+      application.coverLetter,
+      templateId,
+      { companyName: job?.companyName, jobTitle: job?.jobTitle },
+      uploadLabel,
+    );
+    res.json({
+      success: true,
+      data: { pdfUrl, applicationId: application._id },
+    });
+  } catch (error) {
+    console.error("Cover letter PDF generation failed:", error);
+    res.status(500).json({
+      success: false,
+      error: {
+        code: "PDF_GENERATION_FAILED",
+        message: "PDF generation failed. Try again.",
+      },
+    });
+  }
 }

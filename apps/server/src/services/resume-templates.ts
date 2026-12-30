@@ -100,6 +100,9 @@ const BASE_CSS = `
   .score-row { list-style: none; padding: 0; display: flex; gap: 16pt; font-size: 9pt; margin-bottom: 12pt; }
   .masthead { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6pt; }
   .generated { font-size: 8.5pt; }
+  .letter-meta { font-size: 10.5pt; margin-bottom: 10pt; }
+  .letter-body { margin-top: 6pt; }
+  .letter-body p { margin-bottom: 10pt; line-height: 1.6; }
 `;
 
 const TEMPLATE_CSS: Record<ResumeTemplateId, string> = {
@@ -219,6 +222,59 @@ ${scoreHTML(resume)}
 ${experience ? "<h2>Experience</h2>" + experience : ""}
 
 ${projects ? "<h2>Projects</h2>" + projects : ""}
+
+</body>
+</html>`;
+}
+
+export interface CoverLetterRenderMeta {
+  companyName?: string;
+  jobTitle?: string;
+}
+
+/**
+ * Render a cover letter (#5) through the same template CSS family as
+ * resumes (#4): identical typography/spacing per template, letter-shaped
+ * body (paragraphs in dressing order). All letter text is escaped.
+ */
+export function buildCoverLetterHTML(
+  letter: string,
+  templateId: unknown,
+  meta: CoverLetterRenderMeta = {},
+): string {
+  const id = resolveResumeTemplateId(templateId);
+  const title = meta.jobTitle?.trim();
+  const company = meta.companyName?.trim();
+  const metaText =
+    title && company ? `${title} at ${company}` : title || company || "";
+  const paragraphs = (letter || "")
+    .split(/\n{2,}/)
+    .map((p) => p.trim())
+    .filter(Boolean)
+    .map((p) => `<p>${escapeHtml(p).replace(/\n/g, "<br/>")}</p>`)
+    .join("\n");
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Cover Letter</title>
+<style>
+${BASE_CSS}
+${TEMPLATE_CSS[id]}
+</style>
+</head>
+<body class="template-${id}" data-template="${id}">
+
+<div class="masthead">
+  <h1>Cover Letter</h1>
+  <span class="generated">Generated: ${new Date().toLocaleDateString()}</span>
+</div>
+
+${metaText ? `<p class="letter-meta">${escapeHtml(metaText)}</p>` : ""}
+
+<div class="letter-body">
+${paragraphs}
+</div>
 
 </body>
 </html>`;

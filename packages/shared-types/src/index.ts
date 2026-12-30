@@ -317,6 +317,7 @@ export interface IApplication {
   timelineEvents: ITimelineEvent[];
   reminders: IReminder[];
   callbackReceived: boolean;
+  coverLetter?: string;
   rejectedReason?: string;
   createdAt: Date;
   updatedAt: Date;

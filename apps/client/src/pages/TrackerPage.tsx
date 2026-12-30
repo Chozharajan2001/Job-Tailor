@@ -5,6 +5,7 @@ import { Download, FileText, Plus, GripVertical } from "lucide-react";
 import CreateApplicationModal from "../components/CreateApplicationModal";
 import ConfirmDialog from "../components/ConfirmDialog";
 import { Modal } from "../components/ui/Modal";
+import CoverLetterSection from "../components/tracker/CoverLetterSection";
 import { StatusMenu } from "../components/tracker/StatusMenu";
 import {
   DndContext,
@@ -34,6 +35,7 @@ interface IApplication {
   callbackReceived: boolean;
   rejectedReason?: string;
   offerAmount?: string;
+  coverLetter?: string;
   reminders: Array<{
     _id: string;
     message: string;
@@ -197,6 +199,7 @@ export default function TrackerPage() {
       callbackReceived?: boolean;
       rejectedReason?: string;
       offerAmount?: string;
+      coverLetter?: string;
     }) => api.patch(`/applications/${appId}/outcome`, fields),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["applications"] });
@@ -587,6 +590,7 @@ function ApplicationDetailModal({
     callbackReceived?: boolean;
     rejectedReason?: string;
     offerAmount?: string;
+    coverLetter?: string;
   }) => void;
   onCompleteReminder: (rid: string) => void;
   onDownloadPDF?: () => void;
@@ -596,7 +600,7 @@ function ApplicationDetailModal({
 }) {
   const [noteText, setNoteText] = useState("");
   const [activeTab, setActiveTab] = useState<
-    "details" | "timeline" | "notes" | "outcomes"
+    "details" | "timeline" | "notes" | "outcomes" | "cover"
   >("details");
   const [rejectionText, setRejectionText] = useState(
     application.rejectedReason || "",
@@ -675,6 +679,7 @@ function ApplicationDetailModal({
             label: `Timeline (${application.timelineEvents?.length || 0})`,
           },
           { key: "notes", label: "+ Note" },
+          { key: "cover", label: "Cover Letter" },
           { key: "outcomes", label: "🏁 Outcomes" },
         ].map((tab) => (
           <button
@@ -789,6 +794,12 @@ function ApplicationDetailModal({
           </div>
         )}
 
+        {activeTab === "cover" && (
+          <CoverLetterSection
+            applicationId={application._id}
+            initialCoverLetter={application.coverLetter}
+          />
+        )}
         {activeTab === "outcomes" && (
           <div className="space-y-5">
             {/* Callback received */}

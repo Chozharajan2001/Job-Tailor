@@ -1,10 +1,15 @@
-import mongoose, { Schema, Types, Document } from 'mongoose';
+import mongoose, { Schema, Types, Document } from "mongoose";
 
 export interface ITimelineEvent {
   event: string;
   description: string;
   eventDate: Date;
-  type: 'status_change' | 'note' | 'reminder' | 'follow_up' | 'interview_schedule';
+  type:
+    | "status_change"
+    | "note"
+    | "reminder"
+    | "follow_up"
+    | "interview_schedule";
 }
 
 export interface IReminder {
@@ -19,13 +24,21 @@ export interface IApplication extends Document {
   userId: Types.ObjectId;
   jobId: Types.ObjectId;
   resumeId: Types.ObjectId;
-  status: 'saved' | 'applied' | 'screening' | 'interview' | 'offer' | 'rejected' | 'withdrawn';
+  status:
+    | "saved"
+    | "applied"
+    | "screening"
+    | "interview"
+    | "offer"
+    | "rejected"
+    | "withdrawn";
   previousStatus: string[];
   timelineEvents: ITimelineEvent[];
   reminders: IReminder[];
   callbackReceived: boolean;
   rejectedReason?: string;
   offerAmount?: string;
+  coverLetter?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -37,11 +50,17 @@ const timelineEventSchema = new Schema<ITimelineEvent>(
     eventDate: { type: Date, default: Date.now },
     type: {
       type: String,
-      enum: ['status_change', 'note', 'reminder', 'follow_up', 'interview_schedule'],
-      default: 'note',
+      enum: [
+        "status_change",
+        "note",
+        "reminder",
+        "follow_up",
+        "interview_schedule",
+      ],
+      default: "note",
     },
   },
-  { _id: true }
+  { _id: true },
 );
 
 const reminderSchema = new Schema<IReminder>(
@@ -51,20 +70,33 @@ const reminderSchema = new Schema<IReminder>(
     isCompleted: { type: Boolean, default: false },
     completedAt: Date,
   },
-  { _id: true }
+  { _id: true },
 );
 
 const applicationSchema = new Schema<IApplication>(
   {
-    userId: { type: Schema.Types.ObjectId, ref: 'User', required: true }, // index: true removed - compound index below covers this
-    jobId: { type: Schema.Types.ObjectId, ref: 'Job', required: true, index: true },
-    resumeId: { type: Schema.Types.ObjectId, ref: 'Resume', index: true },
+    userId: { type: Schema.Types.ObjectId, ref: "User", required: true }, // index: true removed - compound index below covers this
+    jobId: {
+      type: Schema.Types.ObjectId,
+      ref: "Job",
+      required: true,
+      index: true,
+    },
+    resumeId: { type: Schema.Types.ObjectId, ref: "Resume", index: true },
 
     // Pipeline
     status: {
       type: String,
-      enum: ['saved', 'applied', 'screening', 'interview', 'offer', 'rejected', 'withdrawn'],
-      default: 'saved',
+      enum: [
+        "saved",
+        "applied",
+        "screening",
+        "interview",
+        "offer",
+        "rejected",
+        "withdrawn",
+      ],
+      default: "saved",
       index: true,
     },
     previousStatus: [{ type: String }],
@@ -77,14 +109,18 @@ const applicationSchema = new Schema<IApplication>(
     callbackReceived: { type: Boolean, default: false },
     rejectedReason: String,
     offerAmount: String,
+    coverLetter: { type: String, default: "" },
   },
   {
     timestamps: true,
-  }
+  },
 );
 
 // Compound indexes for efficient queries
 applicationSchema.index({ userId: 1, status: 1 });
 applicationSchema.index({ userId: 1, jobId: 1 }, { unique: true });
 
-export const Application = mongoose.model<IApplication>('Application', applicationSchema);
+export const Application = mongoose.model<IApplication>(
+  "Application",
+  applicationSchema,
+);

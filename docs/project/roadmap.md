@@ -34,7 +34,7 @@ sprint order in **Execution Order**, carry the actual priority.
 | 2    | MUST      | ✅ Chrome Extension — code complete (2 sub-items open)         | 15–20 h |
 | 3    | MUST      | ✅ ATS Scoring upgrade (60% → 85%)                             | 8–12 h  |
 | 4    | IMPORTANT | Resume template library - DONE 2026-12-30                      | 6 h     |
-| 5    | IMPORTANT | Cover letter generator                                         | 4 h     |
+| 5    | IMPORTANT | Cover letter generator - DONE 2026-12-30                       | 4 h     |
 | 16   | IMPORTANT | ✅ Ghost-listing detection and tagging (shipped 2026-09-30)    | 5–7 h   |
 | 17   | IMPORTANT | Design-preserving DOCX tailoring (extends #4/#8)               | 20-28 h |
 | 18   | IMPORTANT | Tailoring review UX: per-line accept/dismiss + one-click fixes | 12-16 h |
@@ -177,13 +177,13 @@ _Nothing is broken without these, but every serious competitor has them._
 
 ---
 
-## 5. Cover Letter Generator (4 h)
+## 5. Cover Letter Generator (4 h) - DONE (2026-12-30)
 
 **Why:** the cheapest big win in the whole plan. Reuses the JD parse + tailoring engine + LLM stack that already exist — no new infrastructure. Teal, Jobscan, and AIHawk all monetize this.
 
-- [ ] `POST /applications/:id/cover-letter` — profile + parsedJD → tailored letter, truth-bounded (no fabricated claims, same rule as summary rewrite)
-- [ ] Store on Application, editable inline
-- [ ] Export as PDF via the template engine from #4
+- [x] `POST /applications/:id/cover-letter` - profile + parsedJD -> tailored letter, truth-bounded (structured AI output Zod-validated; deterministic profile-only fallback on provider failure; 404 ownership / 400 JD-not-parsed guards)
+- [x] Stored on Application (`coverLetter` field), editable inline (Tracker detail modal Cover Letter tab: generate / edit / save)
+- [x] Exported as PDF via the template engine from #4 (linked resume stored template; `POST /applications/:id/cover-letter/pdf`)
 
 ---
 
