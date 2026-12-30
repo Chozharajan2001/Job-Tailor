@@ -6,10 +6,20 @@ Setup lives in [README.md](README.md); required env vars in
 
 ## Workflow
 
-Single-branch repo: work lands on `master` via Conventional Commits, gated
-by CI (gitleaks -> typecheck -> lint -> build -> test -> server coverage).
-If multiple contributors start, adopt `develop` + `feature/*|fix/*|chore/*`
-branches - CI already triggers on PRs, no workflow change needed.
+**Branching is mandatory.** Never commit directly to `master` (the mainline;
+Vercel/Render deploy from it). Workflow for every change:
+
+1. `git checkout master && git pull` - start from the latest mainline.
+2. `git checkout -b feat/<slug>` (or `fix/`, `docs/`, `chore/`, `refactor/`).
+3. Develop on the branch with Conventional Commits; keep it focused.
+4. When - and only when - the branch is completely fine (typecheck, lint
+   and tests green, working tree clean), merge it back:
+   `git checkout master && git merge --no-ff <branch>`, re-verify gates on
+   `master`, then `git delete` the branch (`git branch -d <branch>`).
+
+CI gates every push to `master` too (gitleaks -> typecheck -> lint -> build
+-> test -> server coverage), but local branch gates come first - a red
+branch never merges.
 
 ```bash
 feat: add JD parsing endpoint           # types: feat fix docs refactor

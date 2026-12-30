@@ -89,7 +89,13 @@ cached output, and full fan-out can OOM (exit 134 is infra, not a failure).
 
 Conventional Commits, enforced by commitlint + Husky:
 `feat|fix|docs|refactor|style|test|chore(scope): summary` (body <= 100 cols).
-Single `master` branch, direct conventional commits (see CONTRIBUTING.md).
+**Branching is mandatory (2026-12-30):** never commit directly to `master`
+(the repo's mainline; Vercel/Render deploy from it). Every change starts on
+a branch `feat/<slug> | fix/<slug> | docs/<slug> | chore/<slug> |
+refactor/<slug>` cut from latest `master`, is completed and gated there
+(typecheck + lint + tests green, tree clean), and only then merges back
+into `master` (`git merge --no-ff`, verify on master, delete the branch).
+No merge of a half-finished branch - "completely fine" means gates green.
 
 ## Docs discipline
 
