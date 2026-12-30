@@ -44,6 +44,21 @@ describe("copilot field mapper (#14)", () => {
     ).toBe("summary");
   });
 
+  it("date of birth is a fillable kind (owner decision 2026-12-30)", () => {
+    expect(classifyField(field({ label: "Date of birth" }))).toBe(
+      "dateOfBirth",
+    );
+    expect(classifyField(field({ label: "DOB" }))).toBe("dateOfBirth");
+    expect(classifyField(field({ label: "Birth date", type: "date" }))).toBe(
+      "dateOfBirth",
+    );
+    expect(isNeverFillKind("dateOfBirth")).toBe(false);
+    expect(valueForKind("dateOfBirth", { dateOfBirth: "1990-05-17" })).toBe(
+      "1990-05-17",
+    );
+    expect(valueForKind("dateOfBirth", {})).toBeNull();
+  });
+
   it("autocomplete attributes win over vague labels", () => {
     expect(
       classifyField(field({ label: "Contact", autocomplete: "email" })),
@@ -59,7 +74,6 @@ describe("copilot field mapper (#14)", () => {
   it("denylist-class labels are sensitive, never mappable", () => {
     for (const label of [
       "Social Security Number",
-      "Date of birth",
       "Salary expectation",
       "Passport number",
       "Bank account number",

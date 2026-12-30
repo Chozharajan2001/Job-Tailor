@@ -1,18 +1,25 @@
-import mongoose, { Schema, Document, Types } from 'mongoose';
+import mongoose, { Schema, Document, Types } from "mongoose";
 
 export interface ISkill {
   _id?: Types.ObjectId;
   name: string;
-  category: 'frontend' | 'backend' | 'devops' | 'ai' | 'mobile' | 'database' | 'other';
+  category:
+    | "frontend"
+    | "backend"
+    | "devops"
+    | "ai"
+    | "mobile"
+    | "database"
+    | "other";
   yearsOfExperience: number;
-  proficiency: 'beginner' | 'intermediate' | 'advanced' | 'expert';
+  proficiency: "beginner" | "intermediate" | "advanced" | "expert";
   isHighlighted: boolean;
 }
 
 export interface IBullet {
   id: string;
   text: string;
-  tags: ('frontend' | 'backend' | 'devops' | 'ai' | 'testing' | 'leadership')[];
+  tags: ("frontend" | "backend" | "devops" | "ai" | "testing" | "leadership")[];
   usedInResumes: number;
 }
 
@@ -33,7 +40,7 @@ export interface IProjectItem {
   name: string;
   description: string;
   techStack: string[];
-  tags: ('frontend' | 'backend' | 'devops' | 'ai' | 'mobile')[];
+  tags: ("frontend" | "backend" | "devops" | "ai" | "mobile")[];
   link?: string;
   github?: string;
   startDate: string;
@@ -75,6 +82,8 @@ export interface IProfile extends Document {
   education: IEducationItem[];
   certifications: ICertificationItem[];
   links: ILinks;
+  /** Optional DOB (YYYY-MM-DD) for copilot autofill only; never rendered on resumes. Owner decision 2026-12-30: DOB is fillable/learnable, unlike other sensitive fields. */
+  dateOfBirth?: string;
   customSections: Array<{ title: string; content: string }>;
   createdAt: Date;
   updatedAt: Date;
@@ -83,22 +92,43 @@ export interface IProfile extends Document {
 const skillSchema = new Schema<ISkill>(
   {
     name: { type: String, required: true, trim: true },
-    category: { type: String, enum: ['frontend', 'backend', 'devops', 'ai', 'mobile', 'database', 'other'], required: true },
+    category: {
+      type: String,
+      enum: [
+        "frontend",
+        "backend",
+        "devops",
+        "ai",
+        "mobile",
+        "database",
+        "other",
+      ],
+      required: true,
+    },
     yearsOfExperience: { type: Number, required: true, min: 0, max: 50 },
-    proficiency: { type: String, enum: ['beginner', 'intermediate', 'advanced', 'expert'], required: true },
+    proficiency: {
+      type: String,
+      enum: ["beginner", "intermediate", "advanced", "expert"],
+      required: true,
+    },
     isHighlighted: { type: Boolean, default: false },
   },
-  { _id: true }
+  { _id: true },
 );
 
 const bulletSchema = new Schema<IBullet>(
   {
     id: { type: String, required: true },
     text: { type: String, required: true, trim: true },
-    tags: [{ type: String, enum: ['frontend', 'backend', 'devops', 'ai', 'testing', 'leadership'] }],
+    tags: [
+      {
+        type: String,
+        enum: ["frontend", "backend", "devops", "ai", "testing", "leadership"],
+      },
+    ],
     usedInResumes: { type: Number, default: 0 },
   },
-  { _id: false }
+  { _id: false },
 );
 
 const experienceSchema = new Schema<IExperienceBlock>(
@@ -112,7 +142,7 @@ const experienceSchema = new Schema<IExperienceBlock>(
     description: { type: String, trim: true },
     bullets: [bulletSchema],
   },
-  { timestamps: false }
+  { timestamps: false },
 );
 
 const projectSchema = new Schema<IProjectItem>(
@@ -120,14 +150,16 @@ const projectSchema = new Schema<IProjectItem>(
     name: { type: String, required: true, trim: true },
     description: { type: String, required: true, trim: true },
     techStack: [{ type: String }],
-    tags: [{ type: String, enum: ['frontend', 'backend', 'devops', 'ai', 'mobile'] }],
+    tags: [
+      { type: String, enum: ["frontend", "backend", "devops", "ai", "mobile"] },
+    ],
     link: { type: String },
     github: { type: String },
     startDate: { type: String, required: true },
     endDate: { type: String },
     highlights: [{ type: String, trim: true }],
   },
-  { timestamps: false }
+  { timestamps: false },
 );
 
 const educationSchema = new Schema<IEducationItem>(
@@ -139,7 +171,7 @@ const educationSchema = new Schema<IEducationItem>(
     endYear: { type: Number, min: 1980, max: 2035 },
     gpa: { type: String },
   },
-  { timestamps: false }
+  { timestamps: false },
 );
 
 const certificationSchema = new Schema<ICertificationItem>(
@@ -149,13 +181,18 @@ const certificationSchema = new Schema<ICertificationItem>(
     date: { type: String, required: true },
     credentialUrl: { type: String },
   },
-  { timestamps: false }
+  { timestamps: false },
 );
 
 const profileSchema = new Schema<IProfile>(
   {
-    userId: { type: Schema.Types.ObjectId, ref: 'User', required: true, unique: true },
-    summary: { type: String, default: '', maxlength: 500 },
+    userId: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+      unique: true,
+    },
+    summary: { type: String, default: "", maxlength: 500 },
     skills: [skillSchema],
     experience: [experienceSchema],
     projects: [projectSchema],
@@ -167,6 +204,7 @@ const profileSchema = new Schema<IProfile>(
       portfolio: String,
       website: String,
     },
+    dateOfBirth: { type: String, match: /^\d{4}-\d{2}-\d{2}$/ },
     customSections: [
       {
         title: { type: String, required: true },
@@ -176,10 +214,10 @@ const profileSchema = new Schema<IProfile>(
   },
   {
     timestamps: true,
-  }
+  },
 );
 
 // Index for fast user lookup - REMOVED: userId already has unique: true which creates an index automatically
 // profileSchema.index({ userId: 1 }); // Duplicate index removed
 
-export const Profile = mongoose.model<IProfile>('Profile', profileSchema);
+export const Profile = mongoose.model<IProfile>("Profile", profileSchema);

@@ -153,6 +153,7 @@ export interface IProfile {
   education: IEducation[];
   certifications: ICertification[];
   links: IProfileLinks;
+  dateOfBirth?: string;
   createdAt: Date;
   updatedAt: Date;
 }

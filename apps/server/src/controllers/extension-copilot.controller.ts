@@ -40,6 +40,7 @@ export interface AutofillProfile {
   phone: null;
   location: null;
   headline: string | null;
+  dateOfBirth: string | null;
   linkedinUrl: string | null;
   githubUrl: string | null;
   portfolioUrl: string | null;
@@ -51,7 +52,10 @@ export interface AutofillProfile {
 /** Flatten User + master Profile into the copilot's field payload. */
 export function flattenAutofillProfile(
   user: Pick<IUser, "firstName" | "lastName" | "email">,
-  profile: Pick<IProfile, "summary" | "skills" | "experience" | "links"> | null,
+  profile: Pick<
+    IProfile,
+    "summary" | "skills" | "experience" | "links" | "dateOfBirth"
+  > | null,
 ): AutofillProfile {
   const currentExperience = (profile?.experience ?? []).find(
     (e) => e.isCurrentRole,
@@ -67,6 +71,7 @@ export function flattenAutofillProfile(
     phone: null,
     location: null,
     headline,
+    dateOfBirth: profile?.dateOfBirth ?? null,
     linkedinUrl: profile?.links?.linkedin ?? null,
     githubUrl: profile?.links?.github ?? null,
     portfolioUrl: profile?.links?.portfolio ?? null,

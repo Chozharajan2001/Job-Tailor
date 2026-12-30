@@ -110,7 +110,7 @@ async function render(): Promise<void> {
     button("Check edits to filled fields", () => void checkEdits(setStatus)),
     el(
       "div",
-      "Fields you edited after filling can be remembered for next time — only when you click Remember.",
+      "Fields you edited after filling — plus fields the copilot could not fill that you completed yourself — can be remembered for next time (sensitive fields are never stored) — only when you click Remember.",
       "muted",
     ),
   );

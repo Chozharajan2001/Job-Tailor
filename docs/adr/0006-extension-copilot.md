@@ -42,11 +42,15 @@ structural markers, and page JS is never executed.
    AI answer, tailored-resume PDF, learn writes, audit events).
    The queue runner lives in the worker (storage-backed state).
 5. **Nothing sensitive is filled or learned.** Filler classification
-   skips denylist-class fields (gov IDs, bank, passport, DOB,
+   skips denylist-class fields (gov IDs, bank, passport,
    salary) and no-data fields (phone/location are not stored in the
    profile — flagged, never invented). Learn-on-correction writes go
    through the vault's server-side denylist. AI answers refuse
    denylist-class questions outright.
+   Amended 2026-12-30 (owner decision, same day as acceptance): date of
+   birth is exempt from the denylist — fillable from the profile's
+   optional `dateOfBirth` and learnable like other non-sensitive
+   answers. All other denylist classes remain hard-blocked.
 6. **Verification sequencing.** Per the owner's code-first decision
    (2026-12-30), #14 ships with fixture/hermetic tests; the live
    real-DOM pass per platform is deferred to the manual testing

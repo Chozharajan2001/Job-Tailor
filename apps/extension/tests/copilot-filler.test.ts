@@ -62,6 +62,17 @@ describe("copilot filler (#14)", () => {
     expect(report.openQuestions).toEqual([
       expect.objectContaining({ label: "Why do you want to join?" }),
     ]);
+    // Unfilled-but-learnable: phone (no-data) + unknown textarea are
+    // offered for learn-from-user; sensitive SSN is NOT learnable.
+    expect(report.unfilledLearnable).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ kind: "phone" }),
+        expect.objectContaining({ label: "Why do you want to join?" }),
+      ]),
+    );
+    expect(report.unfilledLearnable.some((u) => u.kind === "sensitive")).toBe(
+      false,
+    );
     expect(report.filled.map((f) => f.kind)).toEqual(
       expect.arrayContaining(["firstName", "email", "linkedin"]),
     );
@@ -116,6 +127,39 @@ describe("copilot filler (#14)", () => {
     expect(input.files?.length).toBe(1);
     expect(input.files?.[0].name).toBe("Ada_Resume.pdf");
     expect(input.files?.[0].type).toBe("application/pdf");
+  });
+
+  it("fills date-of-birth fields (date + text inputs) from the profile", () => {
+    document.body.innerHTML = `
+      <form>
+        <label>Date of birth <input id="dobDate" name="dob" type="date"></label>
+        <label>Date of Birth <input id="dobText" name="dateOfBirth" type="text"></label>
+      </form>`;
+    const report = fillFromProfile(document, { dateOfBirth: "1990-05-17" });
+    expect((document.getElementById("dobDate") as HTMLInputElement).value).toBe(
+      "1990-05-17",
+    );
+    expect((document.getElementById("dobText") as HTMLInputElement).value).toBe(
+      "1990-05-17",
+    );
+    expect(report.filled.map((f) => f.kind)).toEqual(
+      expect.arrayContaining(["dateOfBirth", "dateOfBirth"]),
+    );
+  });
+
+  it("DOB without a profile value becomes an open (vault/AI) question, not a silent skip", () => {
+    document.body.innerHTML = `
+      <form>
+        <label>Date of birth <input id="dobDate" name="dob" type="date"></label>
+      </form>`;
+    const report = fillFromProfile(document, {});
+    expect(report.openQuestions).toEqual([
+      expect.objectContaining({ label: "Date of birth" }),
+    ]);
+    expect(report.unfilledLearnable).toEqual([
+      expect.objectContaining({ kind: "dateOfBirth" }),
+    ]);
+    expect(report.skipped.some((s) => s.kind === "sensitive")).toBe(false);
   });
 
   it("attach returns false when the page has no file input", () => {

@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import ProfileUploadModal from "../components/ProfileUploadModal";
 import GoogleImportButton from "../components/GoogleImportButton";
+import DateOfBirthField from "../components/profile/DateOfBirthField";
 
 // ─── Types ────────────────────────────────────────────────────
 interface ISkill {
@@ -95,6 +96,7 @@ interface IProfile {
   education: IEducation[];
   certifications: ICertification[];
   links: ILinks;
+  dateOfBirth?: string;
 }
 
 const SKILL_CATEGORIES = [
@@ -174,6 +176,22 @@ export default function ProfilePage() {
       api.put<{ profile: IProfile }>("/profile", updates),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.profile.current() });
+    },
+  });
+
+  const updateDobMutation = useMutation({
+    mutationFn: (dateOfBirth: string) =>
+      api.put<{ profile: IProfile }>("/profile", { dateOfBirth }),
+    onMutate: () => {
+      setSummarySaveStatus("saving");
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.profile.current() });
+      setSummarySaveStatus("saved");
+      setTimeout(() => setSummarySaveStatus("idle"), 3000);
+    },
+    onError: () => {
+      setSummarySaveStatus("error");
     },
   });
 
@@ -453,6 +471,11 @@ export default function ProfilePage() {
             }
           }}
           className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none resize-none transition-colors"
+        />
+        <DateOfBirthField
+          initialValue={profile.dateOfBirth}
+          saving={updateDobMutation.isPending}
+          onSave={(dateOfBirth) => updateDobMutation.mutate(dateOfBirth)}
         />
       </section>
 

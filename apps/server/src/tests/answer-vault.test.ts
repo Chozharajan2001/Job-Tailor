@@ -149,7 +149,6 @@ describe("answer vault API (#19)", () => {
     const app = makeApp(denyUser);
     for (const question of [
       "What is your salary expectation?",
-      "What is your date of birth?",
       "What is your passport number?",
     ]) {
       const res = await request(app)
@@ -165,6 +164,18 @@ describe("answer vault API (#19)", () => {
     expect(ssn.status).toBe(400);
     expect(ssn.body.error.code).toBe("VAULT_SENSITIVE_FIELD");
     expect(await AnswerVault.countDocuments({ userId: denyUser })).toBe(0);
+  });
+
+  it("date of birth is storable and matchable (owner decision 2026-12-30)", async () => {
+    const entry = await createAnswer(denyUser, {
+      question: "What is your date of birth?",
+      answer: "17 May 1990",
+    });
+    expect(entry.normalizedQuestion).toContain("date of birth");
+    const res = await request(makeApp(denyUser))
+      .post("/answers/match")
+      .send({ question: "What is your date of birth?" });
+    expect(res.body.data.match?.answer).toBe("17 May 1990");
   });
 
   it("scope precedence: job beats company beats global on the same question", async () => {
