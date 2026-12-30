@@ -336,6 +336,156 @@ export async function getSkillGapReport(
   });
 }
 
+const TIME_SERIES_WEEKS = 12;
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
+/** UTC Monday of the week containing `d` (bucket anchor for trends). */
+function weekStartUtc(d: Date): Date {
+  const x = new Date(
+    Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()),
+  );
+  const shift = (x.getUTCDay() + 6) % 7; // Monday = 0
+  x.setUTCDate(x.getUTCDate() - shift);
+  return x;
+}
+
+function roundRate(n: number): number {
+  return Math.round(n * 100) / 100;
+}
+
+/**
+ * Per-user application facts joined with linked-resume ATS scores.
+ * Shared by the trend/cohort endpoints below: at individual-user scale
+ * an in-memory join over lean rows is simpler and more portable than a
+ * multi-collection aggregation, and keeps week bucketing testable.
+ */
+async function loadUserApplicationFacts(userId: string) {
+  const [applications, resumes] = await Promise.all([
+    Application.find({ userId }).select("createdAt status resumeId").lean(),
+    Resume.find({ userId }).select("atsScore").lean(),
+  ]);
+  const scoreByResumeId = new Map<string, number | null>();
+  for (const r of resumes) {
+    const s = (r as { atsScore?: { overallScore?: number } }).atsScore
+      ?.overallScore;
+    scoreByResumeId.set(String(r._id), typeof s === "number" ? s : null);
+  }
+  const linkedScore = (resumeId: unknown): number | null | undefined => {
+    if (!resumeId) return undefined;
+    return scoreByResumeId.get(String(resumeId));
+  };
+  return { applications, linkedScore };
+}
+
+function isInterviewStatus(status: string): boolean {
+  // Same definition as overview: reached interview or offer (current status).
+  return status === "interview" || status === "offer";
+}
+
+/**
+ * GET /api/v1/analytics/time-series
+ * Last 12 UTC weeks (Monday-anchored, zero-filled). Rates use CURRENT
+ * status, so a week is "applications created that week, by where they
+ * stand now" - retrospective, and labeled as such in the UI.
+ */
+export async function getTimeSeries(
+  req: Request,
+  res: Response,
+): Promise<void> {
+  const userId = req.user!.userId;
+  const { applications, linkedScore } = await loadUserApplicationFacts(userId);
+
+  const currentWeek = weekStartUtc(new Date());
+  const firstWeekMs = currentWeek.getTime() - (TIME_SERIES_WEEKS - 1) * WEEK_MS;
+  const buckets = Array.from({ length: TIME_SERIES_WEEKS }, (_, i) => ({
+    weekStartMs: firstWeekMs + i * WEEK_MS,
+    applications: 0,
+    interviews: 0,
+    atsSum: 0,
+    atsCount: 0,
+  }));
+
+  for (const app of applications) {
+    const idx = Math.round(
+      (weekStartUtc(new Date(app.createdAt)).getTime() - firstWeekMs) / WEEK_MS,
+    );
+    const bucket = buckets[idx];
+    if (!bucket) continue; // outside the 12-week window
+    bucket.applications += 1;
+    if (isInterviewStatus(app.status)) bucket.interviews += 1;
+    const score = linkedScore(app.resumeId);
+    if (typeof score === "number") {
+      bucket.atsSum += score;
+      bucket.atsCount += 1;
+    }
+  }
+
+  const series = buckets.map((b) => ({
+    weekStart: new Date(b.weekStartMs).toISOString().slice(0, 10),
+    applications: b.applications,
+    interviews: b.interviews,
+    interviewRate:
+      b.applications > 0 ? roundRate(b.interviews / b.applications) : 0,
+    avgAtsScore:
+      b.atsCount > 0 ? Math.round((b.atsSum / b.atsCount) * 10) / 10 : null,
+  }));
+
+  res.json({ success: true, data: { weeks: TIME_SERIES_WEEKS, series } });
+}
+
+/**
+ * GET /api/v1/analytics/score-cohorts
+ * All-time applications grouped by linked-resume ATS band vs outcomes:
+ * does a higher score actually convert better for this user? The
+ * `no-score` bucket (no linked resume / no stored score) is kept
+ * separate so unscored applications never masquerade as band 0-49.
+ */
+export async function getScoreCohorts(
+  req: Request,
+  res: Response,
+): Promise<void> {
+  const userId = req.user!.userId;
+  const { applications, linkedScore } = await loadUserApplicationFacts(userId);
+
+  const bands = [
+    { band: "0-49", label: "0-49", test: (s: number) => s < 50 },
+    { band: "50-74", label: "50-74", test: (s: number) => s >= 50 && s < 75 },
+    { band: "75+", label: "75+", test: (s: number) => s >= 75 },
+    {
+      band: "no-score",
+      label: "No score",
+      test: null as null | ((s: number) => boolean),
+    },
+  ];
+  const rows = bands.map((b) => ({
+    band: b.band,
+    label: b.label,
+    count: 0,
+    interviews: 0,
+    offers: 0,
+    interviewRate: 0,
+    offerRate: 0,
+  }));
+
+  for (const app of applications) {
+    const score = linkedScore(app.resumeId);
+    const row =
+      typeof score === "number"
+        ? rows[bands.findIndex((b) => b.test && b.test(score))]
+        : rows[3];
+    row.count += 1;
+    if (isInterviewStatus(app.status)) row.interviews += 1;
+    if (app.status === "offer") row.offers += 1;
+  }
+  for (const row of rows) {
+    row.interviewRate =
+      row.count > 0 ? roundRate(row.interviews / row.count) : 0;
+    row.offerRate = row.count > 0 ? roundRate(row.offers / row.count) : 0;
+  }
+
+  res.json({ success: true, data: { cohorts: rows } });
+}
+
 export async function trackSearchClick(
   req: Request,
   res: Response,

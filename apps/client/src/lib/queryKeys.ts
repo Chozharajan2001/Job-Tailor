@@ -20,6 +20,8 @@ export const queryKeys = {
     statusBreakdown: () => ["analytics", "status-breakdown"] as const,
     skillGap: () => ["analytics", "skill-gap"] as const,
     resumePerformance: () => ["analytics", "resume-performance"] as const,
+    timeSeries: () => ["analytics", "time-series"] as const,
+    scoreCohorts: () => ["analytics", "score-cohorts"] as const,
   },
   profile: {
     current: () => ["profile"] as const,

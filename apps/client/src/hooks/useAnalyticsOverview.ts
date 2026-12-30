@@ -35,3 +35,48 @@ export function useAnalyticsOverview() {
     retry: false,
   });
 }
+
+export interface TimeSeriesPoint {
+  weekStart: string;
+  applications: number;
+  interviews: number;
+  interviewRate: number;
+  avgAtsScore: number | null;
+}
+
+export interface TimeSeriesData {
+  weeks: number;
+  series: TimeSeriesPoint[];
+}
+
+export interface ScoreCohort {
+  band: string;
+  label: string;
+  count: number;
+  interviews: number;
+  offers: number;
+  interviewRate: number;
+  offerRate: number;
+}
+
+export interface ScoreCohortsData {
+  cohorts: ScoreCohort[];
+}
+
+/** Weekly trend (#10) - applications/interviews/avg ATS, last 12 weeks. */
+export function useAnalyticsTimeSeries() {
+  return useQuery({
+    queryKey: queryKeys.analytics.timeSeries(),
+    queryFn: () => api.get<TimeSeriesData>("/analytics/time-series"),
+    retry: false,
+  });
+}
+
+/** Score-band cohorts (#10) - ATS band vs interview conversion, all time. */
+export function useAnalyticsScoreCohorts() {
+  return useQuery({
+    queryKey: queryKeys.analytics.scoreCohorts(),
+    queryFn: () => api.get<ScoreCohortsData>("/analytics/score-cohorts"),
+    retry: false,
+  });
+}
