@@ -41,7 +41,7 @@ sprint order in **Execution Order**, carry the actual priority.
 | 20   | IMPORTANT | Public no-signup ATS checker (gated on #13)                            | 10-14 h |
 | 6    | IMPORTANT | Email digest recommendations - DONE 2026-12-30                         | 6–8 h   |
 | 7    | IMPORTANT | UI onboarding fixes - DONE 2026-12-30                                  | 2–3 h   |
-| 8    | QUALITY   | Resume tailoring depth                                                 | 4–6 h   |
+| 8    | QUALITY   | Resume tailoring depth - DONE 2026-12-30                               | 4–6 h   |
 | 9    | QUALITY   | Real ATS emulation (parsable check)                                    | 8 h     |
 | 10   | QUALITY   | Analytics depth                                                        | 4–6 h   |
 | 21   | QUALITY   | Feed scale-up: more connectors incl. India boards (extends #1)         | 16 h    |
@@ -284,10 +284,10 @@ _Makes good features great. Nothing breaks without them._
 
 ---
 
-## 8. Resume Tailoring Depth — 85% → 95% (4–6 h)
+## 8. Resume Tailoring Depth — 85% → 95% (4–6 h) - DONE (2026-12-30)
 
-- [ ] Deeper skill relevance weighting — score each profile skill by JD overlap (exact + synonym + seniority), not just the highlight flag
-- [ ] Experience bullet ranking by semantic fit to JD requirements, not just frontend/backend tag match
+- [x] Deeper skill relevance weighting - DONE: `tailor-ranking.ts` grades each profile skill vs the JD (exact 1.0 / synonym 0.9 / token-subset 0.75; required x100, preferred x60), plus JD category affinity (focusWeight x0.2, cap 20), seniority fit (+8 when years meet the level minimum), proficiency and highlight tie-breaks. Stable sort on copies; input never mutated.
+- [x] Experience bullet ranking by semantic fit - DONE: bullets score required-term (+12) / preferred-term (+6) hits in the bullet text, weighted focus-tag credit (all focus areas; secondary tags earn partial credit), and JD-corpus token overlap (capped +15); ranked and capped per role, non-mutating (replaces the old primary-tag-only in-place sort).
 
 ---
 
