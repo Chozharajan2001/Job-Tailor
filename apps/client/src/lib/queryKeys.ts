@@ -32,6 +32,10 @@ export const queryKeys = {
   google: {
     status: () => ["google", "status"] as const,
   },
+  referrals: {
+    contacts: () => ["referrals", "contacts"] as const,
+    outreach: () => ["referrals", "outreach"] as const,
+  },
   answers: {
     list: () => ["answers", "list"] as const,
   },

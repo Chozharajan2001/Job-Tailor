@@ -52,7 +52,7 @@ sprint order in **Execution Order**, carry the actual priority.
 | 14   | FUTURE    | Extension copilot v2/v3: capture, autofill, queue, attach                                                  | 48-60 h |
 | 19   | FUTURE    | Learned answers vault (feeds #14 autofill) - DONE 2026-12-30 (vault/API/UI; extension hook lands with #14) | 12-16 h |
 | 23   | FUTURE    | Google Docs import/export (needs #17) - DONE 2026-12-30                                                    | 12-16 h |
-| 15   | FUTURE    | JobPilot referral agent                                                                                    | 20–30 h |
+| 15   | FUTURE    | JobPilot referral agent - DONE 2026-12-30 (contacts, finder, composer, Gmail, tracking)                    | 20–30 h |
 
 ---
 
@@ -440,13 +440,13 @@ _New product dimensions. Deliberately last — they consume the foundation above
 
 Two independent tracks exist: **Track 1 = Apply & Track** (built), **Track 2 = Discover + Refer** (this). For any job found in the search gateway the user can apply manually, ask the agent to find referrals, or both. Happpy Agent (Uplers) proves the demand — referrals are the highest-conversion channel, and our parsedJD already carries the matching data.
 
-- [ ] Connection pool model — `ReferralContact`; LinkedIn CSV import + manual contacts + past outreach history
-- [ ] LinkedIn profile import/review — doubles as fast onboarding and connection-pool seeding
-- [ ] Referral finder — match connections to job company/role from parsedJD, rank by relevance (same team, shared background, prior success)
-- [ ] Outreach composer — profile + JD → personalized 2-sentence pitch, attach tailored resume PDF; user approves before send
-- [ ] Gmail OAuth — draft + send + monitor replies (LinkedIn messaging stays manual, ToS risk) (scopes/storage/lifecycle decided by ADR 0005, Accepted 2026-12-30 Option B - testing-mode, `gmail.compose`+`gmail.send`+`gmail.readonly`, weekly-reconnect UX; the shared Google connection/token plumbing was built by #23 and is reused here - Gmail scopes + features remain to build)
-- [ ] Conversation state machine — classify replies (positive/negative/question), auto-answer from profile, follow-up sequences
-- [ ] Referral tracking — `ReferralOutreach` + `OutreachThread`; status separate from Application, optionally linked; email open/click tracking on outreach
+- [x] Connection pool model — `ReferralContact`; LinkedIn CSV import + manual contacts + past outreach history - DONE 2026-12-30: RFC-4180 CSV parser + LinkedIn connections header mapping, per-user dedupe by email/LinkedIn URL (re-import is a no-op), manual create/delete
+- [x] LinkedIn profile import/review — doubles as fast onboarding and connection-pool seeding - DONE 2026-12-30 as manual create with pasted profile URL + CSV import (no LinkedIn scraping — ToS)
+- [x] Referral finder — match connections to job company/role from parsedJD, rank by relevance (same team, shared background, prior success) - DONE 2026-12-30: deterministic explained scoring (exact company 50, title overlap 30, skill keywords 15, prior positive reply 10); zero-score contacts excluded
+- [x] Outreach composer — profile + JD → personalized 2-sentence pitch, attach tailored resume PDF; user approves before send - DONE 2026-12-30: AI structured pitch with deterministic template fallback (cover-letter pattern), tailored PDF attached at send when a job resume exists, approve-before-send enforced server-side (state machine)
+- [x] Gmail OAuth — draft + send + monitor replies (LinkedIn messaging stays manual, ToS risk) - DONE 2026-12-30: incremental gmail.compose+send+readonly on the #23 connection via `GET /google/connect?feature=gmail`, scope-gated transport with 409 GOOGLE_GMAIL_NOT_CONNECTED; testing-mode weekly reconnect inherited from ADR 0005
+- [x] Conversation state machine — classify replies (positive/negative/question), auto-answer from profile, follow-up sequences - DONE 2026-12-30: Gmail thread polling appends + dedupes inbound, AI classification with keyword fallback, question replies store a profile-grounded draft answer sent only through the reviewed follow-up path, follow-up draft/send explicit
+- [x] Referral tracking — `ReferralOutreach` + `OutreachThread`; status separate from Application, optionally linked; email open/click tracking on outreach - DONE 2026-12-30: public tokenized open-pixel/click-redirect beacons (counts + first/last timestamps); applicationId link field present on the model
 
 **Depends on:** #1 live index (knows what jobs exist) and #2 extension (knows where the user already applied).
 

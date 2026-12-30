@@ -88,7 +88,15 @@ export async function connectGoogle(
   res: Response,
 ): Promise<void> {
   try {
-    res.json({ success: true, data: { url: buildAuthUrl(req.user!.userId) } });
+    res.json({
+      success: true,
+      data: {
+        url: buildAuthUrl(
+          req.user!.userId,
+          req.query.feature === "gmail" ? "gmail" : "drive",
+        ),
+      },
+    });
   } catch (err) {
     sendGoogleError(res, err);
   }
