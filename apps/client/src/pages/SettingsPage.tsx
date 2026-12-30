@@ -4,6 +4,7 @@ import { api } from "../services/api";
 import { toast } from "react-hot-toast";
 import { KeyRound, Copy, Trash2, Plus } from "lucide-react";
 import EmailDigestPreferences from "../components/settings/EmailDigestPreferences";
+import GamificationPreferences from "../components/settings/GamificationPreferences";
 
 interface ApiKeyRow {
   id: string;
@@ -73,6 +74,8 @@ export default function SettingsPage() {
       </div>
 
       <EmailDigestPreferences />
+
+      <GamificationPreferences />
 
       {rawOnce && (
         <div

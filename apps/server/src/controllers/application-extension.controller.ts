@@ -3,6 +3,7 @@ import { z } from "zod";
 import { Application } from "../models/Application.model.js";
 import { findOrCreateJob } from "../services/job-upsert.service.js";
 import type { ApplicationDraft } from "../services/application-draft.types.js";
+import { awardEventSafe } from "../services/gamification.service.js";
 
 const draftSchema = z.object({
   platform: z.enum(["greenhouse", "lever", "ashby", "workday", "unknown"]),
@@ -79,6 +80,15 @@ export async function createFromExtension(
     ],
     reminders: [],
   });
+
+  // Gamification (#22): an extension-tracked submission is a real
+  // "applied" event; duplicate extension reports hit the existing-
+  // application branch above and never reach this award.
+  await awardEventSafe(
+    userId,
+    "application_applied",
+    `application:${application._id}:applied`,
+  );
 
   res.status(201).json({
     success: true,

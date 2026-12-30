@@ -351,15 +351,15 @@ _Usability improvements. Worth doing, worth deferring._
 
 ---
 
-## 22. Gamification - Daily Goals, Points, Badges, Seasons (16-22 h)
+## 22. Gamification - Daily Goals, Points, Badges, Seasons (16-22 h) - DONE (2026-12-30)
 
 **Why (Rezifi parity):** Rezifi runs season points, badges, medals and daily goals. Nothing breaks without it - pure retention layer over the existing tracker, deliberately after the copilot work.
 
-- [ ] Daily goals (user-settable, gentle defaults) tied to real events only: tailored, applied, outcome recorded - never self-clickable counters
-- [ ] Append-only points ledger with anti-farm caps (points are derived from verified Application/Resume events, recomputed server-side)
-- [ ] Badges/medals rules + season rollover (scheduled job archives the season, resets counters, keeps ledger history)
-- [ ] Dashboard surface: streak, points, next badge, today's goal; one-click opt-out disables the layer entirely
-- **Done when:** farming paths are test-pinned (duplicate events award once), rollover is idempotent. **Depends on:** tracker/outcomes (built). **Feeds:** #6 digest weekly summary hook.
+- [x] Daily goals (user-settable, gentle defaults) tied to real events only: tailored, applied, outcome recorded - never self-clickable counters - DONE: goals live in `GamificationProfile` (0-5/day, defaults 1 tailored + 1 applied), editable in Settings (`GamificationPreferences`); today's progress is counted from the ledger, not from any client state
+- [x] Append-only points ledger with anti-farm caps (points are derived from verified Application/Resume events, recomputed server-side) - DONE: `PointsLedger` rows carry a unique `eventKey` per real event (`resume:<id>:tailored`, `application:<id>:applied`, `application:<id>:outcome:interview|offer`); hooks sit in resume generation, application create/status, and extension create, all via the failure-swallowing `awardEventSafe`. Duplicate events award once (unique index + pre-check); per-type daily caps (5/5/3/2) and a 200-point total daily cap mint nothing beyond the cap - all test-pinned in `gamification.test.ts` (13 tests)
+- [x] Badges/medals rules + season rollover (scheduled job archives the season, resets counters, keeps ledger history) - DONE: 8 tiered rules (`BADGE_RULES` - first tailoring/application, 10-count, 7-day streak, interview, offer, 500 season points) evaluated on every award into `EarnedBadge` (unique per user+badge+season); seasons are UTC calendar quarters, and the daily 00:05 rollover job archives finished seasons into `SeasonArchive` via $setOnInsert upserts - idempotent, ledger untouched, counters always derived per-season
+- [x] Dashboard surface: streak, points, next badge, today's goal; one-click opt-out disables the layer entirely - DONE: `GamificationPanel` on the dashboard (season/lifetime points, streak, today goal bars, next-badge progress, earned chips; hidden when opted out) backed by `GET /gamification/me` + `PUT /gamification/settings` (Zod + service-validated, 400-pinned); opt-out stops awards and zeroes the summary without backfill on re-enable
+- **Done when (met):** farming paths test-pinned (duplicate award once, caps, opt-out), rollover idempotent, streak/badge/isolation tests green - 751 passed post-#22 (server 404/65, client 296/117, extension 51/6). **Depends on:** tracker/outcomes (built). **Feeds:** #6 digest weekly summary hook (totals exposed via the summary API; digest integration deferred)
 
 ---
 

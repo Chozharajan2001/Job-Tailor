@@ -11,6 +11,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { useAnalyticsOverview } from "../hooks/useAnalyticsOverview";
 import { isDashboardEmpty } from "../utils/dashboardOnboarding";
 import OnboardingStepsCard from "../components/dashboard/OnboardingStepsCard";
+import GamificationPanel from "../components/gamification/GamificationPanel";
 
 export default function DashboardPage() {
   const navigate = useNavigate();
@@ -119,6 +120,9 @@ export default function DashboardPage() {
           </div>
         ))}
       </div>
+
+      {/* Progress surface (#22) - renders nothing when opted out */}
+      <GamificationPanel />
 
       {/* Pipeline Funnel */}
       <div className="bg-white rounded-xl border p-6 shadow-sm">
