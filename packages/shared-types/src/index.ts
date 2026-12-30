@@ -296,6 +296,8 @@ export interface IResume {
   sectionOrder: string[];
   atsScore: IATSScore;
   pdfUrl?: string;
+  docxUrl?: string;
+  sourceFormat?: "pdf-template" | "docx";
   status: ResumeStatus;
   createdAt: Date;
   updatedAt: Date;

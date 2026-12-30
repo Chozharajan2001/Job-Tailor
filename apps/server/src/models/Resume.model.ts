@@ -107,6 +107,9 @@ export interface IResume extends Document {
   sectionOrder: string[];
   atsScore: IATSScore;
   pdfUrl?: string;
+  /** DOCX path (#17): master/tailored .docx URL when sourceFormat is docx. */
+  docxUrl?: string;
+  sourceFormat?: "pdf-template" | "docx";
   status: "draft" | "generated" | "downloaded" | "used";
   createdAt: Date;
   updatedAt: Date;
@@ -221,6 +224,12 @@ const resumeSchema = new Schema<IResume>(
 
     // File
     pdfUrl: String,
+    docxUrl: { type: String },
+    sourceFormat: {
+      type: String,
+      enum: ["pdf-template", "docx"],
+      default: "pdf-template",
+    },
 
     // Status
     status: {

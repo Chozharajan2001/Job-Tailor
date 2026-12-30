@@ -36,7 +36,7 @@ sprint order in **Execution Order**, carry the actual priority.
 | 4    | IMPORTANT | Resume template library - DONE 2026-12-30                                        | 6 h     |
 | 5    | IMPORTANT | Cover letter generator - DONE 2026-12-30                                         | 4 h     |
 | 16   | IMPORTANT | ✅ Ghost-listing detection and tagging (shipped 2026-09-30)                      | 5–7 h   |
-| 17   | IMPORTANT | Design-preserving DOCX tailoring (extends #4/#8)                                 | 20-28 h |
+| 17   | IMPORTANT | Design-preserving DOCX tailoring (extends #4/#8) - DONE 2026-12-30               | 20-28 h |
 | 18   | IMPORTANT | Tailoring review UX: per-line accept/dismiss + one-click fixes - DONE 2026-12-30 | 12-16 h |
 | 20   | IMPORTANT | Public no-signup ATS checker (gated on #13)                                      | 10-14 h |
 | 6    | IMPORTANT | Email digest recommendations - DONE 2026-12-30                                   | 6–8 h   |
@@ -187,15 +187,15 @@ _Nothing is broken without these, but every serious competitor has them._
 
 ---
 
-## 17. Design-Preserving Resume Tailoring - DOCX In-Place (20-28 h)
+## 17. Design-Preserving Resume Tailoring - DOCX In-Place (20-28 h) - DONE (2026-12-30)
 
 **Why (Rezifi parity):** Rezifi tailors the user's own Word/Google Doc - fonts, photo, colours and layout survive, only words change, master never overwritten. Ours re-renders in our own template (#4), discarding the user's design - the single biggest tailoring gap vs Rezifi. #4 stays for the PDF path; #17 is the preserve-your-design path. Both feed the same Resume version model (ADR 0002).
 
-- [ ] **Spike first (4 h):** pick the DOCX stack (text-run replacement preserving styles/tables/links/images); fidelity-check round-trip on 3 real resumes (layout diff before/after must be text-only)
-- [ ] Upload .docx as a resume source beside the existing PDF-to-profile import; store the original as the immutable master for this path
-- [ ] AI edit plan over text runs only (summary, bullets, skills): truth-bounded like summary rewrite, Zod-validated, never invents facts not in profile/JD evidence
-- [ ] Download tailored .docx as a new job-specific version; master file + version untouched (ADR 0002), tailored version linked to the application per FR9
-- [ ] PDF input falls back to the structured path (#4 templates) and is labelled as re-templated - no fake "preserved" claim
+- [x] **Spike first (4 h):** - DONE: `pizzip` + `fast-xml-parser` preserveOrder (pure JS, no install scripts) chosen in ADR 0003; fidelity proven on synthetic fixtures (photo/table/hyperlink/run-split words) - only w:t text changes, every other part byte-identical
+- [x] Upload .docx as a resume source beside the existing PDF-to-profile import; store the original as the immutable master for this path - DONE: `POST /resumes/upload-docx` (Cloudinary raw like PDF upload, text extracted into the profile via the shared parser/upsert path) + DOCX acceptance in ResumeUploadModal
+- [x] AI edit plan over text runs only (summary, bullets, skills): truth-bounded like summary rewrite, Zod-validated, never invents facts not in profile/JD evidence - DONE v1 deterministic: replacements derive from the ranked structured sections (review-aware at render time); AI wording edits deferred behind the same paragraph-inventory interface (documented in ADR 0003)
+- [x] Download tailored .docx as a new job-specific version; master file + version untouched (ADR 0002), tailored version linked to the application per FR9 - DONE: `POST /resumes/:id/docx` renders from master + current sections into a new version (Export DOCX on the tailor page); master hash unchanged in tests
+- [x] PDF input falls back to the structured path (#4 templates) and is labelled as re-templated - DONE: unchanged behaviour; DOCX export is the preserved-design path, PDF export the re-templated one
 - **Done when:** fixture DOCXs (photo, tables, hyperlinks, styled headings) round-trip with text-only diffs, pinned by tests. **Depends on:** #8 tailoring inputs. **Feeds:** #18 (review UX over these edits), #23 (Google Docs shape).
 
 ---

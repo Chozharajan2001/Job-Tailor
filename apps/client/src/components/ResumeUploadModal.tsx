@@ -24,11 +24,13 @@ export default function ResumeUploadModal({
       formData.append("resume", file);
 
       // Use request method directly to support custom headers for file upload
+      const isDocx = file.name.toLowerCase().endsWith(".docx");
       const response = await api.request<{
-        pdfUrl: string;
+        pdfUrl?: string;
+        docxUrl?: string;
         filename: string;
         message: string;
-      }>("/resumes/upload", {
+      }>(isDocx ? "/resumes/upload-docx" : "/resumes/upload", {
         method: "POST",
         body: formData,
         headers: {}, // Don't set Content-Type, let browser set it with boundary
@@ -39,7 +41,7 @@ export default function ResumeUploadModal({
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["resumes"] });
       if (onSuccess) {
-        onSuccess(data.pdfUrl);
+        onSuccess(data.docxUrl ?? data.pdfUrl ?? "");
       }
       onClose();
     },
@@ -53,9 +55,16 @@ export default function ResumeUploadModal({
   });
 
   function handleFileSelect(file: File) {
-    // Validate file type
-    if (file.type !== "application/pdf") {
-      alert("Please select a PDF file only.");
+    // Validate file type: PDF (re-templated) or DOCX (design preserved, #17)
+    const isPdf = file.type === "application/pdf";
+    const isDocx =
+      file.name.toLowerCase().endsWith(".docx") &&
+      (file.type ===
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
+        file.type === "application/octet-stream" ||
+        file.type === "");
+    if (!isPdf && !isDocx) {
+      alert("Please select a PDF or DOCX file.");
       return;
     }
 
@@ -131,7 +140,7 @@ export default function ResumeUploadModal({
           <input
             id="file-input"
             type="file"
-            accept=".pdf"
+            accept=".pdf,.docx"
             onChange={(e) => {
               const file = e.target.files?.[0];
               if (file) handleFileSelect(file);
@@ -162,7 +171,7 @@ export default function ResumeUploadModal({
             <>
               <Upload className="w-12 h-12 mx-auto mb-3 text-gray-400" />
               <p className="text-sm font-medium mb-1">
-                Drag & drop your PDF here
+                Drag & drop your PDF or DOCX here
               </p>
               <p className="text-xs text-muted-foreground">
                 or click to browse

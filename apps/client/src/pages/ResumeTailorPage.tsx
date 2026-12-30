@@ -169,6 +169,32 @@ export default function ResumeTailorPage() {
     },
   });
 
+  // DOCX export (#17): renders from the DOCX master + current sections
+  // server-side and stores a new tailored version; server returns the
+  // file URL (or a data URL when Cloudinary is unconfigured).
+  const downloadDocxMutation = useMutation({
+    mutationFn: (resumeId: string) =>
+      api.post<{ docxUrl: string }>(`/resumes/${resumeId}/docx`),
+    onSuccess: (response) => {
+      const url = response.data.docxUrl;
+      if (url.startsWith("data:")) {
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "resume.docx";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      } else {
+        window.open(url, "_blank");
+      }
+    },
+    onError: () => {
+      alert(
+        "Failed to generate DOCX. Upload a DOCX master resume first, then try again.",
+      );
+    },
+  });
+
   const updateResumeMutation = useMutation({
     mutationFn: async ({ id, body }: { id: string; body: any }) => {
       const response = await api.put<{ resume: IResume }>(
@@ -339,6 +365,15 @@ export default function ResumeTailorPage() {
                     <Download className="w-4 h-4" />
                   )}
                   Export PDF
+                </button>
+                <button
+                  onClick={() => downloadDocxMutation.mutate(latestResume._id)}
+                  disabled={downloadDocxMutation.isPending}
+                  className="sm:w-auto py-3 px-5 bg-white border-2 border-primary text-primary font-semibold rounded-xl hover:bg-primary/5 transition-colors disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2"
+                  title="Export a tailored copy of your DOCX master (design preserved)"
+                >
+                  <FileText className="w-4 h-4" />
+                  Export DOCX
                 </button>
               </div>
             )}

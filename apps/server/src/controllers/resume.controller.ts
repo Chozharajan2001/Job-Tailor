@@ -13,6 +13,12 @@ import {
   uploadToCloudinary,
 } from "../services/pdf-generator.service.js";
 import { config } from "../config/index.js";
+import { parseResumeText } from "../services/resume-parser.service.js";
+import { upsertProfileFromParsed } from "../services/profile.service.js";
+import {
+  extractDocxText,
+  readDocxDocumentXml,
+} from "../services/docx-tailor.service.js";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
@@ -47,6 +53,30 @@ const fileFilter = (
 export const upload = multer({
   storage,
   fileFilter,
+  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB limit
+});
+
+const DOCX_MIME =
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+
+const docxFileFilter = (
+  _req: Request,
+  file: Express.Multer.File,
+  cb: multer.FileFilterCallback,
+) => {
+  const isDocxName = file.originalname.toLowerCase().endsWith(".docx");
+  const isDocxMime =
+    file.mimetype === DOCX_MIME || file.mimetype === "application/octet-stream";
+  if (isDocxName && isDocxMime) {
+    cb(null, true);
+  } else {
+    cb(new Error("Only DOCX files are allowed"));
+  }
+};
+
+export const docxUpload = multer({
+  storage,
+  fileFilter: docxFileFilter,
   limits: { fileSize: 10 * 1024 * 1024 }, // 10MB limit
 });
 
@@ -747,4 +777,140 @@ export async function getProfileResume(
   }
 
   res.json({ success: true, data: { resume: profileResume } });
+}
+
+/**
+ * POST /api/v1/resumes/upload-docx (#17) - Upload a DOCX master resume.
+ * Stores the original file immutably (Cloudinary, like PDF upload),
+ * extracts its text into the structured profile via the existing
+ * parser path, and records a profile-resume version flagged
+ * sourceFormat=docx. Tailoring renders from this master at download
+ * time (see resume-docx.controller), never mutating it.
+ */
+export async function uploadResumeDocx(
+  req: Request,
+  res: Response,
+): Promise<void> {
+  const userId = req.user!.userId;
+  const cleanup = () => {
+    if (req.file && fs.existsSync(req.file.path)) {
+      try {
+        fs.unlinkSync(req.file.path);
+      } catch {
+        // ignore
+      }
+    }
+  };
+
+  if (!req.file) {
+    res.status(400).json({
+      success: false,
+      error: { code: "NO_FILE_UPLOADED", message: "No DOCX file uploaded." },
+    });
+    return;
+  }
+
+  if (!config.cloudinary.cloudName || !config.cloudinary.apiKey) {
+    cleanup();
+    res.status(500).json({
+      success: false,
+      error: {
+        code: "CLOUDINARY_NOT_CONFIGURED",
+        message: "Cloudinary storage is not configured on the server.",
+      },
+    });
+    return;
+  }
+
+  try {
+    const buffer = fs.readFileSync(req.file.path);
+
+    let xml: string;
+    try {
+      xml = readDocxDocumentXml(buffer);
+    } catch {
+      cleanup();
+      res.status(400).json({
+        success: false,
+        error: {
+          code: "INVALID_DOCX",
+          message: "Could not read this file as a DOCX document.",
+        },
+      });
+      return;
+    }
+
+    const text = extractDocxText(xml);
+    if (!text.trim()) {
+      cleanup();
+      res.status(400).json({
+        success: false,
+        error: {
+          code: "DOCX_EMPTY",
+          message: "Could not extract text from the DOCX file.",
+        },
+      });
+      return;
+    }
+
+    const parsedData = await parseResumeText(text);
+    await upsertProfileFromParsed(userId, parsedData);
+
+    const existingResumes = await Resume.countDocuments({ userId });
+    const nextVersion = existingResumes + 1;
+    const originalNameClean = req.file.originalname
+      .replace(/\.[^/.]+$/, "")
+      .replace(/[^a-zA-Z0-9_\-\s]/g, "");
+    const versionLabel = `${originalNameClean}_v${nextVersion}`;
+
+    const docxUrl = await uploadToCloudinary(buffer, versionLabel, "docx");
+    cleanup();
+
+    const resume = await Resume.create({
+      userId,
+      isProfileResume: true,
+      version: nextVersion,
+      versionLabel,
+      docxUrl,
+      sourceFormat: "docx",
+      status: "draft",
+      skills: [],
+      experience: [],
+      projects: [],
+      sectionOrder: ["skills", "experience", "projects", "education"],
+      atsScore: {
+        overallScore: 0,
+        keywordMatchScore: 0,
+        semanticMatchScore: 0,
+        sectionCompletenessScore: 0,
+        formatScore: 0,
+        breakdown: {
+          matchedSkills: [],
+          missingSkills: [],
+          weakSkills: [],
+          actionItems: [],
+        },
+      },
+    });
+
+    res.status(201).json({
+      success: true,
+      data: {
+        resume,
+        docxUrl,
+        filename: req.file.filename,
+        message: "Resume DOCX uploaded successfully",
+      },
+    });
+  } catch (error) {
+    console.error("Failed to upload DOCX resume:", error);
+    cleanup();
+    res.status(500).json({
+      success: false,
+      error: {
+        code: "INTERNAL_ERROR",
+        message: "Failed to upload DOCX resume.",
+      },
+    });
+  }
 }

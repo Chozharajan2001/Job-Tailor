@@ -1,6 +1,9 @@
 import { Profile, IProfile } from "../models/Profile.model.js";
 import { ApiError } from "../middleware/error-handler.js";
-import { parseResumeText } from "./resume-parser.service.js";
+import {
+  parseResumeText,
+  type ParsedProfile,
+} from "./resume-parser.service.js";
 import { PDFParse } from "pdf-parse";
 import fs from "fs";
 
@@ -252,6 +255,40 @@ export async function deleteProject(
 }
 
 /**
+ * Persist parser output onto the user's profile (shared by the PDF and
+ * DOCX upload paths - #17). Returns the updated profile document.
+ */
+export async function upsertProfileFromParsed(
+  userId: string,
+  parsedData: ParsedProfile,
+): Promise<IProfile> {
+  const profile = await Profile.findOneAndUpdate(
+    { userId },
+    {
+      summary: parsedData.summary || "",
+      skills: parsedData.skills || [],
+      experience: parsedData.experience || [],
+      projects: parsedData.projects || [],
+      education: parsedData.education || [],
+      certifications: parsedData.certifications || [],
+      links: parsedData.links || {},
+    },
+    { new: true, upsert: true, runValidators: true },
+  )
+    .lean<IProfile>()
+    .exec();
+
+  if (!profile) {
+    throw new ApiError(
+      500,
+      "PROFILE_UPDATE_FAILED",
+      "Failed to update profile.",
+    );
+  }
+  return profile;
+}
+
+/**
  * Upload a PDF resume, extract text, call AI parser, and populate the profile.
  */
 export async function uploadAndPopulateProfile(
@@ -273,21 +310,7 @@ export async function uploadAndPopulateProfile(
   // console.log(192, rawText);
   const parsedData = await parseResumeText(rawText);
 
-  const profile = await Profile.findOneAndUpdate(
-    { userId },
-    {
-      summary: parsedData.summary || "",
-      skills: parsedData.skills || [],
-      experience: parsedData.experience || [],
-      projects: parsedData.projects || [],
-      education: parsedData.education || [],
-      certifications: parsedData.certifications || [],
-      links: parsedData.links || {},
-    },
-    { new: true, upsert: true, runValidators: true },
-  )
-    .lean<IProfile>()
-    .exec();
+  const profile = await upsertProfileFromParsed(userId, parsedData);
 
   // Clean up temp file asynchronously
   fs.unlink(file.path, (err) => {

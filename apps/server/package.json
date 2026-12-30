@@ -24,6 +24,7 @@
     "dotenv": "^16.4.7",
     "express": "^5.2.1",
     "express-rate-limit": "^7.5.0",
+    "fast-xml-parser": "^5.12.2",
     "helmet": "^8.0.0",
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.12.2",
@@ -34,6 +35,7 @@
     "pdf-parse": "^2.4.5",
     "pino": "^10.3.1",
     "pino-http": "^11.0.0",
+    "pizzip": "^3.3.0",
     "puppeteer": "^25.9.0",
     "zod": "^4.5.2"
   },

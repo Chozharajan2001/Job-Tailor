@@ -15,10 +15,13 @@ import {
   updateProfileResume,
   getProfileResume,
   upload,
+  uploadResumeDocx,
+  docxUpload,
 } from "../controllers/resume.controller.js";
 import { rescoreResume } from "../controllers/resume-rescore.controller.js";
 import { parsabilityCheck } from "../controllers/resume-parsability.controller.js";
 import { projectedScore } from "../controllers/resume-projected.controller.js";
+import { downloadDocx } from "../controllers/resume-docx.controller.js";
 import {
   validateBody,
   validateParams,
@@ -203,7 +206,9 @@ router.put(
 
 // PDF endpoints
 router.post("/:id/pdf", validateParams(idParamSchema), downloadPDF);
+router.post("/:id/docx", validateParams(idParamSchema), downloadDocx);
 router.post("/upload", upload.single("resume"), uploadResumePDF);
+router.post("/upload-docx", docxUpload.single("resume"), uploadResumeDocx);
 
 // Re-score with the current engine — compares against the stored score,
 // never overwrites (registered after static paths, alongside /:id/pdf)
