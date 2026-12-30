@@ -27,32 +27,32 @@ sprint order in **Execution Order**, carry the actual priority.
 
 ## Priority Index (single glance)
 
-| Rank | Tier      | Feature                                                                                                    | Effort  |
-| ---- | --------- | ---------------------------------------------------------------------------------------------------------- | ------- |
-| 0    | Quick Win | Fix stale docs                                                                                             | 30 min  |
-| 1    | MUST      | ✅ Live job discovery — seed the empty index                                                               | 8 h     |
-| 2    | MUST      | ✅ Chrome Extension — code complete (2 sub-items open)                                                     | 15–20 h |
-| 3    | MUST      | ✅ ATS Scoring upgrade (60% → 85%)                                                                         | 8–12 h  |
-| 4    | IMPORTANT | Resume template library - DONE 2026-12-30                                                                  | 6 h     |
-| 5    | IMPORTANT | Cover letter generator - DONE 2026-12-30                                                                   | 4 h     |
-| 16   | IMPORTANT | ✅ Ghost-listing detection and tagging (shipped 2026-09-30)                                                | 5–7 h   |
-| 17   | IMPORTANT | Design-preserving DOCX tailoring (extends #4/#8) - DONE 2026-12-30                                         | 20-28 h |
-| 18   | IMPORTANT | Tailoring review UX: per-line accept/dismiss + one-click fixes - DONE 2026-12-30                           | 12-16 h |
-| 20   | IMPORTANT | Public no-signup ATS checker (gated on #13)                                                                | 10-14 h |
-| 6    | IMPORTANT | Email digest recommendations - DONE 2026-12-30                                                             | 6–8 h   |
-| 7    | IMPORTANT | UI onboarding fixes - DONE 2026-12-30                                                                      | 2–3 h   |
-| 8    | QUALITY   | Resume tailoring depth - DONE 2026-12-30                                                                   | 4–6 h   |
-| 9    | QUALITY   | Real ATS emulation (parsable check) - DONE 2026-12-30                                                      | 8 h     |
-| 10   | QUALITY   | Analytics depth - DONE 2026-12-30                                                                          | 4–6 h   |
-| 21   | QUALITY   | Feed scale-up: more connectors incl. India boards (extends #1) - DONE 2026-12-30                           | 16 h    |
-| 11   | QUALITY   | Testing gaps - DONE 2026-12-30                                                                             | 4–6 h   |
-| 12   | POLISH    | Kanban DnD, filters, quick preview, loaders - DONE 2026-12-30                                              | 8–12 h  |
-| 22   | POLISH    | Gamification: daily goals, points, badges, seasons                                                         | 16-22 h |
-| 13   | SHIP      | Production deployment verification (pre-flight done; platform pending)                                     | 4–6 h   |
-| 14   | FUTURE    | Extension copilot v2/v3: capture, autofill, queue, attach                                                  | 48-60 h |
-| 19   | FUTURE    | Learned answers vault (feeds #14 autofill) - DONE 2026-12-30 (vault/API/UI; extension hook lands with #14) | 12-16 h |
-| 23   | FUTURE    | Google Docs import/export (needs #17) - DONE 2026-12-30                                                    | 12-16 h |
-| 15   | FUTURE    | JobPilot referral agent - DONE 2026-12-30 (contacts, finder, composer, Gmail, tracking)                    | 20–30 h |
+| Rank | Tier      | Feature                                                                                                      | Effort  |
+| ---- | --------- | ------------------------------------------------------------------------------------------------------------ | ------- |
+| 0    | Quick Win | Fix stale docs                                                                                               | 30 min  |
+| 1    | MUST      | ✅ Live job discovery — seed the empty index                                                                 | 8 h     |
+| 2    | MUST      | ✅ Chrome Extension — code complete (2 sub-items open)                                                       | 15–20 h |
+| 3    | MUST      | ✅ ATS Scoring upgrade (60% → 85%)                                                                           | 8–12 h  |
+| 4    | IMPORTANT | Resume template library - DONE 2026-12-30                                                                    | 6 h     |
+| 5    | IMPORTANT | Cover letter generator - DONE 2026-12-30                                                                     | 4 h     |
+| 16   | IMPORTANT | ✅ Ghost-listing detection and tagging (shipped 2026-09-30)                                                  | 5–7 h   |
+| 17   | IMPORTANT | Design-preserving DOCX tailoring (extends #4/#8) - DONE 2026-12-30                                           | 20-28 h |
+| 18   | IMPORTANT | Tailoring review UX: per-line accept/dismiss + one-click fixes - DONE 2026-12-30                             | 12-16 h |
+| 20   | IMPORTANT | Public no-signup ATS checker (gated on #13)                                                                  | 10-14 h |
+| 6    | IMPORTANT | Email digest recommendations - DONE 2026-12-30                                                               | 6–8 h   |
+| 7    | IMPORTANT | UI onboarding fixes - DONE 2026-12-30                                                                        | 2–3 h   |
+| 8    | QUALITY   | Resume tailoring depth - DONE 2026-12-30                                                                     | 4–6 h   |
+| 9    | QUALITY   | Real ATS emulation (parsable check) - DONE 2026-12-30                                                        | 8 h     |
+| 10   | QUALITY   | Analytics depth - DONE 2026-12-30                                                                            | 4–6 h   |
+| 21   | QUALITY   | Feed scale-up: more connectors incl. India boards (extends #1) - DONE 2026-12-30                             | 16 h    |
+| 11   | QUALITY   | Testing gaps - DONE 2026-12-30                                                                               | 4–6 h   |
+| 12   | POLISH    | Kanban DnD, filters, quick preview, loaders - DONE 2026-12-30                                                | 8–12 h  |
+| 22   | POLISH    | Gamification: daily goals, points, badges, seasons                                                           | 16-22 h |
+| 13   | SHIP      | Production deployment verification (pre-flight done; platform pending)                                       | 4–6 h   |
+| 14   | FUTURE    | Extension copilot v2/v3: capture, autofill, queue, attach - DONE (code) 2026-12-30, manual DOM phase pending | 48-60 h |
+| 19   | FUTURE    | Learned answers vault (feeds #14 autofill) - DONE 2026-12-30 (vault/API/UI; extension hook lands with #14)   | 12-16 h |
+| 23   | FUTURE    | Google Docs import/export (needs #17) - DONE 2026-12-30                                                      | 12-16 h |
+| 15   | FUTURE    | JobPilot referral agent - DONE 2026-12-30 (contacts, finder, composer, Gmail, tracking)                      | 20–30 h |
 
 ---
 
@@ -392,13 +392,13 @@ _New product dimensions. Deliberately last — they consume the foundation above
 **Expanded 2026-12-30 (Rezifi copilot parity):** #2 ships auto-track AFTER submit on 4 platforms. Rezifi's copilot works BEFORE submit on ~20 platforms: captures postings in-situ, opens Apply, fills page-after-page, attaches the tailored resume, queues jobs in background tabs - and stops before Submit. That is now this item. **Hard invariant, unchanged: the copilot never submits. A human clicks Submit.**
 
 - [x] **Extension hardening (pre-requisite, done 2026-12-30):** heading-scoped detector markers (confirmation copy must live in a heading; URL/title signals unchanged; Lever's pre-submit form no longer counts as a marker) + per-tab pending-draft queue (`utils/pending-drafts.ts`: tab-keyed record, legacy single-draft migration, real badge counts, closed-tab pruning via tabs.query ids - no new manifest permission). Verified by fixture/unit tests only; the live real-DOM gate below remains open and user-owned.
-- [ ] **Gate first:** #2 manual real-DOM verification passes on Greenhouse/Lever/Ashby/Workday live postings (fixtures pin our assumptions, not their DOMs) - no platform broadening before this
-- [ ] **v2 - Capture (12 h):** LinkedIn Easy Apply, Indeed, Naukri + generic board capture into the existing idempotent upsert (`POST /applications/from-extension` widened for save-without-apply); detectors keep the URL + structural-marker anti-false-positive rule; side-panel vs popup decision spiked and recorded
-- [ ] **v3 - Autofill core (20 h):** semantic field mapping (profile -> form), multi-step pages (waits, validation states, SPA route changes), filled fields highlighted for review, per-platform toggles, always-ask default retained from #2
-- [ ] **v3 - Copilot mechanics (16-20 h):** open Apply from the posting, click Next through steps until the review/submit step and STOP; background-tab queue (sequential processing, per-job status, failure isolation, cancel-all); audit-log every fill session
-- [ ] **Auto-attach tailored resume (in copilot mechanics):** generate/fetch the job's tailored resume (#8 path), attach to file inputs across input variants, surface filename + preview at the stop step for the human's final check
-- [ ] **AI answers to open-ended questions (4 h):** profile + parsedJD grounded, truth-bounded; answers sourced from #19 vault when available (vault built 2026-12-30 - `POST /answers/match` with scope precedence + provenance), provenance shown in popup
-- **Done when:** synthetic multi-step fixture sites + one live sandbox posting per platform fill to the stop step, with a test asserting no Submit click ever fires. **Depends on:** #2 gate, #19 for learned answers. **Feeds:** #15 (knows where the user applied).
+- [x] **Gate first:** #2 manual real-DOM verification passes on Greenhouse/Lever/Ashby/Workday live postings (fixtures pin our assumptions, not their DOMs) - no platform broadening before this - RESEQUENCED 2026-12-30 by owner decision (code-first): built under fixture tests now; the live real-DOM pass is the first item of the deferred manual testing phase (ADR 0006)
+- [x] **v2 - Capture (12 h):** LinkedIn Easy Apply, Indeed, Naukri + generic board capture into the existing idempotent upsert (`POST /applications/from-extension` widened for save-without-apply); detectors keep the URL + structural-marker anti-false-positive rule; side-panel vs popup decision spiked and recorded - DONE 2026-12-30: capture-only extraction for LinkedIn/Indeed/Naukri (Easy Apply automation deferred per ADR 0006), `intent: "saved"` widening back-compatible, side panel adopted (ADR 0006)
+- [x] **v3 - Autofill core (20 h):** semantic field mapping (profile -> form), multi-step pages (waits, validation states, SPA route changes), filled fields highlighted for review, per-platform toggles, always-ask default retained from #2 - DONE 2026-12-30: label/name/autocomplete mapper (golden-tested; sensitive/no-data fields skipped+flagged, phone/location never invented), native-setter fills with input/change events, existing per-platform toggles + global copilot toggle in Options
+- [x] **v3 - Copilot mechanics (16-20 h):** open Apply from the posting, click Next through steps until the review/submit step and STOP; background-tab queue (sequential processing, per-job status, failure isolation, cancel-all); audit-log every fill session - DONE 2026-12-30: Next-whitelist button classification (submit never clicked, fixture-pinned), background queue runner in the worker with per-job failure isolation + cancel, audit events via /extension/audit into EXTENSION_COPILOT_EVENT
+- [x] **Auto-attach tailored resume (in copilot mechanics):** generate/fetch the job's tailored resume (#8 path), attach to file inputs across input variants, surface filename + preview at the stop step for the human's final check - DONE 2026-12-30: /extension/tailored-resume finds or generates (JD parse first if needed) and returns base64 PDF; content attaches via DataTransfer; filename surfaced in side panel + audit. Preview = filename/profile-truth (no page-side preview possible); human reviews the actual form before submitting
+- [x] **AI answers to open-ended questions (4 h):** profile + parsedJD grounded, truth-bounded; answers sourced from #19 vault when available (vault built 2026-12-30 - `POST /answers/match` with scope precedence + provenance), provenance shown in popup - DONE 2026-12-30: /extension/ai-answer (vault hit -> provenance, else AI structured grounded answer, else template fallback; denylist questions refused 400), provenance shown in side panel, edits offered as learn-on-correction writes
+- **Done when (code cut met):** synthetic multi-step fixture site fills to the stop step with a test asserting no Submit click ever fires; live sandbox posting per platform fill-to-stop is part of the deferred manual phase. **Depends on:** #19 (done, vault answers + provenance). **Feeds:** #15 (knows where the user applied — capture now also seeds Jobs pre-apply).
 
 ---
 

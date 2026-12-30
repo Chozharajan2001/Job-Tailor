@@ -19,7 +19,8 @@ export type AuditEventType =
   | "ALL_SESSIONS_REVOKED"
   | "API_KEY_ISSUED"
   | "API_KEY_REVOKED"
-  | "API_KEY_AUTH_FAILED";
+  | "API_KEY_AUTH_FAILED"
+  | "EXTENSION_COPILOT_EVENT";
 
 export interface AuditEventData {
   userId?: string;

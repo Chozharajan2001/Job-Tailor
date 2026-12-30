@@ -42,6 +42,13 @@ document
   .getElementById("test")
   ?.addEventListener("click", () => void testConnection());
 
+document
+  .getElementById("copilotEnabled")
+  ?.addEventListener("change", (event) => {
+    const checked = (event.target as HTMLInputElement).checked;
+    void chrome.storage.sync.set({ copilotEnabled: checked });
+  });
+
 async function load(): Promise<void> {
   // M11 migration: local first, sync fallback for pre-migration installs.
   const local = await chrome.storage.local.get(["apiBase", "apiKey"]);
@@ -52,10 +59,12 @@ async function load(): Promise<void> {
           "apiKey",
           "enabledPlatforms",
           "alwaysAddPlatforms",
+          "copilotEnabled",
         ])
       : await chrome.storage.sync.get([
           "enabledPlatforms",
           "alwaysAddPlatforms",
+          "copilotEnabled",
         ]);
   const data = { ...synced, ...local };
   if (apiBaseEl) apiBaseEl.value = (data.apiBase as string) ?? "";
@@ -67,6 +76,11 @@ async function load(): Promise<void> {
   const always = (data.alwaysAddPlatforms ?? {}) as Partial<
     Record<PlatformId, boolean>
   >;
+
+  const copilotEl = document.getElementById(
+    "copilotEnabled",
+  ) as HTMLInputElement | null;
+  if (copilotEl) copilotEl.checked = data.copilotEnabled !== false;
 
   const tbody = document.getElementById("platforms");
   for (const id of PLATFORMS) {

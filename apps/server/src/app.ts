@@ -106,6 +106,48 @@ app.post(
   (await import("./controllers/application-extension.controller.js"))
     .createFromExtension,
 );
+
+// Copilot endpoints (#14): API-key auth, background worker only.
+const copilot = await import("./controllers/extension-copilot.controller.js");
+const copilotAuth = (await import("./middleware/api-key-auth.js"))
+  .authenticateByApiKey;
+const copilotValidate = (await import("./middleware/validation.js"))
+  .validateBody;
+app.get(
+  "/api/v1/extension/autofill-profile",
+  copilotAuth,
+  copilot.getAutofillProfile,
+);
+app.post(
+  "/api/v1/extension/answer-match",
+  copilotAuth,
+  copilotValidate(copilot.answerMatchSchema),
+  copilot.answerMatch,
+);
+app.post(
+  "/api/v1/extension/ai-answer",
+  copilotAuth,
+  copilotValidate(copilot.aiAnswerSchema),
+  copilot.aiAnswer,
+);
+app.post(
+  "/api/v1/extension/tailored-resume",
+  copilotAuth,
+  copilotValidate(copilot.tailoredResumeSchema),
+  copilot.tailoredResume,
+);
+app.post(
+  "/api/v1/extension/answers",
+  copilotAuth,
+  copilotValidate(copilot.createVaultAnswerSchema),
+  copilot.createVaultAnswer,
+);
+app.post(
+  "/api/v1/extension/audit",
+  copilotAuth,
+  copilotValidate(copilot.auditEventSchema),
+  copilot.copilotAudit,
+);
 app.use(
   "/api/v1/applications",
   (await import("./routes/application.routes.js")).default,

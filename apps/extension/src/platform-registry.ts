@@ -1,4 +1,4 @@
-import type { PlatformConfig } from "./types.js";
+import type { CapturePlatformConfig, PlatformConfig } from "./types.js";
 import { greenhouseDetector } from "./detectors/greenhouse.js";
 import { leverDetector } from "./detectors/lever.js";
 import { ashbyDetector } from "./detectors/ashby.js";
@@ -40,6 +40,41 @@ export const PLATFORMS: PlatformConfig[] = [
     extractor: workdayExtractor,
   },
 ];
+
+import {
+  extractIndeedPosting,
+  extractLinkedinPosting,
+  extractNaukriPosting,
+} from "./extractors/capture.js";
+
+/**
+ * Read-only capture platforms (#14 v2): posting extraction only,
+ * invoked explicitly from the side panel. No detectors - nothing is
+ * auto-saved or auto-filled on these domains without a user gesture.
+ */
+export const CAPTURE_PLATFORMS: CapturePlatformConfig[] = [
+  {
+    id: "linkedin",
+    urlMatch: /^https:\/\/(www\.)?linkedin\.com\/jobs\//,
+    extractPosting: extractLinkedinPosting,
+  },
+  {
+    id: "indeed",
+    urlMatch: /^https:\/\/([\w-]+\.)?indeed\.(com|co\.uk|com\.au|in|ie)\//,
+    extractPosting: extractIndeedPosting,
+  },
+  {
+    id: "naukri",
+    urlMatch: /^https:\/\/([\w-]+\.)?naukri\.com\//,
+    extractPosting: extractNaukriPosting,
+  },
+];
+
+export function detectCapturePlatform(
+  url: string,
+): CapturePlatformConfig | null {
+  return CAPTURE_PLATFORMS.find((p) => p.urlMatch.test(url)) ?? null;
+}
 
 export function detectPlatform(url: string): PlatformConfig | null {
   return PLATFORMS.find((p) => p.urlMatch.test(url)) ?? null;
