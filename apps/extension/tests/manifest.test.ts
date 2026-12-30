@@ -32,8 +32,19 @@ describe("manifest.json", () => {
     expect(matches.some((m) => m.includes("myworkdayjobs.com"))).toBe(true);
   });
 
-  it("keeps permissions minimal (storage only, no broad host access)", () => {
-    expect(manifest.permissions).toEqual(["storage"]);
+  it("keeps permissions minimal (storage + sidePanel + activeTab, no broad host access)", () => {
+    expect(manifest.permissions).toEqual(["storage", "sidePanel", "activeTab"]);
     expect(manifest.host_permissions).toContain("http://localhost:5000/*");
+  });
+
+  it("declares the copilot side panel", () => {
+    expect(manifest.side_panel.default_path).toBe("sidepanel.html");
+  });
+
+  it("injects content.js on the capture board domains too", () => {
+    const matches: string[] = manifest.content_scripts[0].matches;
+    expect(matches.some((m) => m.includes("linkedin.com"))).toBe(true);
+    expect(matches.some((m) => m.includes("indeed.com"))).toBe(true);
+    expect(matches.some((m) => m.includes("naukri.com"))).toBe(true);
   });
 });

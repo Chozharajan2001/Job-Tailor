@@ -16,6 +16,7 @@ const entries = [
   ["src/content/index.ts", "content.js"],
   ["src/popup/popup.ts", "popup.js"],
   ["src/options/options.ts", "options.js"],
+  ["src/sidepanel/sidepanel.ts", "sidepanel.js"],
 ];
 
 const sharedOptions = {
@@ -51,7 +52,14 @@ async function run() {
 // resolve next to the copied js bundles in dist/).
 cpSync(join(root, "manifest.json"), join(outDir, "manifest.json"));
 cpSync(join(root, "src", "popup", "popup.html"), join(outDir, "popup.html"));
-cpSync(join(root, "src", "options", "options.html"), join(outDir, "options.html"));
+cpSync(
+  join(root, "src", "options", "options.html"),
+  join(outDir, "options.html"),
+);
+cpSync(
+  join(root, "src", "sidepanel", "sidepanel.html"),
+  join(outDir, "sidepanel.html"),
+);
 
 run().catch((err) => {
   console.error(err);

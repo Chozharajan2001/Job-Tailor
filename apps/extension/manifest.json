@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "JobTailor Auto-Track",
   "version": "0.1.0",
-  "description": "Detects job applications on Greenhouse, Lever, Ashby, and Workday, and offers to add them to your JobTailor tracker.",
-  "permissions": ["storage"],
+  "description": "Tracks applications on Greenhouse, Lever, Ashby, and Workday, captures postings from LinkedIn/Indeed/Naukri, and autofills application forms for your review \u2014 never submits.",
+  "permissions": ["storage", "sidePanel", "activeTab"],
   "host_permissions": ["http://localhost:5000/*", "https://*.onrender.com/*"],
   "background": {
     "service_worker": "background.js"
@@ -20,10 +20,17 @@
         "https://job-boards.greenhouse.io/*",
         "https://jobs.lever.co/*",
         "https://jobs.ashbyhq.com/*",
-        "https://*.myworkdayjobs.com/*"
+        "https://*.myworkdayjobs.com/*",
+        "https://www.linkedin.com/jobs/*",
+        "https://*.indeed.com/*",
+        "https://*.indeed.co.uk/*",
+        "https://www.naukri.com/*"
       ],
       "js": ["content.js"],
       "run_at": "document_idle"
     }
-  ]
+  ],
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  }
 }

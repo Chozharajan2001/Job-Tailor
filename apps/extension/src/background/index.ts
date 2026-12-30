@@ -1,4 +1,5 @@
 import type { ApplicationDraft } from "../types.js";
+import { handleCopilotMessage } from "./copilot.js";
 import { isValidApiBase, normalizeApiBase } from "../utils/api-base.js";
 import {
   addPendingDraft,
@@ -25,6 +26,7 @@ interface PostResult {
   ok: boolean;
   error?: string;
   alreadyTracked?: boolean;
+  jobId?: string;
 }
 
 chrome.runtime.onInstalled.addListener(() => {
@@ -43,6 +45,18 @@ chrome.runtime.onMessage.addListener(
     }
     if (msg?.type === "USER_CONFIRMED_ADD") {
       void confirmPending(msg.tabId, msg.draft).then(sendResponse);
+      return true; // async response
+    }
+    if (
+      typeof msg?.type === "string" &&
+      (msg.type.startsWith("COPILOT_") ||
+        msg.type.startsWith("QUEUE_") ||
+        msg.type === "CAPTURE_SAVE")
+    ) {
+      void handleCopilotMessage(
+        msg as unknown as Parameters<typeof handleCopilotMessage>[0],
+        postDraft,
+      ).then((r) => sendResponse(r));
       return true; // async response
     }
     if (msg?.type === "DISMISS") {
@@ -196,7 +210,7 @@ async function postDraft(draft: ApplicationDraft): Promise<PostResult> {
     const body = (await res.json().catch(() => null)) as {
       success?: boolean;
       error?: { message?: string };
-      data?: { applicationCreated?: boolean };
+      data?: { applicationCreated?: boolean; jobId?: string };
     } | null;
     if (!res.ok) {
       return {
@@ -207,6 +221,7 @@ async function postDraft(draft: ApplicationDraft): Promise<PostResult> {
     return {
       ok: true,
       alreadyTracked: body?.data?.applicationCreated === false,
+      jobId: body?.data?.jobId,
     };
   } catch (err) {
     return { ok: false, error: `Could not reach the server: ${String(err)}` };

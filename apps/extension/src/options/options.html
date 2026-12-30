@@ -54,10 +54,18 @@
     <h1>JobTailor Auto-Track settings</h1>
 
     <label class="field" for="apiBase">JobTailor API base URL</label>
-    <input type="text" id="apiBase" placeholder="http://localhost:5000/api/v1" />
+    <input
+      type="text"
+      id="apiBase"
+      placeholder="http://localhost:5000/api/v1"
+    />
 
     <label class="field" for="apiKey">API key</label>
-    <input type="text" id="apiKey" placeholder="jtk_… (JobTailor → Settings → API keys)" />
+    <input
+      type="text"
+      id="apiKey"
+      placeholder="jtk_… (JobTailor → Settings → API keys)"
+    />
     <p class="hint">
       Generated in JobTailor under Settings → API keys. Shown once when created;
       store it here. Revoking it in JobTailor disables this extension instantly.
@@ -80,6 +88,12 @@
       </thead>
       <tbody id="platforms"></tbody>
     </table>
+    <h2>Copilot</h2>
+    <label>
+      <input type="checkbox" id="copilotEnabled" checked />
+      Enable copilot autofill (fill, attach, queue). The copilot never clicks
+      Submit — it always stops for your review.
+    </label>
     <p class="hint">
       "Always add" skips the confirmation popup for that platform. Leave it off
       until you trust the detector — a false positive would silently create a

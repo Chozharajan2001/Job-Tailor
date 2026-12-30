@@ -6,7 +6,16 @@
  * server rejects the request with INVALID_DRAFT and the popup surfaces it.
  */
 
-export type Platform = "greenhouse" | "lever" | "ashby" | "workday" | "unknown";
+export type Platform =
+  | "greenhouse"
+  | "lever"
+  | "ashby"
+  | "workday"
+  | "linkedin"
+  | "indeed"
+  | "naukri"
+  | "generic"
+  | "unknown";
 
 export interface ApplicationDraft {
   platform: Platform;
@@ -15,6 +24,8 @@ export interface ApplicationDraft {
   jobTitle: string;
   jdRawText: string;
   detectedAt: string; // ISO
+  /** Capture intent (#14): omitted = "applied" (auto-track legacy). */
+  intent?: "applied" | "saved";
 }
 
 /** What detectors and extractors get to inspect: the live page. */
@@ -33,6 +44,12 @@ export interface Detector {
 export interface Extractor {
   id: Platform;
   extract(ctx: PageContext): ApplicationDraft;
+}
+
+export interface CapturePlatformConfig {
+  id: Exclude<Platform, "unknown">;
+  urlMatch: RegExp;
+  extractPosting(ctx: PageContext): ApplicationDraft;
 }
 
 export interface PlatformConfig {

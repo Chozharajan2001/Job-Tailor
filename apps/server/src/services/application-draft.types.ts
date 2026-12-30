@@ -5,10 +5,21 @@
  * extension packages; the Zod schema in the controller is the source of truth.
  */
 export interface ApplicationDraft {
-  platform: "greenhouse" | "lever" | "ashby" | "workday" | "unknown";
+  platform:
+    | "greenhouse"
+    | "lever"
+    | "ashby"
+    | "workday"
+    | "linkedin"
+    | "indeed"
+    | "naukri"
+    | "generic"
+    | "unknown";
   sourceUrl: string;
   companyName: string;
   jobTitle: string;
   jdRawText: string;
   detectedAt: string; // ISO
+  /** Capture intent (#14): omitted = "applied" (auto-track legacy). */
+  intent?: "applied" | "saved";
 }

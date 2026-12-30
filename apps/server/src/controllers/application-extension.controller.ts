@@ -6,7 +6,21 @@ import type { ApplicationDraft } from "../services/application-draft.types.js";
 import { awardEventSafe } from "../services/gamification.service.js";
 
 const draftSchema = z.object({
-  platform: z.enum(["greenhouse", "lever", "ashby", "workday", "unknown"]),
+  platform: z.enum([
+    "greenhouse",
+    "lever",
+    "ashby",
+    "workday",
+    "linkedin",
+    "indeed",
+    "naukri",
+    "generic",
+    "unknown",
+  ]),
+  // Copilot capture (#14 v2): "saved" records only the Job (no
+  // Application yet); omitted means "applied" - fully back-compatible
+  // with every auto-track payload shipped before this field existed.
+  intent: z.enum(["applied", "saved"]).optional().default("applied"),
   sourceUrl: z.string().url(),
   companyName: z.string().min(1).max(200),
   jobTitle: z.string().min(1).max(200),
@@ -65,6 +79,20 @@ export async function createFromExtension(
     return;
   }
 
+  if (draftBody.intent === "saved") {
+    res.status(201).json({
+      success: true,
+      data: {
+        jobId: job._id,
+        applicationId: null,
+        jobCreated,
+        applicationCreated: false,
+        intent: "saved",
+      },
+    });
+    return;
+  }
+
   const application = await Application.create({
     userId,
     jobId: job._id,
@@ -97,6 +125,7 @@ export async function createFromExtension(
       applicationId: application._id,
       jobCreated,
       applicationCreated: true,
+      intent: "applied",
     },
   });
 }
