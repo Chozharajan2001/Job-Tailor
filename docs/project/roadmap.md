@@ -367,13 +367,17 @@ _Usability improvements. Worth doing, worth deferring._
 
 ---
 
-## 13. Production Deployment Verification (4–6 h)
+## 13. Production Deployment Verification (4-6 h)
 
 **Pre-flight 2026-12-30** (`fix/deployment-config`): local production builds (server via the exact Render command; client Vite) and a production boot smoke (config validation, Mongo connect, scheduler, `/health` 200) passed; `vercel.json` legacy secret/rewrite removed in favour of the proven build-time `VITE_API_BASE_URL`. Platform verification (accounts, secrets in dashboards, prod smoke loop, poll dispatch) is still pending - checkboxes below stay unchecked until actually run on Vercel/Render/Atlas. Checklist: `docs/deployment.md`. Admin endpoints also smoke-verified locally 2026-12-30 (401 without/wrong key, seed 201, poll 200 with live Greenhouse fetch).
 
-- [ ] Verify Vercel (client) + Render (server) + MongoDB Atlas end-to-end: register → profile → job → parse → tailor → apply → track
-- [ ] Environment variable audit & secrets rotation
-- [ ] Confirm the Tier 1 crawl runner and Tier 2 scheduler have a home in production (Render cron / GH Actions schedule)
+**Guided run (next step):** dashboard actions (accounts, env values, GitHub secrets) are done by the account owner; verification commands are run against the deployed URLs and recorded here. Secrets are set in dashboards only - never pasted into chat, docs, or logs; audit is behavioral (health/admin contract), not value inspection.
+
+- [ ] **Accounts + platforms (owner dashboards):** Atlas cluster + database user -> Render Web Service from `render.yaml` (manual deploy, `autoDeploy: false`) -> Vercel project (root `apps/client`, `VITE_API_BASE_URL=https://<render-domain>/api/v1`) -> GitHub repo secrets `JOBTAILOR_API_BASE`, `SOURCE_POLL_ADMIN_KEY`. Order matters: Render first (its domain feeds Vercel), Vercel second, then set `CORS_ORIGIN`/`FRONTEND_URL` on Render to the Vercel domain and deploy manually again
+- [ ] **Environment audit & secrets rotation:** every row of the required-env table in `docs/deployment.md` set in the Render dashboard - fresh >=32-char distinct JWT secrets, `SOURCE_POLL_ADMIN_KEY`, at least one AI provider key, complete SMTP set (login is blocked until verification), `REGISTRATION_MODE=allowlist|closed` on any public deploy
+- [ ] **Prod smoke loop:** `GET /health` 200 -> registration gate behaves per mode -> register/verify/login -> AI JD parse -> tailor + PDF export (proves Chromium on Render) -> create application -> track to a non-saved status
+- [ ] **Schedulers homed:** `poll-sources.yml` manually dispatched once against prod and observed succeeding (6-hour schedule thereafter); in-process digest/stale-cleanup schedulers confirmed in boot logs (Render free-tier sleep noted - the GH Actions poll is the reliable discovery path)
+- [ ] **Extension real-DOM gate (shared with #14):** load `apps/extension/dist` unpacked and verify detection on a live Greenhouse/Lever/Ashby/Workday posting (owner manual step - fixtures do not prove real DOMs)
 
 ---
 
