@@ -73,7 +73,7 @@ npm test           # hermetic suites; see docs/testing.md
 npm run test:coverage --workspace=job-tailor-server   # CI floors 55/50/59/55
 ```
 
-Last measured baseline (2026-12-30, details in docs/project/status.md): 567 tests passed (client 255 across 106 files, server 277 across 42 files, extension 35 across 4 files); typecheck/lint green at commit hooks the same day; server coverage floor last measured 2026-10-05 (above 55/50/59/55), not re-measured since. Re-run `npm test` to re-measure - counts in docs go stale.
+Last measured baseline (2026-12-30, details in docs/project/status.md): 610 tests passed (client 267 across 110 files, server 308 across 48 files, extension 35 across 4 files); typecheck/lint green at commit hooks the same day; server coverage floor last measured 2026-10-05 (above 55/50/59/55), not re-measured since. Re-run `npm test` to re-measure - counts in docs go stale.
 
 Troubleshooting: Mongo refused -> check `MONGODB_URI`; JWT errors after restart -> keep secrets stable; JD parse 502 -> AI key/credits; PDF fails -> Chromium (bundled in Docker image); port busy -> set `PORT` in server env.
 
