@@ -162,10 +162,7 @@ const SENSITIVE_PATTERNS: Array<{ label: string; pattern: RegExp }> = [
     label: "bank details",
     pattern: /\b(bank account|account number|routing number|sort code|iban)\b/,
   },
-  {
-    label: "date of birth",
-    pattern: /\b(date of birth|dob|birth date|birthdate)\b/,
-  },
+  // Date of birth deliberately NOT denylisted (owner decision 2026-12-30): DOB is fillable/learnable; every other sensitive class stays hard-blocked.
   {
     label: "salary/compensation",
     pattern: /\b(salary|compensation|expected ctc|current ctc|expected pay)\b/,

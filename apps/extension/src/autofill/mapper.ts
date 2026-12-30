@@ -20,6 +20,7 @@ export type FieldKind =
   | "currentRole"
   | "currentCompany"
   | "headline"
+  | "dateOfBirth"
   | "skills"
   | "summary"
   | "sensitive"
@@ -42,6 +43,7 @@ export interface AutofillProfileLike {
   phone?: string | null;
   location?: string | null;
   headline?: string | null;
+  dateOfBirth?: string | null;
   linkedinUrl?: string | null;
   githubUrl?: string | null;
   portfolioUrl?: string | null;
@@ -52,8 +54,11 @@ export interface AutofillProfileLike {
   currentCompany?: string | null;
 }
 
+// NOTE: date of birth is deliberately NOT sensitive here (owner
+// decision 2026-12-30): DOB fields are fillable + learnable. Every
+// other class below stays hard-blocked from filling and learning.
 const SENSITIVE_PATTERN =
-  /\b(ssn|social security|national id|government id|passport|bank account|account number|routing number|sort code|iban|date of birth|birth date|birthdate|dob|salary|compensation|ctc|password|passcode|cvv|card number|credit card)\b/;
+  /\b(ssn|social security|national id|government id|passport|bank account|account number|routing number|sort code|iban|salary|compensation|ctc|password|passcode|cvv|card number|credit card)\b/;
 
 function normalize(s: string): string {
   return s
@@ -76,6 +81,8 @@ export function classifyField(field: FieldDescriptor): FieldKind {
     `${field.label} ${field.name} ${field.id} ${field.autocomplete}`,
   );
 
+  if (/\b(date of birth|birth date|birthdate|dob|dateofbirth)\b/.test(hay))
+    return "dateOfBirth";
   if (SENSITIVE_PATTERN.test(hay)) return "sensitive";
   if (/\b(phone|mobile|telephone|contact number|cell)\b/.test(hay))
     return "phone";
@@ -136,6 +143,8 @@ export function valueForKind(
       return profile.currentCompany || null;
     case "headline":
       return profile.headline || null;
+    case "dateOfBirth":
+      return profile.dateOfBirth || null;
     case "skills":
       return profile.skills && profile.skills.length > 0
         ? profile.skills.join(", ")

@@ -41,6 +41,12 @@ const updateProfileSchema = z
       .string()
       .max(500, "Summary cannot exceed 500 characters")
       .optional(),
+    dateOfBirth: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/, "Must be YYYY-MM-DD")
+      .or(z.literal(""))
+      .nullable()
+      .optional(),
     links: z
       .object({
         github: urlOrEmpty.optional(),

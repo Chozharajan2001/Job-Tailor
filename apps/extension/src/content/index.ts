@@ -8,7 +8,7 @@ import {
   fillFromProfile,
   hasSubmitButton,
 } from "../autofill/filler.js";
-import type { AutofillProfileLike } from "../autofill/mapper.js";
+import { classifyField, type AutofillProfileLike } from "../autofill/mapper.js";
 
 /**
  * Content script entry.
@@ -39,6 +39,7 @@ interface FilledRecord {
   index: number;
 }
 let lastFilled: FilledRecord[] = [];
+let lastUnfilled: Array<{ index: number; label: string; kind: string }> = [];
 
 async function init(config: PlatformConfig): Promise<void> {
   if (!(await isPlatformEnabled(config.id))) return;
@@ -109,11 +110,17 @@ function registerCopilotHandlers(config: PlatformConfig | null): void {
                     c.label === f.label,
                 ),
               }));
+              lastUnfilled = report.unfilledLearnable.map((u) => ({
+                index: u.index,
+                label: u.label,
+                kind: u.kind,
+              }));
               sendResponse({
                 ok: true,
                 filled: report.filled,
                 skipped: report.skipped,
                 openQuestions: report.openQuestions,
+                unfilledLearnable: report.unfilledLearnable,
               });
               return;
             }
@@ -160,16 +167,50 @@ function registerCopilotHandlers(config: PlatformConfig | null): void {
                 question: string;
                 value: string;
               }> = [];
+              const seen = new Set<string>();
+              const pushEdit = (label: string, value: string): void => {
+                const key = `${label}\n${value}`;
+                if (seen.has(key)) return;
+                seen.add(key);
+                edits.push({ label, question: label, value });
+              };
+              // (a) corrections to fields the copilot filled
               for (const record of lastFilled) {
                 const field = fields[record.index];
                 if (!field) continue;
                 const current = (field.element as HTMLInputElement).value ?? "";
                 if (current !== record.value && current.trim() !== "") {
-                  edits.push({
-                    label: record.label,
-                    question: record.label,
-                    value: current,
-                  });
+                  pushEdit(record.label, current);
+                }
+              }
+              // (b) answers typed into fields the copilot could not
+              //     fill (lack of information) - learnable, and never
+              //     sensitive (those are excluded upstream)
+              for (const record of lastUnfilled) {
+                const field = fields[record.index];
+                if (!field) continue;
+                const current = (field.element as HTMLInputElement).value ?? "";
+                if (current.trim() !== "") {
+                  pushEdit(record.label, current);
+                }
+              }
+              // (c) no fill was run: offer remembering values the user
+              //     completed by hand in learnable-kind fields
+              if (lastFilled.length === 0 && lastUnfilled.length === 0) {
+                for (const field of fields) {
+                  const kind = classifyField(field.descriptor);
+                  if (
+                    kind !== "unknown" &&
+                    kind !== "dateOfBirth" &&
+                    kind !== "phone" &&
+                    kind !== "location" &&
+                    kind !== "summary"
+                  ) {
+                    continue;
+                  }
+                  const current =
+                    (field.element as HTMLInputElement).value ?? "";
+                  if (current.trim() !== "") pushEdit(field.label, current);
                 }
               }
               sendResponse({ ok: true, edits });

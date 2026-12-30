@@ -237,6 +237,7 @@ describe("extension copilot API (#14)", () => {
           } as never,
         ],
         links: { linkedin: "https://linkedin.com/in/ada" },
+        dateOfBirth: "1990-05-17",
       },
     );
     expect(flat.phone).toBeNull();
@@ -244,6 +245,7 @@ describe("extension copilot API (#14)", () => {
     expect(flat.headline).toBe("Senior Engineer at Acme");
     expect(flat.linkedinUrl).toContain("linkedin.com");
     expect(flat.skills).toEqual(["React"]);
+    expect(flat.dateOfBirth).toBe("1990-05-17");
     expect(flat.fullName).toBe("Ada Lovelace");
   });
 
@@ -295,6 +297,29 @@ describe("extension copilot API (#14)", () => {
     });
     expect(fallback.body.data.source).toBe("template");
     expect(fallback.body.data.answer).toContain("React");
+  });
+
+  it("dateOfBirth survives a resume-upload profile upsert and surfaces in autofill payload", async () => {
+    const { Profile } = await import("../models/Profile.model.js");
+    await Profile.updateOne(
+      { userId: userA },
+      { $set: { dateOfBirth: "1988-01-02" } },
+    );
+    await seedProfile(userA); // simulates PDF/DOCX upload re-populating the profile
+    const res = await request(makeApp(userA)).get(
+      "/extension/autofill-profile",
+    );
+    expect(res.body.data.dateOfBirth).toBe("1988-01-02");
+  });
+
+  it("ai-answer allows date-of-birth questions (owner decision 2026-12-30)", async () => {
+    const res = await request(makeApp(userA))
+      .post("/extension/ai-answer")
+      .send({
+        question: "What is your date of birth?",
+      });
+    expect(res.status).toBe(200);
+    expect(res.body.data.source).toBe("ai");
   });
 
   it("ai-answer refuses denylist-class questions outright", async () => {

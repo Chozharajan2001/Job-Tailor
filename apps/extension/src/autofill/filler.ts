@@ -148,6 +148,12 @@ export interface OpenQuestionEntry {
  * and open-ended textarea questions for the AI-answer path.
  * Already-filled fields are left untouched unless `overwrite`.
  */
+export interface UnfilledLearnableEntry {
+  index: number;
+  label: string;
+  kind: FieldKind;
+}
+
 export function fillFromProfile(
   doc: Document,
   profile: AutofillProfileLike,
@@ -156,6 +162,7 @@ export function fillFromProfile(
   filled: FillReportEntry[];
   skipped: SkipReportEntry[];
   openQuestions: OpenQuestionEntry[];
+  unfilledLearnable: UnfilledLearnableEntry[];
   fields: CollectedField[];
 } {
   const fields = collectFields(doc);
@@ -166,6 +173,7 @@ export function fillFromProfile(
   const filled: FillReportEntry[] = [];
   const skipped: SkipReportEntry[] = [];
   const openQuestions: OpenQuestionEntry[] = [];
+  const unfilledLearnable: UnfilledLearnableEntry[] = [];
 
   fields.forEach((field, index) => {
     const kind = classifyField(field.descriptor);
@@ -191,15 +199,24 @@ export function fillFromProfile(
     }
     if (kind === "phone" || kind === "location") {
       skipped.push({ label: field.label, kind, reason: "no-data" });
+      unfilledLearnable.push({ index, label: field.label, kind });
       return;
     }
-    if (kind === "unknown" && field.descriptor.tag === "textarea") {
-      openQuestions.push({ index, label: field.label });
+    // Learnable blanks: fields the extension could not fill for lack
+    // of information. If the user types into them, the side panel can
+    // offer to remember the answer (sensitive kinds never reach here).
+    const learnable =
+      kind === "unknown" || kind === "dateOfBirth" || kind === "summary";
+    if (learnable) {
+      unfilledLearnable.push({ index, label: field.label, kind });
+      if (field.descriptor.tag === "textarea" || kind === "dateOfBirth") {
+        openQuestions.push({ index, label: field.label });
+      }
     }
     void valueForKind(kind, profile);
   });
 
-  return { filled, skipped, openQuestions, fields };
+  return { filled, skipped, openQuestions, unfilledLearnable, fields };
 }
 
 // --- Next / Submit classification (the hard stop) ---------------------------
