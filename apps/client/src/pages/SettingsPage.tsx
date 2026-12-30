@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "../services/api";
 import { toast } from "react-hot-toast";
 import { KeyRound, Copy, Trash2, Plus } from "lucide-react";
+import EmailDigestPreferences from "../components/settings/EmailDigestPreferences";
 
 interface ApiKeyRow {
   id: string;
@@ -70,6 +71,8 @@ export default function SettingsPage() {
           Changing your password revokes all keys.
         </p>
       </div>
+
+      <EmailDigestPreferences />
 
       {rawOnce && (
         <div

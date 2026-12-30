@@ -60,6 +60,7 @@ export const config = {
    * routes return 503 rather than silently running with no auth.
    */
   sourcePollAdminKey: process.env.SOURCE_POLL_ADMIN_KEY || "",
+  publicApiUrl: (process.env.PUBLIC_API_URL || "").replace(/\/+$/, ""),
 
   /**
    * Self-registration mode. The gate re-reads the environment per request

@@ -39,7 +39,7 @@ sprint order in **Execution Order**, carry the actual priority.
 | 17   | IMPORTANT | Design-preserving DOCX tailoring (extends #4/#8)                       | 20-28 h |
 | 18   | IMPORTANT | Tailoring review UX: per-line accept/dismiss + one-click fixes         | 12-16 h |
 | 20   | IMPORTANT | Public no-signup ATS checker (gated on #13)                            | 10-14 h |
-| 6    | IMPORTANT | Email digest recommendations                                           | 6–8 h   |
+| 6    | IMPORTANT | Email digest recommendations - DONE 2026-12-30                         | 6–8 h   |
 | 7    | IMPORTANT | UI onboarding fixes - DONE 2026-12-30                                  | 2–3 h   |
 | 8    | QUALITY   | Resume tailoring depth                                                 | 4–6 h   |
 | 9    | QUALITY   | Real ATS emulation (parsable check)                                    | 8 h     |
@@ -242,17 +242,17 @@ _Nothing is broken without these, but every serious competitor has them._
 
 ---
 
-## 6. Email Digest Recommendations (6–8 h)
+## 6. Email Digest Recommendations (6-8 h) - DONE (2026-12-30)
 
 **Why:** turns the product from "open the app and search" into "jobs arrive to you." Builds directly on Tier 1 #1 (needs a populated index) and reuses `FeedService` + `email.service.ts`.
 
-- [ ] User preference model — `emailDigest: { enabled, frequency: 'daily' | 'weekly' | 'off', lastSent }` on User
-- [ ] Recommendation engine — reuse `FeedService` ranking (skills + watches → top 5–10 jobs)
-- [ ] HTML digest template — job cards: title, company, match %, seniority, link into the app
-- [ ] Scheduler/cron — daily 9 AM / weekly Monday 9 AM (node-cron or Render/GitHub scheduled workflow)
-- [ ] Dedup — `digestHistory` per user; skip jobs already sent, applied to, or tracker-excluded
-- [ ] Candidate quality — skip high-`ghostRisk` listings from #16 unless the user overrode the verdict
-- [ ] Preference UI + unsubscribe link in footer
+- [x] User preference model - `emailDigest: { enabled, frequency: 'daily' | 'weekly' | 'off', lastSent }` on User (subdoc + digestHistory capped at 200)
+- [x] Recommendation engine - reuse `FeedService` ranking (skills + watches -> top 5 daily / 10 weekly, over-fetched 25 then filtered)
+- [x] HTML digest template - job cards: title, company, location, seniority, match note, apply link (`buildEmailDigestHTML`, all fields escaped)
+- [x] Scheduler/cron - in-process node-cron daily 09:00 + Mondays 09:00 (`jobs/email-digest.job.ts`, overlap-guarded like StaleCleanup)
+- [x] Dedup - `digestHistory` per user; skip jobs already sent (feed already excludes tracker-imported)
+- [x] Candidate quality - skip ghostRisk >= 0.6 unless `userGhostVerdict: 'real'` (`filterDigestCandidates`)
+- [x] Preference UI + unsubscribe link in footer (Settings Email Digest card; HMAC-signed expiring token, `GET /auth/me/email-digest/unsubscribe`)
 
 ---
 

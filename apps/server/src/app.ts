@@ -9,6 +9,7 @@ import { config, validateConfig } from "./config/index.js";
 import { connectDatabase, disconnectDatabase } from "./config/database.js";
 import { errorHandler, asyncHandler } from "./middleware/error-handler.js";
 import { startStaleCleanupScheduler } from "./jobs/stale-cleanup.job.js";
+import { startEmailDigestScheduler } from "./jobs/email-digest.job.js";
 import { closePdfBrowser } from "./services/pdf-generator.service.js";
 import { logger } from "./utils/logger.js";
 
@@ -143,6 +144,8 @@ async function startServer(): Promise<void> {
 
   // Scheduled background maintenance (stale-job deactivation & link checks)
   startStaleCleanupScheduler();
+  // Scheduled email digests (#6): daily 09:00 + Mondays 09:00 per user frequency
+  startEmailDigestScheduler();
 }
 
 // ─── Graceful Shutdown ─────────────────────────────────────────────
