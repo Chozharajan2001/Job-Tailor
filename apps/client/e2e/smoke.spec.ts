@@ -6,7 +6,8 @@
  * the harness deliberately lacks) -> seeded parsed job visible in
  * /jobs -> tailor page generates a resume AI-off (degraded scoring is
  * the designed path) -> create application via the tracker deep link
- * -> advance status to Interview via the keyboard-accessible menu.
+ * -> keyboard-drag the card, then advance status to Interview via
+ * the keyboard-accessible menu.
  */
 import { test, expect } from "@playwright/test";
 import { E2E_JOB, E2E_USER } from "./support/constants.js";
@@ -54,6 +55,29 @@ test("core loop: login -> job -> tailor -> application -> interview", async ({
   await expect(page.getByText(E2E_JOB.jobTitle).first()).toBeVisible({
     timeout: 30_000,
   });
+
+  // Keyboard drag (#12): focus the drag handle, pick the card up with
+  // Space, move right with arrow keys (15 x 25px steps crosses one
+  // 296px column pitch), drop with Space. The card must land in
+  // Applied - proving the keyboard sensor actually moves
+  // applications, not just pointer drag.
+  const dragHandle = page.getByRole("button", {
+    name: new RegExp(`Drag ${E2E_JOB.jobTitle} to reorder`),
+  });
+  await dragHandle.focus();
+  await page.keyboard.press("Space");
+  // dnd-kit flips aria-pressed on the activator while dragging.
+  await expect(dragHandle).toHaveAttribute("aria-pressed", "true");
+  for (let i = 0; i < 15; i++) {
+    await page.keyboard.press("ArrowRight");
+  }
+  await page.keyboard.press("Space");
+  const appliedCount = page
+    .locator("h3")
+    .filter({ hasText: /^Applied$/ })
+    .locator("xpath=following-sibling::span")
+    .first();
+  await expect(appliedCount).toHaveText("1", { timeout: 15_000 });
 
   // Advance status via the accessible status menu.
   await page

@@ -4,6 +4,9 @@ import { api } from "../services/api";
 import { Download, FileText } from "lucide-react";
 import { Link } from "react-router-dom";
 import { toast } from "react-hot-toast";
+import { QuickATSCheckModal } from "../components/jobs/QuickATSCheckModal";
+import { buildQuickATSRequest } from "./jobs/quick-ats-request";
+import { getMutationErrorMessage } from "./jobs/mutation-error-message";
 import {
   ParsabilityBadge,
   type ParsabilityInfo,
@@ -75,6 +78,7 @@ export default function ResumeTailorPage() {
   const [selectedJobId, setSelectedJobId] = useState<string>("");
   const [selectedTemplateId, setSelectedTemplateId] =
     useState<ResumeTemplateId>(DEFAULT_RESUME_TEMPLATE_ID);
+  const [showQuickATSModal, setShowQuickATSModal] = useState(false);
 
   // ─── Fetch jobs that have been parsed ───────────────────────
   // Distinct cache key from the Jobs page list (different payload shape)
@@ -112,6 +116,24 @@ export default function ResumeTailorPage() {
   });
 
   // ─── Download PDF Mutation ──────────────────────────────────
+  // Quick ATS preview (#12): score the profile against the selected
+  // job without generating a resume version (same endpoint/modal as JobsPage).
+  const quickATSMutation = useMutation({
+    mutationFn: async (jobId: string) => {
+      const req = buildQuickATSRequest(jobId);
+      const response = await api.post<any>(req.url, req.body);
+      return response.data;
+    },
+    onError: (error: any) => {
+      toast.error(
+        getMutationErrorMessage(
+          error,
+          "Quick ATS check failed. Please ensure you have a resume set up.",
+        ),
+      );
+    },
+  });
+
   const downloadPDFMutation = useMutation({
     mutationFn: (resumeId: string) =>
       api.post<{ pdfUrl: string }>(`/resumes/${resumeId}/pdf`),
@@ -255,6 +277,18 @@ export default function ResumeTailorPage() {
                 : "🪄 Generate Tailored Resume"}
             </button>
 
+            {/* Quick ATS preview (#12) */}
+            <button
+              onClick={() => {
+                setShowQuickATSModal(true);
+                quickATSMutation.mutate(selectedJobId);
+              }}
+              disabled={quickATSMutation.isPending}
+              className="w-full py-2.5 bg-white border border-primary text-primary font-semibold rounded-xl hover:bg-primary/5 transition-colors disabled:opacity-50 cursor-pointer"
+            >
+              {quickATSMutation.isPending ? "Checking..." : "Quick ATS Check"}
+            </button>
+
             {generateMutation.isError && (
               <div className="p-4 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700 space-y-2">
                 <p className="font-semibold">Failed to generate resume</p>
@@ -327,6 +361,13 @@ export default function ResumeTailorPage() {
             />
           )}
         </div>
+      )}
+
+      {showQuickATSModal && (
+        <QuickATSCheckModal
+          mutation={quickATSMutation}
+          onClose={() => setShowQuickATSModal(false)}
+        />
       )}
     </div>
   );

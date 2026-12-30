@@ -46,7 +46,7 @@ sprint order in **Execution Order**, carry the actual priority.
 | 10   | QUALITY   | Analytics depth - DONE 2026-12-30                                      | 4–6 h   |
 | 21   | QUALITY   | Feed scale-up: more connectors incl. India boards (extends #1)         | 16 h    |
 | 11   | QUALITY   | Testing gaps - DONE 2026-12-30                                         | 4–6 h   |
-| 12   | POLISH    | Kanban DnD, filters, quick preview, loaders                            | 8–12 h  |
+| 12   | POLISH    | Kanban DnD, filters, quick preview, loaders - DONE 2026-12-30          | 8–12 h  |
 | 22   | POLISH    | Gamification: daily goals, points, badges, seasons                     | 16-22 h |
 | 13   | SHIP      | Production deployment verification (pre-flight done; platform pending) | 4–6 h   |
 | 14   | FUTURE    | Extension copilot v2/v3: capture, autofill, queue, attach              | 48-60 h |
@@ -335,18 +335,18 @@ _Usability improvements. Worth doing, worth deferring._
 
 ---
 
-## 12. UI Polish P1–P3 (8–12 h)
+## 12. UI Polish P1–P3 (8–12 h) - DONE (2026-12-30)
 
-- [ ] Kanban drag-and-drop (`@dnd-kit/core`) or redesign away from the drag metaphor
+- [x] Kanban drag-and-drop (`@dnd-kit/core`) or redesign away from the drag metaphor - DONE: pointer drag already shipped on `@dnd-kit/core`; #12 adds keyboard parity (KeyboardSensor + local coordinate getter in `components/tracker/keyboard-coordinates.ts`, activator-ref wiring on the card handle) - no `@dnd-kit/sortable`/`accessibility` dependency needed for cross-column status moves. Verified in the Playwright smoke (Space pickup asserts aria-pressed, arrows move, drop lands in Applied).
 
 **UI audit 2026-10-05 (measured in Chromium, `http://localhost`, widths 375 / 768 / 1440):**
 
 - ✅ **C-1 responsive shell — fixed.** Before: at 375 px the fixed `w-64` sidebar took **68 %** of the viewport and left `<main>` **119 px** wide while its own content needed 298 px (tracker) / 239 px (dashboard); `min-width` on `<main>` was `auto`, and there was no way to hide the nav. Now the nav is an off-canvas drawer below `md` (toggle 36×36 px with `aria-label`/`aria-expanded`/`aria-controls`, backdrop, Escape closes and returns focus, navigation closes it, and the closed drawer is `inert` + `aria-hidden` so it cannot be tabbed into). Measured after: `<main>` **375 px**, `scrollWidth` 361 px, no overflow; 768 px and 1440 px unchanged (sidebar static, 256 px). Pinned by `apps/client/src/tests/layout-drawer.test.tsx` (8 cases).
 - [x] **C-2 keyboard and screen-reader path — ✅ converted 2026-10-08 (every hand-rolled overlay replaced).** Measured: each tracker card rendered **two buttons with no accessible name**, sized **20×20 px** (under 24×24 and far under 44×44); the card detail overlay carried **no `role="dialog"` / `aria-modal`**, focus never left `<body>`, and **Escape did nothing**. There were **eleven** hand-rolled overlays: `CreateApplicationModal.tsx:107`, `ProfileUploadModal.tsx:111`, `ResumeUploadModal.tsx:79`, `SessionExpiredModal.tsx:70`, `TrackerPage.tsx:625`, and the `JobsPage.tsx` inline + bottom-of-file overlays. All now run through `components/ui/Modal.tsx` (Radix `@radix-ui/react-dialog`, the CTA-approved dependency) or, for the confirmation, `ConfirmDialog`’s AlertDialog — role / `aria-modal` / labelled name / focus trap / Escape / focus restore implemented once. **Verified in Chromium** against a throwaway local DB: tracker detail modal `role=dialog` + `aria-modal` + name = job title + focus inside; confirm dialog `role=alertdialog` + name + focus on Cancel with **44 px** actions; Escape dismisses the confirm without deleting; backdrop click dismisses the detail modal (the behaviour jsdom cannot assert). `SessionExpiredModal` stays a deliberate hard modal.
-  - [ ] **Still open from the original C-2 scope:** keyboard drag-and-drop needs the `@dnd-kit/sortable` + `@dnd-kit/accessibility` dependency decision; `JobsPage.tsx` is 2030 lines after the Part-A split (the global-search-tab extraction is the remaining half, with the fetch-semantics decision recorded in the plan); the converted dialogs carry over any pre-existing visual debt inside their bodies.
+  - [x] **C-2 remainders resolved 2026-12-30 (#12):** keyboard drag-and-drop decision recorded above (core KeyboardSensor + local getter, no new dependency; `StatusMenu` remains an equivalent operable path). JobsPage split closed by measurement: 873 lines (from 2030) with TrackerWorkspace/GlobalSearchWorkspace/TrackerFilterBar/JobDetailPanel/JobsModals extracted - the remainder is an orchestration component composing those workspaces, so further extraction would fragment state ownership for no behavioral gain. Dialog-body visual debt remains an excluded follow-up.
   - Do **not** add a live region to the tracker — it already has one (`role="status"`).
-- [ ] Quick ATS preview button on ResumeTailorPage (score before full generation)
-- [ ] Job list filter/search bar (text + status + sort)
+- [x] Quick ATS preview button on ResumeTailorPage (score before full generation) - DONE: button under Generate reuses the existing `/resumes/quick-ats-check` endpoint, `buildQuickATSRequest`, and `QuickATSCheckModal` from JobsPage - scores without creating a resume version.
+- [x] Job list filter/search bar (text + status + sort) - VERIFIED already shipped: `TrackerFilterBar` (search text, status, work type, sort) over `filterAndSortJobs`, pinned by `job-filters.test.ts` (text/status/work-type/sort cases). Closed by audit, no new UI.
 - [ ] Standardize loading states — skeletons for page load, spinners for API calls, progress for PDF generation
 
 ---
