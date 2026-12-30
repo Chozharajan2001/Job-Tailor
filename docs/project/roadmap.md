@@ -45,7 +45,7 @@ sprint order in **Execution Order**, carry the actual priority.
 | 9    | QUALITY   | Real ATS emulation (parsable check) - DONE 2026-12-30                  | 8 h     |
 | 10   | QUALITY   | Analytics depth - DONE 2026-12-30                                      | 4–6 h   |
 | 21   | QUALITY   | Feed scale-up: more connectors incl. India boards (extends #1)         | 16 h    |
-| 11   | QUALITY   | Testing gaps                                                           | 4–6 h   |
+| 11   | QUALITY   | Testing gaps - DONE 2026-12-30                                         | 4–6 h   |
 | 12   | POLISH    | Kanban DnD, filters, quick preview, loaders                            | 8–12 h  |
 | 22   | POLISH    | Gamification: daily goals, points, badges, seasons                     | 16-22 h |
 | 13   | SHIP      | Production deployment verification (pre-flight done; platform pending) | 4–6 h   |
@@ -309,11 +309,11 @@ _Makes good features great. Nothing breaks without them._
 
 ---
 
-## 11. Testing Gaps (4–6 h)
+## 11. Testing Gaps (4–6 h) - DONE (2026-12-30)
 
-- [ ] Edge-case crawler failure tests — timeout, 403, empty HTML, SPA with no content, redirect loops
-- [ ] AI provider adapter unit tests — completion/structured-output mapping, error normalization, fallback chain
-- [ ] E2E smoke tests (Playwright) — login → create job → parse JD → generate resume → create application → track outcome
+- [x] Edge-case crawler failure tests - DONE: `fetch-edge-cases.test.ts` (14 tests) pins non-JSON 200 bodies, wrong-shape payloads, greenhouse detail-403 skip, fetchJobDetail errors, and safeFetchText terminals (redirect loop, 403, empty body, SPA shell, timeout). Timeout/SSRF-pin/HTTP-throw were already covered (connector-timeout, url-guard-pinning, source-connectors); no production fixes were needed - every mode already throws/skips/empties sanely.
+- [x] AI provider adapter unit tests - DONE: `provider-adapter-errors.test.ts` (8 tests) adds Nvidia structured output, per-adapter SDK-rejection propagation (adapters deliberately pass errors through unwrapped for manager fallback), malformed-JSON structured rejection, and empty-choices behavior. Happy-path mapping + fallback chain were already covered.
+- [x] E2E smoke tests (Playwright) - DONE: `@playwright/test` harness apps/client/e2e (memory-Mongo + real API spawn + seeded verified user/parsed job/full profile; NODE_ENV must not be test or app.ts binds no port) and apps/client/smoke core loop login -> jobs -> tailor -> create application -> status to Interview. Green locally via system Chrome (PLAYWRIGHT_CHANNEL=chrome, 1 passed); separate CI job added (SHA-pinned, bundled Chromium install step) - first CI run still to be observed. Kept out of the turbo unit pipeline by design.
 
 ---
 
