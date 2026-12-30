@@ -22,7 +22,8 @@ const sharedOptions = {
   bundle: true,
   format: "iife", // MV3 content scripts + classic extension pages, no ESM loader
   target: "chrome120",
-  sourcemap: true,
+  // Sourcemaps only in watch/dev builds - production bundles ship none (#L-batch).
+  sourcemap: watch,
   minify: false,
 };
 

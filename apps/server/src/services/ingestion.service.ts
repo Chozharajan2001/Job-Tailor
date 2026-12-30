@@ -8,6 +8,7 @@ import { AlertDispatcherService } from "./alert-dispatcher.service.js";
 import { parseJD } from "./jd-parser.service.js";
 import { safeFetchText } from "../utils/url-guard.js";
 import { normalizeEmploymentType } from "../utils/employment-type.js";
+import { escapeRegex } from "../utils/skill-matcher.js";
 import { URL } from "url";
 import { IJobIngestionInput } from "@jobtailor/shared-types";
 
@@ -128,7 +129,7 @@ export class IngestionService {
           const parsedUrl = new URL(sourceUrl);
           const host = parsedUrl.hostname;
           source = await SourceRegistry.findOne({
-            baseUrl: { $regex: host, $options: "i" },
+            baseUrl: { $regex: escapeRegex(host), $options: "i" },
             isEnabled: true,
           });
         } catch (e) {

@@ -392,8 +392,8 @@ export async function deleteApplication(
   const userId = req.user!.userId;
   const { id } = req.params;
 
-  const result = await Application.deleteOne({ _id: id, userId }).exec();
-  if (result.deletedCount === 0) {
+  const application = await Application.findOne({ _id: id, userId }).exec();
+  if (!application) {
     res.status(404).json({
       success: false,
       error: {
@@ -403,6 +403,16 @@ export async function deleteApplication(
     });
     return;
   }
+
+  await Application.deleteOne({ _id: id, userId }).exec();
+
+  // Rollback the legacy Job.status mirror (createApplication syncs it):
+  // if the job still mirrors the deleted application's status, revert it
+  // to the pipeline default instead of leaving it stuck at e.g. "applied".
+  await Job.findOneAndUpdate(
+    { _id: application.jobId, userId, status: application.status },
+    { $set: { status: "saved" }, $unset: { appliedDate: "" } },
+  ).exec();
 
   res.json({
     success: true,
