@@ -60,6 +60,7 @@ Run on `fix/deployment-config` before any platform accounts were involved:
 - **Server build (exact Render command sequence):** `cd apps/server && npm install && npm run build` -> `tsc` clean, `dist/app.js` produced.
 - **Production boot smoke:** `node dist/app.js` with production env (64-char JWT secrets, `REGISTRATION_MODE=allowlist`, 48-char admin key, dummy AI key) against an in-memory MongoDB: config validation passed, Mongo connected, stale-cleanup cron registered, `GET /health` returned 200.
 - **Client build:** `npm run build` (tsc + Vite) clean; with `VITE_API_BASE_URL` set to a sentinel URL the bundle contains it and no `localhost:5000` (that string only enters builds from a developer's local `apps/client/.env`, which fresh clones do not have).
+- **Admin poll endpoints:** production boot + `POST /api/v1/admin/poll-due-sources` without a key -> 401; seed with wrong key -> 401; seed with correct key -> 201 (1 created); poll with correct key -> 200 summary (due 1, polled 1; live Greenhouse fetch attempted, HTTP 404 for the fake smoke company - proves outbound connector path).
 - **Not verified locally:** Docker image build (Docker unavailable on the dev machine - the Dockerfile path remains untested), and all platform-side behaviour (Render build/runtime caching of Puppeteer Chromium on the 1GB disk, Vercel env handling, Atlas network access).
 
 ## Platform setup checklist (accounts required)
