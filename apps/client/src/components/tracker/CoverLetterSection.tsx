@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { FileText } from "lucide-react";
 import { api } from "../../services/api";
+import { queryKeys } from "../../lib/queryKeys";
 import {
   coverLetterPath,
   coverLetterPdfPath,
@@ -29,7 +30,7 @@ export default function CoverLetterSection({
   }, [initialCoverLetter]);
 
   const invalidate = () =>
-    queryClient.invalidateQueries({ queryKey: ["applications"] });
+    queryClient.invalidateQueries({ queryKey: queryKeys.applications.all() });
 
   const generateMutation = useMutation({
     mutationFn: () =>

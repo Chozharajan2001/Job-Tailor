@@ -4,6 +4,11 @@ import { connectorFetch } from "../../utils/connector-fetch.js";
 
 const BASE = "https://api.ashbyhq.com/posting-api/job-board";
 
+// Note: `?includeCompensation=true` is requested below, but Ashby's
+// compensation payload is free text (tier summaries), and
+// CanonicalJob.salaryRange is numeric - deliberately unmapped rather
+// than parsed into invented numbers (#12 residuals).
+
 interface AshbyJob {
   id: string;
   title: string;

@@ -75,6 +75,7 @@ export async function pollSource(sourceId: string): Promise<PollResult> {
           applyUrl: input.sourceUrl,
           employmentType: input.employmentType,
           postedDate: input.publishedAt,
+          salaryRange: input.salaryRange,
         });
         if (existing) duplicates++;
         else created++;

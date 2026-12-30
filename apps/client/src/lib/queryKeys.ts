@@ -27,7 +27,13 @@ export const queryKeys = {
     current: () => ["profile"] as const,
   },
   applications: {
-    all: (status?: string) => ["applications", status ?? "all"] as const,
+    // The tracker list fetches under exactly ["applications"] (and
+    // JobsPage's APPLICATIONS_INVALIDATION_KEY matches it). The old
+    // ["applications", status] shape was a dead helper no query used -
+    // aligning it removes the trap where an invalidation under the
+    // helper would never match the real fetch key (#12 residuals).
+    all: () => ["applications"] as const,
+    detail: (id: string | undefined) => ["application", id] as const,
   },
   search: {
     alerts: () => ["search", "alerts"] as const,

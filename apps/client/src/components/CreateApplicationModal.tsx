@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "../services/api";
+import { queryKeys } from "../lib/queryKeys";
 import { Modal } from "./ui/Modal";
 import { groupResumesForJob } from "../utils/resumeGroups";
 
@@ -77,7 +78,7 @@ export default function CreateApplicationModal({
     mutationFn: (data: { jobId: string; resumeId?: string; status?: string }) =>
       api.post("/applications", data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["applications"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.applications.all() });
       queryClient.invalidateQueries({ queryKey: ["dashboard"] });
       onClose();
     },

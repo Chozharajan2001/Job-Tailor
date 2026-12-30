@@ -14,8 +14,25 @@ interface LeverPosting {
     commitment?: string;
   };
   createdAt?: number;
+  salaryRange?: { min?: number; max?: number; currency?: string };
   descriptionPlain?: string;
   descriptionList?: { content: string }[];
+}
+
+/** Lever is the one seeded board API with a structured numeric range;
+ *  text-only compensation elsewhere is deliberately not mapped. */
+function toSalaryRange(
+  r?: LeverPosting["salaryRange"],
+): { min: number; max: number; currency: string } | undefined {
+  if (
+    typeof r?.min !== "number" ||
+    typeof r?.max !== "number" ||
+    typeof r?.currency !== "string" ||
+    !r.currency
+  ) {
+    return undefined;
+  }
+  return { min: r.min, max: r.max, currency: r.currency };
 }
 
 function userAgent(): string {
@@ -44,6 +61,7 @@ export const leverConnector: SourceConnector = {
       locationText: p.categories?.location,
       team: p.categories?.team,
       employmentType: p.categories?.commitment,
+      salaryRange: toSalaryRange(p.salaryRange),
       publishedAt: p.createdAt ? new Date(p.createdAt) : undefined,
       descriptionHtml:
         p.descriptionPlain ??
@@ -62,6 +80,7 @@ export const leverConnector: SourceConnector = {
       publishedAt: raw.publishedAt,
       updatedAt: raw.updatedAt,
       employmentType: raw.employmentType,
+      salaryRange: raw.salaryRange,
     };
   },
 };

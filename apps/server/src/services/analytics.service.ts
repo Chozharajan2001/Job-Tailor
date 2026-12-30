@@ -48,6 +48,23 @@ export class AnalyticsService {
     try {
       const jobIdObj = new mongoose.Types.ObjectId(canonicalJobId);
 
+      // Dedup trust-affecting assertions (#12 residuals): one flag or
+      // still-hiring verdict per user per job carries the signal;
+      // repeats only re-decay source trust. Clicks/imports are volume
+      // analytics and always log.
+      if (
+        interactionType === "flag_expired" ||
+        interactionType === "flag_spam" ||
+        interactionType === "still_hiring"
+      ) {
+        const existing = await JobInteractionLog.findOne({
+          userId: new mongoose.Types.ObjectId(userId),
+          canonicalJobId: jobIdObj,
+          interactionType,
+        });
+        if (existing) return;
+      }
+
       // Save log entry
       await JobInteractionLog.create({
         userId: new mongoose.Types.ObjectId(userId),

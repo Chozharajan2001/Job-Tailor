@@ -109,6 +109,27 @@ describe("IngestionService — api_connector source type", () => {
     expect(count).toBe(1);
   });
 
+  it("stores a numeric salaryRange from the ingestion input (#12)", async () => {
+    const job = await IngestionService.ingestJob({
+      sourceType: "api_connector",
+      sourceName: "Acme (Greenhouse)",
+      sourceId: String(testSource._id),
+      companyName: "Acme",
+      jobTitle: "Well Paid Engineer",
+      location: "Remote",
+      description: "Do engineering work on things.",
+      sourceUrl: "https://gh/acme/salary-1",
+      applyUrl: "https://gh/acme/salary-1",
+      salaryRange: { min: 90000, max: 120000, currency: "USD" },
+    });
+
+    expect(job.salaryRange).toEqual({
+      min: 90000,
+      max: 120000,
+      currency: "USD",
+    });
+  });
+
   it("does not invoke the LLM JD parser at ingest time", async () => {
     // Stub parseJD before importing to prove it's never called on the
     // api_connector path. If it were, the mock would be hit.
