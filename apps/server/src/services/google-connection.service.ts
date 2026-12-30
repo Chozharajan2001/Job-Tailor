@@ -20,6 +20,15 @@ import {
  */
 export const DRIVE_FILE_SCOPE = "https://www.googleapis.com/auth/drive.file";
 
+/** JobPilot Gmail scopes (#15, ADR 0005 incremental authorization). */
+export const GMAIL_SCOPES = [
+  "https://www.googleapis.com/auth/gmail.compose",
+  "https://www.googleapis.com/auth/gmail.send",
+  "https://www.googleapis.com/auth/gmail.readonly",
+];
+
+export type GoogleConnectFeature = "drive" | "gmail";
+
 export class GoogleNotConfiguredError extends Error {
   readonly code = "GOOGLE_NOT_CONFIGURED";
   constructor() {
@@ -111,13 +120,19 @@ export function verifyState(state: string): string {
 
 // --- Flow -------------------------------------------------------------
 
-export function buildAuthUrl(userId: string): string {
+export function buildAuthUrl(
+  userId: string,
+  feature: GoogleConnectFeature = "drive",
+): string {
   const client = createOAuth2Client();
+  const gmail = feature === "gmail";
   return client.generateAuthUrl({
     access_type: "offline",
     prompt: "consent",
-    scope: [DRIVE_FILE_SCOPE],
-    include_granted_scopes: false,
+    // Gmail builds retain the drive.file grant via incremental auth;
+    // Drive-only connects stay minimal (ADR 0005).
+    scope: gmail ? [DRIVE_FILE_SCOPE, ...GMAIL_SCOPES] : [DRIVE_FILE_SCOPE],
+    include_granted_scopes: gmail,
     state: signState(userId),
   });
 }

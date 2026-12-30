@@ -126,6 +126,20 @@ app.use(
   "/api/v1/answers",
   (await import("./routes/answer-vault.routes.js")).default,
 );
+app.use(
+  "/api/v1/referrals",
+  (await import("./routes/referrals.routes.js")).default,
+);
+// Public tracking beacons (#15): no auth - mail clients fetch these;
+// the unguessable per-outreach token is the only key.
+app.get(
+  "/api/v1/referral-track/open/:token",
+  (await import("./controllers/referral-track.controller.js")).trackOpen,
+);
+app.get(
+  "/api/v1/referral-track/click/:token",
+  (await import("./controllers/referral-track.controller.js")).trackClick,
+);
 
 // ─── 404 Handler ───────────────────────────────────────────────────
 app.use((_req, res) => {

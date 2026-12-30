@@ -22,6 +22,7 @@ const TrackerPage = lazy(() => import("./pages/TrackerPage"));
 const AnalyticsPage = lazy(() => import("./pages/AnalyticsPage"));
 const InterviewModePage = lazy(() => import("./pages/InterviewModePage"));
 const SettingsPage = lazy(() => import("./pages/SettingsPage"));
+const JobPilotPage = lazy(() => import("./pages/JobPilotPage"));
 
 function PageLoader() {
   return (
@@ -89,6 +90,7 @@ export default function App() {
             <Route path="interview/:id" element={<InterviewModePage />} />
             <Route path="analytics" element={<AnalyticsPage />} />
             <Route path="settings" element={<SettingsPage />} />
+            <Route path="jobpilot" element={<JobPilotPage />} />
           </Route>
 
           {/* Catch-all */}
