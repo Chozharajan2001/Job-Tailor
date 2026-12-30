@@ -42,7 +42,7 @@ sprint order in **Execution Order**, carry the actual priority.
 | 6    | IMPORTANT | Email digest recommendations - DONE 2026-12-30                         | 6–8 h   |
 | 7    | IMPORTANT | UI onboarding fixes - DONE 2026-12-30                                  | 2–3 h   |
 | 8    | QUALITY   | Resume tailoring depth - DONE 2026-12-30                               | 4–6 h   |
-| 9    | QUALITY   | Real ATS emulation (parsable check)                                    | 8 h     |
+| 9    | QUALITY   | Real ATS emulation (parsable check) - DONE 2026-12-30                  | 8 h     |
 | 10   | QUALITY   | Analytics depth                                                        | 4–6 h   |
 | 21   | QUALITY   | Feed scale-up: more connectors incl. India boards (extends #1)         | 16 h    |
 | 11   | QUALITY   | Testing gaps                                                           | 4–6 h   |
@@ -291,13 +291,13 @@ _Makes good features great. Nothing breaks without them._
 
 ---
 
-## 9. Real ATS Emulation — Parsability Check (8 h)
+## 9. Real ATS Emulation — Parsability Check (8 h) - DONE (2026-12-30)
 
 **Why:** Jobscan's differentiator. Turns our score from "keyword-matched" to "verified machine-readable" — a genuinely stronger claim.
 
-- [ ] Parse our exported PDF back through a text extractor the way Workday/Greenhouse do
-- [ ] Verify each section, heading, and skill survives machine extraction
-- [ ] Surface "verified parsable" alongside the score; flag anything a real parser would lose
+- [x] Parse our exported PDF back through a text extractor - DONE: `POST /resumes/:id/parsability-check` generates the PDF in-memory via the existing generator (new `generateResumePdfBuffer`, no Cloudinary upload) and extracts text with pdf-parse - the same extractor as profile upload, no new dependency.
+- [x] Verify each section, heading, and skill survives machine extraction - DONE: pure verifier (`parsability.service.ts`) checks the rendered headings (Skills/Experience/Projects), every skill name, experience role/company and project name against normalized extracted text; result stored on `atsScore.parsability` (overall score untouched).
+- [x] Surface "verified parsable" alongside the score; flag anything a real parser would lose - DONE: ParsabilityBadge on the tailor resume card (header pill + expanded issue list + re-check button). The first real end-to-end run also caught and fixed a genuine defect: h2 letter-spacing above 1pt made 4/5 templates extract headings as spaced glyphs ("S K I L L S"); reduced to 0.5-1pt and all 5 templates now verify.
 
 ---
 

@@ -95,15 +95,26 @@ async function uploadOrDataUrl(
   return { pdfUrl: dataUrl, pdfBuffer };
 }
 
-export async function generatePDF(
+/**
+ * Render + rasterize only (no Cloudinary upload) - used by the
+ * parsability check (#9), which needs the raw bytes a download would
+ * produce without the upload side effect.
+ */
+export async function generateResumePdfBuffer(
   resume: IResume,
-): Promise<{ pdfUrl: string; pdfBuffer?: Buffer }> {
+): Promise<Buffer> {
   // Build HTML from resume data (all user content escaped in the renderer)
   const html = buildResumeHTML(
     resume,
     resolveResumeTemplateId(resume.templateId),
   );
-  const pdfBuffer = await htmlToPdfBuffer(html);
+  return htmlToPdfBuffer(html);
+}
+
+export async function generatePDF(
+  resume: IResume,
+): Promise<{ pdfUrl: string; pdfBuffer?: Buffer }> {
+  const pdfBuffer = await generateResumePdfBuffer(resume);
   return uploadOrDataUrl(pdfBuffer, resume.versionLabel);
 }
 

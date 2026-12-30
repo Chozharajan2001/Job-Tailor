@@ -21,6 +21,17 @@ export interface IWeakSkill {
   suggestion: string;
 }
 
+export interface IParsabilityResult {
+  /** True when every expected section/skill/role survived PDF text extraction. */
+  verified: boolean;
+  checkedAt?: Date;
+  sectionsFound: string[];
+  sectionsMissing: string[];
+  skillsFound: number;
+  skillsTotal: number;
+  issues: string[];
+}
+
 export interface IATSScore {
   overallScore: number;
   keywordMatchScore: number;
@@ -34,6 +45,8 @@ export interface IATSScore {
    *  graded-credit keyword phase (2026-09 upgrade). Absent on scores stored
    *  before the field existed (treat as v1). */
   engineVersion?: number;
+  /** Parsability check result (#9); absent until first checked. */
+  parsability?: IParsabilityResult;
   breakdown: {
     matchedSkills: IMatchedSkill[];
     missingSkills: IMissingSkill[];
@@ -99,6 +112,19 @@ export interface IResume extends Document {
   updatedAt: Date;
 }
 
+const parsabilitySchema = new Schema<IParsabilityResult>(
+  {
+    verified: { type: Boolean, default: false },
+    checkedAt: { type: Date },
+    sectionsFound: [String],
+    sectionsMissing: [String],
+    skillsFound: { type: Number, default: 0 },
+    skillsTotal: { type: Number, default: 0 },
+    issues: [String],
+  },
+  { _id: false },
+);
+
 const atsSchema = new Schema<IATSScore>(
   {
     overallScore: { type: Number, default: 0 },
@@ -108,6 +134,7 @@ const atsSchema = new Schema<IATSScore>(
     formatScore: { type: Number, default: 0 },
     semanticScoreDegraded: { type: Boolean },
     engineVersion: { type: Number },
+    parsability: parsabilitySchema,
     breakdown: {
       matchedSkills: [
         {
