@@ -1,4 +1,17 @@
-import mongoose, { Schema, Document } from "mongoose";
+import mongoose, { Schema, Types, Document } from "mongoose";
+
+export type EmailDigestFrequency = "daily" | "weekly" | "off";
+
+export interface IEmailDigestPreferences {
+  enabled: boolean;
+  frequency: EmailDigestFrequency;
+  lastSent?: Date;
+}
+
+export interface IDigestHistoryEntry {
+  jobId: Types.ObjectId;
+  sentAt: Date;
+}
 
 export interface IUser extends Document {
   email: string;
@@ -16,6 +29,8 @@ export interface IUser extends Document {
   loginAttempts: number;
   lockUntil?: Date;
   lastFailedLogin?: Date;
+  emailDigest: IEmailDigestPreferences;
+  digestHistory: IDigestHistoryEntry[];
   activeSessions: Array<{
     sessionId: string;
     refreshTokenHash: string;
@@ -28,6 +43,27 @@ export interface IUser extends Document {
   createdAt: Date;
   updatedAt: Date;
 }
+
+const emailDigestSchema = new Schema<IEmailDigestPreferences>(
+  {
+    enabled: { type: Boolean, default: false },
+    frequency: {
+      type: String,
+      enum: ["daily", "weekly", "off"],
+      default: "weekly",
+    },
+    lastSent: { type: Date },
+  },
+  { _id: false },
+);
+
+const digestHistoryEntrySchema = new Schema<IDigestHistoryEntry>(
+  {
+    jobId: { type: Schema.Types.ObjectId, ref: "CanonicalJob", required: true },
+    sentAt: { type: Date, default: Date.now },
+  },
+  { _id: false },
+);
 
 const userSchema = new Schema<IUser>(
   {
@@ -94,6 +130,11 @@ const userSchema = new Schema<IUser>(
     lastFailedLogin: {
       type: Date,
     },
+    emailDigest: {
+      type: emailDigestSchema,
+      default: () => ({ enabled: false, frequency: "weekly" as const }),
+    },
+    digestHistory: [digestHistoryEntrySchema],
     activeSessions: [
       {
         sessionId: { type: String, required: true },

@@ -17,6 +17,7 @@ real values - see [../SECURITY.md](../SECURITY.md).
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM` | Required for registration: login is blocked until email verification, and verification/reset mail goes through SMTP. Without these, new users can register but never sign in |
 | `CORS_ORIGIN`                                                    | Comma-separated deployed client origin(s), e.g. `https://<your-vercel-domain>` (defaults to localhost:5173)                                                                  |
 | `FRONTEND_URL`                                                   | Deployed client origin used in verification/reset email links                                                                                                                |
+| `PUBLIC_API_URL`                                                 | Optional but recommended when API and client are on different origins: base used for absolute unsubscribe links in digest emails (falls back to `FRONTEND_URL`)              |
 | `LOG_LEVEL`                                                      | optional Pino level                                                                                                                                                          |
 
 ## Local / Docker

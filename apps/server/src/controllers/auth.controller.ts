@@ -251,7 +251,7 @@ export async function getMe(req: Request, res: Response): Promise<void> {
   }
 
   const user = await User.findById(req.user.userId)
-    .select("-passwordHash -activeSessions -__v")
+    .select("-passwordHash -activeSessions -digestHistory -__v")
     .lean();
 
   if (!user) {

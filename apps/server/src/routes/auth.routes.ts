@@ -16,6 +16,11 @@ import {
   resendVerificationHandler,
 } from "../controllers/auth.controller.js";
 import { validateBody } from "../middleware/validation.js";
+import {
+  getEmailDigestPreferences,
+  updateEmailDigestPreferences,
+  unsubscribeEmailDigest,
+} from "../controllers/email-digest.controller.js";
 
 const router = Router();
 
@@ -184,6 +189,26 @@ router.post("/refresh", authLimiter, validateBody(refreshTokenSchema), refresh);
  * @access Private
  */
 router.get("/me", authenticate, getMe);
+
+const emailDigestUpdateSchema = z
+  .object({
+    enabled: z.boolean().optional(),
+    frequency: z.enum(["daily", "weekly", "off"]).optional(),
+  })
+  .strict()
+  .refine((d) => d.enabled !== undefined || d.frequency !== undefined, {
+    message: "At least one of enabled or frequency is required.",
+  });
+
+router.get("/me/email-digest", authenticate, getEmailDigestPreferences);
+router.put(
+  "/me/email-digest",
+  authenticate,
+  validateBody(emailDigestUpdateSchema),
+  updateEmailDigestPreferences,
+);
+// Public one-click unsubscribe (token-authenticated) - must stay token-gated.
+router.get("/me/email-digest/unsubscribe", unsubscribeEmailDigest);
 
 /**
  * POST /api/v1/auth/logout

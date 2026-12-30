@@ -40,8 +40,17 @@ export interface IUser {
   lastName: string;
   isActive: boolean;
   lastLoginAt?: Date;
+  emailDigest?: IEmailDigestPreferences;
   createdAt: Date;
   updatedAt: Date;
+}
+
+export type EmailDigestFrequency = "daily" | "weekly" | "off";
+
+export interface IEmailDigestPreferences {
+  enabled: boolean;
+  frequency: EmailDigestFrequency;
+  lastSent?: Date;
 }
 
 export interface IAuthTokens {

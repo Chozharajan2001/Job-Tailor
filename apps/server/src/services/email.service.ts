@@ -349,3 +349,29 @@ export async function verifyEmailConnection(): Promise<boolean> {
     return false;
   }
 }
+
+/**
+ * Generic HTML email sender used by the email digest (#6).
+ * Returns true only when a message was actually handed to SMTP;
+ * false when SMTP is unconfigured (dev fallback logs the subject only -
+ * digest bodies are never dumped to logs, unlike dev reset links).
+ */
+export async function sendEmailDigestHtml(
+  to: string,
+  subject: string,
+  html: string,
+): Promise<boolean> {
+  const transport = getTransporter();
+  if (!transport) {
+    console.warn("Email digest: SMTP not configured - skipping send to", to);
+    return false;
+  }
+  const { from, fromName } = config.email;
+  await transport.sendMail({
+    from: `"${fromName}" <${from}>`,
+    to,
+    subject,
+    html,
+  });
+  return true;
+}
