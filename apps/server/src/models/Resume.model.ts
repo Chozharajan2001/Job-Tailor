@@ -110,6 +110,10 @@ export interface IResume extends Document {
   /** DOCX path (#17): master/tailored .docx URL when sourceFormat is docx. */
   docxUrl?: string;
   sourceFormat?: "pdf-template" | "docx";
+  /** Google Docs export (#23): the NEW Doc copy created from this version's DOCX. Set server-side only. */
+  googleDocId?: string;
+  googleDocUrl?: string;
+  googleExportedAt?: Date;
   status: "draft" | "generated" | "downloaded" | "used";
   createdAt: Date;
   updatedAt: Date;
@@ -225,6 +229,9 @@ const resumeSchema = new Schema<IResume>(
     // File
     pdfUrl: String,
     docxUrl: { type: String },
+    googleDocId: { type: String },
+    googleDocUrl: { type: String },
+    googleExportedAt: { type: Date },
     sourceFormat: {
       type: String,
       enum: ["pdf-template", "docx"],

@@ -63,6 +63,22 @@ export const config = {
   publicApiUrl: (process.env.PUBLIC_API_URL || "").replace(/\/+$/, ""),
 
   /**
+   * Google OAuth (#23, ADR 0005 option B - testing mode, drive.file only).
+   * All values optional: when unset the /google routes answer 503
+   * GOOGLE_NOT_CONFIGURED instead of failing. GOOGLE_TOKEN_ENCRYPTION_KEY
+   * is the 32-byte AES-256-GCM key for stored refresh tokens (hex or
+   * base64); validated fail-fast when set, like SOURCE_POLL_ADMIN_KEY.
+   */
+  google: {
+    clientId: process.env.GOOGLE_CLIENT_ID || "",
+    clientSecret: process.env.GOOGLE_CLIENT_SECRET || "",
+    tokenEncryptionKey: process.env.GOOGLE_TOKEN_ENCRYPTION_KEY || "",
+    redirectUri:
+      process.env.GOOGLE_REDIRECT_URI ||
+      "http://localhost:5000/api/v1/google/callback",
+  },
+
+  /**
    * Self-registration mode. The gate re-reads the environment per request
    * (see utils/registration-gate.ts) so sign-up can be opened or closed
    * without a restart; this copy exists so validateConfig can reject a typo
@@ -105,6 +121,17 @@ export function validateConfig(): void {
       "SOURCE_POLL_ADMIN_KEY must be at least 32 chars when set. Generate one with: node -e \"console.log(require('crypto').randomBytes(32).toString('hex'))\"",
     );
   }
+  // A malformed Google encryption key would silently break token storage;
+  // reject it at boot. Unset is valid (feature disabled -> 503), mirroring
+  // SOURCE_POLL_ADMIN_KEY above.
+  if (
+    config.google.tokenEncryptionKey &&
+    decodeGoogleEncryptionKey(config.google.tokenEncryptionKey) === null
+  ) {
+    throw new Error(
+      "GOOGLE_TOKEN_ENCRYPTION_KEY must decode to exactly 32 bytes (64 hex chars or base64). Generate one with: node -e \"console.log(require('crypto').randomBytes(32).toString('hex'))\"",
+    );
+  }
   // An unrecognised REGISTRATION_MODE would otherwise fail closed in silence
   if (!["open", "allowlist", "closed"].includes(config.registrationMode)) {
     throw new Error(
@@ -121,4 +148,29 @@ export function validateConfig(): void {
       );
     }
   }
+}
+
+/** Decode the Google token-encryption key (hex or base64) to 32 bytes. */
+export function decodeGoogleEncryptionKey(raw: string): Buffer | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  if (/^[0-9a-fA-F]{64}$/.test(trimmed)) {
+    return Buffer.from(trimmed, "hex");
+  }
+  try {
+    const buf = Buffer.from(trimmed, "base64");
+    if (buf.length === 32 && buf.toString("base64") === trimmed) return buf;
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+/** True when every Google OAuth env value needed by #23 is present. */
+export function isGoogleConfigured(): boolean {
+  return Boolean(
+    config.google.clientId &&
+    config.google.clientSecret &&
+    decodeGoogleEncryptionKey(config.google.tokenEncryptionKey),
+  );
 }

@@ -121,6 +121,7 @@ app.use(
   "/api/v1/gamification",
   (await import("./routes/gamification.routes.js")).default,
 );
+app.use("/api/v1/google", (await import("./routes/google.routes.js")).default);
 
 // ─── 404 Handler ───────────────────────────────────────────────────
 app.use((_req, res) => {
