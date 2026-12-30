@@ -44,7 +44,7 @@ sprint order in **Execution Order**, carry the actual priority.
 | 8    | QUALITY   | Resume tailoring depth - DONE 2026-12-30                                         | 4–6 h   |
 | 9    | QUALITY   | Real ATS emulation (parsable check) - DONE 2026-12-30                            | 8 h     |
 | 10   | QUALITY   | Analytics depth - DONE 2026-12-30                                                | 4–6 h   |
-| 21   | QUALITY   | Feed scale-up: more connectors incl. India boards (extends #1)                   | 16 h    |
+| 21   | QUALITY   | Feed scale-up: more connectors incl. India boards (extends #1) - DONE 2026-12-30 | 16 h    |
 | 11   | QUALITY   | Testing gaps - DONE 2026-12-30                                                   | 4–6 h   |
 | 12   | POLISH    | Kanban DnD, filters, quick preview, loaders - DONE 2026-12-30                    | 8–12 h  |
 | 22   | POLISH    | Gamification: daily goals, points, badges, seasons                               | 16-22 h |
@@ -317,14 +317,14 @@ _Makes good features great. Nothing breaks without them._
 
 ---
 
-## 21. Job Feed Scale-Up - More Sources incl. India Boards (16 h initial, ongoing)
+## 21. Job Feed Scale-Up - More Sources incl. India Boards (16 h initial, ongoing) - DONE (2026-12-30)
 
 **Why (Rezifi parity):** Rezifi claims 200k+ jobs / 10k companies, re-checked daily. Ours polls ~23 seeded sources (#1). Index breadth is the feed/digest moat - but every source must be public-API/ToS-safe; no logged-in scraping.
 
-- [ ] Expand seed registry toward 200+ companies on existing public boards (Greenhouse/Lever/Ashby/RemoteOK-style APIs only); per-source trust defaults + circuit-breaker health visible on Quality Dashboard
-- [ ] India boards (Naukri, Indeed India, Internshala): per-source spike - public API/ToS verdict recorded in the PR; only ToS-safe sources get connectors
-- [ ] Poller capacity review at new scale: 6 h GitHub Action window, concurrency 5, per-source timeouts (#Tier1.5 M7) - budget jobs/hour before seeding more
-- [ ] Daily re-verification evidence at scale: lastSeenAt/trust-decay/ghost-rate report stays truthful on the Quality Dashboard
+- [x] Expand seed registry toward 200+ companies on existing public boards (Greenhouse/Lever/Ashby/RemoteOK-style APIs only); per-source trust defaults + circuit-breaker health visible on Quality Dashboard - DONE: 23 -> 200 verified sources (Greenhouse 102, Ashby 79, Lever 18, RemoteOK 1) via live validation sweeps (`scripts/validate-seed.ts`: 101 + 30 + 46 newly verified across three runs, dead tokens excluded with reasons, never seeded on guesswork)
+- [x] India boards (Naukri, Indeed India, Internshala): per-source spike - public API/ToS verdict recorded in the PR; only ToS-safe sources get connectors - DONE: ADR 0004 - all three **no** (Internshala robots blanket-disallows all agents; Naukri no public API + unreachable in spike; Indeed publisher API closed to new publishers). No connectors built; user-driven paths (paste ingest, extension capture) remain the India routes
+- [x] Poller capacity review at new scale: 6 h GitHub Action window, concurrency 5, per-source timeouts (#Tier1.5 M7) - budget jobs/hour before seeding more - DONE: list sweep measured 728 requests in 66.5s at concurrency 5 (p95 1.2s); full cycle with Greenhouse detail enrichment outlasts HTTP timeouts at 200 sources, so poll-due is now async (202 + GET /admin/poll-status, single-flight guard) - GH Action contract unchanged (curl -f accepts 202)
+- [x] Daily re-verification evidence at scale: lastSeenAt/trust-decay/ghost-rate report stays truthful on the Quality Dashboard - DONE: getDashboardStats reworked from 2N per-source queries to two grouped aggregations, now carrying lastPolledAt/errorCount/isEnabled; dashboard surfaces disabled-by-breaker and poll health per source. Prod poll evidence itself remains gated on #13
 - **Depends on:** #1 (done), #13 (scheduler home in production). **Feeds:** #6 digest, #14 capture matching.
 
 ---

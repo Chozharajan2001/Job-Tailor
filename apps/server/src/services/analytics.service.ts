@@ -157,46 +157,67 @@ export class AnalyticsService {
         }
       });
 
-      // 4. Source metrics and health details
+      // 4. Source metrics and health details. Two grouped aggregations
+      // for ALL sources (#21: per-source queries were 2N round-trips,
+      // untenable at 200+ sources).
       const sources = await SourceRegistry.find({}).exec();
-      const sourceHealth = await Promise.all(
-        sources.map(async (src) => {
-          const stats = await CanonicalJob.aggregate([
-            { $match: { sourceId: src._id } },
-            { $group: { _id: "$verificationState", count: { $sum: 1 } } },
-          ]);
-
-          const statesCount = {
-            unverified: 0,
-            verified: 0,
-            failed: 0,
-            suspicious: 0,
-          };
-
-          stats.forEach((st) => {
-            if (st._id in statesCount) {
-              statesCount[st._id as keyof typeof statesCount] = st.count;
-            }
-          });
-
-          const ghostTagged = await CanonicalJob.countDocuments({
-            sourceId: src._id,
-            isActive: true,
-            ghostRisk: { $gte: 0.6 },
-          });
-
-          return {
-            _id: src._id.toString(),
-            name: src.name,
-            baseUrl: src.baseUrl,
-            trustScore: src.trustScore,
-            ghostTagged,
-            isEnabled: src.isEnabled,
-            sourceType: src.sourceType,
-            states: statesCount,
-          };
-        }),
+      const sourceIds = sources.map((s) => s._id);
+      const [stateAgg, ghostAgg] = await Promise.all([
+        CanonicalJob.aggregate([
+          { $match: { sourceId: { $in: sourceIds } } },
+          {
+            $group: {
+              _id: { sourceId: "$sourceId", state: "$verificationState" },
+              count: { $sum: 1 },
+            },
+          },
+        ]),
+        CanonicalJob.aggregate([
+          {
+            $match: {
+              sourceId: { $in: sourceIds },
+              isActive: true,
+              ghostRisk: { $gte: 0.6 },
+            },
+          },
+          { $group: { _id: "$sourceId", count: { $sum: 1 } } },
+        ]),
+      ]);
+      const statesBySource = new Map<string, Record<string, number>>();
+      for (const row of stateAgg) {
+        const key = String(row._id.sourceId);
+        const current = statesBySource.get(key) ?? {
+          unverified: 0,
+          verified: 0,
+          failed: 0,
+          suspicious: 0,
+        };
+        if (row._id.state in current) {
+          current[row._id.state as keyof typeof current] = row.count;
+        }
+        statesBySource.set(key, current);
+      }
+      const ghostBySource = new Map(
+        ghostAgg.map((r) => [String(r._id), r.count as number]),
       );
+      const sourceHealth = sources.map((src) => ({
+        _id: src._id.toString(),
+        name: src.name,
+        baseUrl: src.baseUrl,
+        trustScore: src.trustScore,
+        ghostTagged: ghostBySource.get(String(src._id)) ?? 0,
+        isEnabled: src.isEnabled,
+        sourceType: src.sourceType,
+        lastPolledAt: src.lastPolledAt ?? null,
+        errorCount: src.errorCount ?? 0,
+        lastError: src.lastError ?? null,
+        states: statesBySource.get(String(src._id)) ?? {
+          unverified: 0,
+          verified: 0,
+          failed: 0,
+          suspicious: 0,
+        },
+      }));
 
       // 5. Click-Through Rate (CTR) approximation
       const clicks = await JobInteractionLog.countDocuments({

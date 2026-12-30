@@ -110,7 +110,7 @@ describe("POST /api/v1/admin/poll-due-sources", () => {
     expect(res.status).toBe(401);
   });
 
-  it("returns a summary envelope when authenticated", async () => {
+  it("starts an async poll (202) when authenticated (#21)", async () => {
     // No sources are due in this state (nothing seeded).
     vi.stubGlobal(
       "fetch",
@@ -126,9 +126,15 @@ describe("POST /api/v1/admin/poll-due-sources", () => {
     const res = await request(app)
       .post("/api/v1/admin/poll-due-sources")
       .set("x-admin-key", process.env.SOURCE_POLL_ADMIN_KEY!);
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(202);
     expect(res.body.success).toBe(true);
-    expect(res.body.data).toHaveProperty("due");
-    expect(res.body.data).toHaveProperty("polled");
+    expect(typeof res.body.data.started).toBe("boolean");
+    expect(res.body.data.state).toHaveProperty("running");
+
+    const status = await request(app)
+      .get("/api/v1/admin/poll-status")
+      .set("x-admin-key", process.env.SOURCE_POLL_ADMIN_KEY!);
+    expect(status.status).toBe(200);
+    expect(status.body.data.state).toHaveProperty("running");
   });
 });

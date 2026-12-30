@@ -17,6 +17,10 @@ interface SourceHealth {
   sourceType: string;
   ghostTagged?: number;
   trustScore: number;
+  isEnabled?: boolean;
+  lastPolledAt?: string | null;
+  errorCount?: number;
+  lastError?: string | null;
   states?: { verified?: number; failed?: number; suspicious?: number };
 }
 
@@ -287,6 +291,19 @@ export function QualityDashboard({
                           </div>
                           <div className="text-[10px] text-muted-foreground font-mono">
                             {src.baseUrl}
+                          </div>
+                          <div className="text-[10px] text-muted-foreground">
+                            {src.isEnabled === false ? (
+                              <span className="text-red-600 font-semibold">
+                                Disabled ?{" "}
+                              </span>
+                            ) : null}
+                            {src.lastPolledAt
+                              ? `Last polled ${new Date(src.lastPolledAt).toLocaleDateString()}`
+                              : "Never polled"}
+                            {src.errorCount
+                              ? ` ? ${src.errorCount} error${src.errorCount === 1 ? "" : "s"}`
+                              : ""}
                           </div>
                         </td>
                         <td className="py-3 px-3">
