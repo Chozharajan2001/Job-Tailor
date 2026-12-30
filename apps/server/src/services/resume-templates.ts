@@ -109,7 +109,7 @@ const TEMPLATE_CSS: Record<ResumeTemplateId, string> = {
   classic: `
   body { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif; font-size: 11pt; line-height: 1.5; color: #1a1a2e; background: #fff; max-width: 8.5in; margin: 0 auto; padding: 0.6in 0.75in; }
   h1 { font-size: 20pt; color: #2563eb; margin-bottom: 2pt; letter-spacing: -0.5pt; }
-  h2 { font-size: 13pt; text-transform: uppercase; letter-spacing: 1.5pt; color: #374151; border-bottom: 2px solid #2563eb; padding-bottom: 4px; margin-top: 16pt; margin-bottom: 10pt; }
+  h2 { font-size: 13pt; text-transform: uppercase; letter-spacing: 1pt; color: #374151; border-bottom: 2px solid #2563eb; padding-bottom: 4px; margin-top: 16pt; margin-bottom: 10pt; }
   h3 { font-size: 12pt; color: #111827; margin-bottom: 3pt; }
   .summary { font-size: 10.5pt; color: #4b5563; }
   .skill { display: inline-block; padding: 3px 9px; font-size: 9.5pt; background: #eff6ff; color: #1d4ed8; border-radius: 999px; border: 1px solid #bfdbfe; font-weight: 500; }
@@ -124,7 +124,7 @@ const TEMPLATE_CSS: Record<ResumeTemplateId, string> = {
   modern: `
   body { font-family: Inter, 'Segoe UI', -apple-system, sans-serif; font-size: 11pt; line-height: 1.5; color: #18181b; background: #fff; max-width: 8.5in; margin: 0 auto; padding: 0.6in 0.75in; border-top: 8px solid #7c3aed; }
   h1 { font-size: 21pt; color: #7c3aed; margin-bottom: 2pt; letter-spacing: -0.5pt; }
-  h2 { font-size: 12pt; text-transform: uppercase; letter-spacing: 2pt; color: #7c3aed; border-bottom: 2px solid #7c3aed; padding-bottom: 4px; margin-top: 16pt; margin-bottom: 10pt; }
+  h2 { font-size: 12pt; text-transform: uppercase; letter-spacing: 0.5pt; color: #7c3aed; border-bottom: 2px solid #7c3aed; padding-bottom: 4px; margin-top: 16pt; margin-bottom: 10pt; }
   h3 { font-size: 12pt; color: #18181b; margin-bottom: 3pt; }
   .summary { font-size: 10.5pt; color: #3f3f46; }
   .skill { display: inline-block; padding: 3px 10px; font-size: 9.5pt; background: #7c3aed; color: #ffffff; border-radius: 6px; font-weight: 600; }
@@ -139,7 +139,7 @@ const TEMPLATE_CSS: Record<ResumeTemplateId, string> = {
   minimal: `
   body { font-family: Helvetica, Arial, sans-serif; font-size: 11pt; line-height: 1.6; color: #111111; background: #fff; max-width: 8.5in; margin: 0 auto; padding: 0.7in 0.85in; }
   h1 { font-size: 19pt; color: #111111; font-weight: 400; margin-bottom: 4pt; }
-  h2 { font-size: 10.5pt; text-transform: uppercase; letter-spacing: 2.5pt; color: #525252; margin-top: 20pt; margin-bottom: 10pt; }
+  h2 { font-size: 10.5pt; text-transform: uppercase; letter-spacing: 0.5pt; color: #525252; margin-top: 20pt; margin-bottom: 10pt; }
   h3 { font-size: 11.5pt; color: #111111; margin-bottom: 2pt; }
   .summary { font-size: 10.5pt; color: #404040; }
   .skills-container { display: block; }
@@ -176,7 +176,7 @@ const TEMPLATE_CSS: Record<ResumeTemplateId, string> = {
   compact: `
   body { font-family: 'Segoe UI', -apple-system, sans-serif; font-size: 9.5pt; line-height: 1.4; color: #1a1a2e; background: #fff; max-width: 8.5in; margin: 0 auto; padding: 0.4in 0.55in; }
   h1 { font-size: 17pt; color: #0f766e; margin-bottom: 2pt; }
-  h2 { font-size: 11pt; text-transform: uppercase; letter-spacing: 1.5pt; color: #134e4a; border-bottom: 2px solid #0f766e; padding-bottom: 3px; margin-top: 10pt; margin-bottom: 6pt; }
+  h2 { font-size: 11pt; text-transform: uppercase; letter-spacing: 0.5pt; color: #134e4a; border-bottom: 2px solid #0f766e; padding-bottom: 3px; margin-top: 10pt; margin-bottom: 6pt; }
   h3 { font-size: 10.5pt; color: #111827; margin-bottom: 2pt; }
   .summary { font-size: 9.5pt; color: #374151; margin-bottom: 8pt; }
   .skill { display: inline-block; padding: 2px 7px; font-size: 8.5pt; background: #f0fdfa; color: #0f766e; border-radius: 4px; border: 1px solid #99f6e4; font-weight: 500; }

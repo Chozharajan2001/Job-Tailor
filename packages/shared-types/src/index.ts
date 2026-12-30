@@ -240,12 +240,23 @@ export interface IWeakSkill {
   suggestion: string;
 }
 
+export interface IParsabilityResult {
+  verified: boolean;
+  checkedAt?: Date;
+  sectionsFound?: string[];
+  sectionsMissing?: string[];
+  skillsFound?: number;
+  skillsTotal?: number;
+  issues?: string[];
+}
+
 export interface IATSScore {
   overallScore: number;
   keywordMatchScore: number;
   semanticMatchScore: number;
   sectionCompletenessScore: number;
   formatScore: number;
+  parsability?: IParsabilityResult;
   breakdown: {
     matchedSkills: IMatchedSkill[];
     missingSkills: IMissingSkill[];

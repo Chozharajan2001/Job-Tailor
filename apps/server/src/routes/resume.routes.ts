@@ -16,6 +16,7 @@ import {
   upload,
 } from "../controllers/resume.controller.js";
 import { rescoreResume } from "../controllers/resume-rescore.controller.js";
+import { parsabilityCheck } from "../controllers/resume-parsability.controller.js";
 import {
   validateBody,
   validateParams,
@@ -103,6 +104,17 @@ const atsScoreSchema = z.object({
     weakSkills: z.array(z.any()),
     actionItems: z.array(z.string()),
   }),
+  parsability: z
+    .object({
+      verified: z.boolean(),
+      checkedAt: z.string().optional(),
+      sectionsFound: z.array(z.string()).optional(),
+      sectionsMissing: z.array(z.string()).optional(),
+      skillsFound: z.number().optional(),
+      skillsTotal: z.number().optional(),
+      issues: z.array(z.string()).optional(),
+    })
+    .optional(),
 });
 
 const createProfileResumeSchema = z.object({
@@ -171,6 +183,13 @@ router.post("/upload", upload.single("resume"), uploadResumePDF);
 // Re-score with the current engine — compares against the stored score,
 // never overwrites (registered after static paths, alongside /:id/pdf)
 router.post("/:id/rescore", validateParams(idParamSchema), rescoreResume);
+
+// Parsability check (#9) - generates + re-parses the PDF, stores the result
+router.post(
+  "/:id/parsability-check",
+  validateParams(idParamSchema),
+  parsabilityCheck,
+);
 
 // Quick ATS Check endpoint
 router.post("/quick-ats-check", validateBody(quickATSSchema), quickATSCheck);

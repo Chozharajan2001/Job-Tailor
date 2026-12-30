@@ -4,6 +4,10 @@ import { api } from "../services/api";
 import { Download, FileText } from "lucide-react";
 import { Link } from "react-router-dom";
 import { toast } from "react-hot-toast";
+import {
+  ParsabilityBadge,
+  type ParsabilityInfo,
+} from "../components/ParsabilityBadge";
 import { queryKeys } from "../lib/queryKeys";
 import {
   DEFAULT_RESUME_TEMPLATE_ID,
@@ -44,6 +48,7 @@ interface IATSScore {
   semanticMatchScore: number;
   sectionCompletenessScore: number;
   formatScore: number;
+  parsability?: ParsabilityInfo;
   breakdown: {
     matchedSkills: IMatchedSkill[];
     missingSkills: IMissingSkill[];
@@ -349,6 +354,17 @@ function ResumeCard({
   );
   const s = resume.atsScore;
 
+  const queryClient = useQueryClient();
+  const parsabilityMutation = useMutation({
+    mutationFn: () => api.post(`/resumes/${resume._id}/parsability-check`),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["resumes"] });
+    },
+    onError: () => {
+      alert("Failed to run the parsability check. Please try again.");
+    },
+  });
+
   // Keep state in sync with prop updates
   useEffect(() => {
     setEditedSummary(resume.tailoredSummary || "");
@@ -379,6 +395,7 @@ function ResumeCard({
           </div>
           <div className="flex items-center gap-2">
             <ATSScoreBadge score={s?.overallScore || 0} />
+            <ParsabilityBadge compact parsability={s?.parsability} />
             {/* Template switcher - stored on this resume version */}
             <select
               aria-label="Resume template"
@@ -491,6 +508,13 @@ function ResumeCard({
               color="#f97316"
             />
           </div>
+
+          {/* Parsability check (#9) - exported PDF parsed back */}
+          <ParsabilityBadge
+            parsability={s?.parsability}
+            onCheck={() => parsabilityMutation.mutate()}
+            isChecking={parsabilityMutation.isPending}
+          />
         </div>
       )}
     </div>
