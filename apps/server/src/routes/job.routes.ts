@@ -41,6 +41,44 @@ const jobCreateSchema = z.object({
   attachedResumeId: z.string().optional(),
 });
 
+export const jobUpdateSchema = z
+  .object({
+    companyName: z.string().trim().min(1).optional(),
+    jobTitle: z.string().trim().min(1).optional(),
+    jobLink: z.preprocess(
+      (v) => (v === "" ? undefined : v),
+      z.string().url().optional(),
+    ),
+    location: z.string().optional(),
+    workType: z.enum(["remote", "hybrid", "onsite"]).optional(),
+    employmentType: z
+      .enum(["full-time", "part-time", "contract", "internship"])
+      .optional(),
+    salaryRange: z
+      .object({
+        min: z.number().nonnegative(),
+        max: z.number().nonnegative(),
+        currency: z.string().trim().min(1).max(8),
+      })
+      .refine((s) => s.min <= s.max, {
+        message: "salaryRange.min must be <= max",
+      })
+      .optional(),
+    jdRawText: z.string().min(10).optional(),
+    status: z
+      .enum([
+        "saved",
+        "applied",
+        "screening",
+        "interview",
+        "offer",
+        "rejected",
+        "withdrawn",
+      ])
+      .optional(),
+  })
+  .strict();
+
 const idParamSchema = z.object({ id: z.string() });
 
 const jobListQuery = z.object({
@@ -70,7 +108,12 @@ const attachResumeSchema = z.object({
 router.post("/", validateBody(jobCreateSchema), createJob);
 router.get("/", validateQuery(jobListQuery), listJobs);
 router.get("/:id", validateParams(idParamSchema), getJob);
-router.put("/:id", validateParams(idParamSchema), updateJob);
+router.put(
+  "/:id",
+  validateParams(idParamSchema),
+  validateBody(jobUpdateSchema),
+  updateJob,
+);
 router.delete("/:id", validateParams(idParamSchema), deleteJob);
 router.post("/:id/parse", validateParams(idParamSchema), parseJobJD);
 router.patch(
