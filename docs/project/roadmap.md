@@ -1,6 +1,6 @@
 # JobTailor — Prioritized TODO Plan
 
-> Last updated: 2026-12-30 (Rezifi programme merged: new items #17-#24, #14 expanded into the extension copilot, gated items #24; earlier: #16 ghost-listing added to Tier 2 above #6, index/sprints/dependency map re-sequenced)
+> Last updated: 2026-12-30 (checklist updated: Sprints D+E done, #13 pre-flight done/platform pending, audit 41->14. Rezifi programme merged: new items #17-#24, #14 expanded into the extension copilot, gated items #24; earlier: #16 ghost-listing added to Tier 2 above #6, index/sprints/dependency map re-sequenced)
 > Prior note: Tier 1 complete; security-audit remediation tier added.
 > Source: post-audit of MVP status, sprint checklists (1–6), feature gaps, and competitor analysis (Teal, Huntr, Jobscan, Simplify, RemoteHunt, Happpy Agent/Uplers, LoopCV, AIHawk; Rezifi feature audit 2026-12-30 - see #17-#24 and #14).
 > Ordering principle: **must-have before nice-to-have; product viability before polish.**
@@ -27,32 +27,32 @@ sprint order in **Execution Order**, carry the actual priority.
 
 ## Priority Index (single glance)
 
-| Rank | Tier      | Feature                                                        | Effort  |
-| ---- | --------- | -------------------------------------------------------------- | ------- |
-| 0    | Quick Win | Fix stale docs                                                 | 30 min  |
-| 1    | MUST      | ✅ Live job discovery — seed the empty index                   | 8 h     |
-| 2    | MUST      | ✅ Chrome Extension — code complete (2 sub-items open)         | 15–20 h |
-| 3    | MUST      | ✅ ATS Scoring upgrade (60% → 85%)                             | 8–12 h  |
-| 4    | IMPORTANT | Resume template library - DONE 2026-12-30                      | 6 h     |
-| 5    | IMPORTANT | Cover letter generator - DONE 2026-12-30                       | 4 h     |
-| 16   | IMPORTANT | ✅ Ghost-listing detection and tagging (shipped 2026-09-30)    | 5–7 h   |
-| 17   | IMPORTANT | Design-preserving DOCX tailoring (extends #4/#8)               | 20-28 h |
-| 18   | IMPORTANT | Tailoring review UX: per-line accept/dismiss + one-click fixes | 12-16 h |
-| 20   | IMPORTANT | Public no-signup ATS checker (gated on #13)                    | 10-14 h |
-| 6    | IMPORTANT | Email digest recommendations                                   | 6–8 h   |
-| 7    | IMPORTANT | UI onboarding fixes - DONE 2026-12-30                          | 2–3 h   |
-| 8    | QUALITY   | Resume tailoring depth                                         | 4–6 h   |
-| 9    | QUALITY   | Real ATS emulation (parsable check)                            | 8 h     |
-| 10   | QUALITY   | Analytics depth                                                | 4–6 h   |
-| 21   | QUALITY   | Feed scale-up: more connectors incl. India boards (extends #1) | 16 h    |
-| 11   | QUALITY   | Testing gaps                                                   | 4–6 h   |
-| 12   | POLISH    | Kanban DnD, filters, quick preview, loaders                    | 8–12 h  |
-| 22   | POLISH    | Gamification: daily goals, points, badges, seasons             | 16-22 h |
-| 13   | SHIP      | Production deployment verification                             | 4–6 h   |
-| 14   | FUTURE    | Extension copilot v2/v3: capture, autofill, queue, attach      | 48-60 h |
-| 19   | FUTURE    | Learned answers vault (feeds #14 autofill)                     | 12-16 h |
-| 23   | FUTURE    | Google Docs import/export (needs #17)                          | 12-16 h |
-| 15   | FUTURE    | JobPilot referral agent                                        | 20–30 h |
+| Rank | Tier      | Feature                                                                | Effort  |
+| ---- | --------- | ---------------------------------------------------------------------- | ------- |
+| 0    | Quick Win | Fix stale docs                                                         | 30 min  |
+| 1    | MUST      | ✅ Live job discovery — seed the empty index                           | 8 h     |
+| 2    | MUST      | ✅ Chrome Extension — code complete (2 sub-items open)                 | 15–20 h |
+| 3    | MUST      | ✅ ATS Scoring upgrade (60% → 85%)                                     | 8–12 h  |
+| 4    | IMPORTANT | Resume template library - DONE 2026-12-30                              | 6 h     |
+| 5    | IMPORTANT | Cover letter generator - DONE 2026-12-30                               | 4 h     |
+| 16   | IMPORTANT | ✅ Ghost-listing detection and tagging (shipped 2026-09-30)            | 5–7 h   |
+| 17   | IMPORTANT | Design-preserving DOCX tailoring (extends #4/#8)                       | 20-28 h |
+| 18   | IMPORTANT | Tailoring review UX: per-line accept/dismiss + one-click fixes         | 12-16 h |
+| 20   | IMPORTANT | Public no-signup ATS checker (gated on #13)                            | 10-14 h |
+| 6    | IMPORTANT | Email digest recommendations                                           | 6–8 h   |
+| 7    | IMPORTANT | UI onboarding fixes - DONE 2026-12-30                                  | 2–3 h   |
+| 8    | QUALITY   | Resume tailoring depth                                                 | 4–6 h   |
+| 9    | QUALITY   | Real ATS emulation (parsable check)                                    | 8 h     |
+| 10   | QUALITY   | Analytics depth                                                        | 4–6 h   |
+| 21   | QUALITY   | Feed scale-up: more connectors incl. India boards (extends #1)         | 16 h    |
+| 11   | QUALITY   | Testing gaps                                                           | 4–6 h   |
+| 12   | POLISH    | Kanban DnD, filters, quick preview, loaders                            | 8–12 h  |
+| 22   | POLISH    | Gamification: daily goals, points, badges, seasons                     | 16-22 h |
+| 13   | SHIP      | Production deployment verification (pre-flight done; platform pending) | 4–6 h   |
+| 14   | FUTURE    | Extension copilot v2/v3: capture, autofill, queue, attach              | 48-60 h |
+| 19   | FUTURE    | Learned answers vault (feeds #14 autofill)                             | 12-16 h |
+| 23   | FUTURE    | Google Docs import/export (needs #17)                                  | 12-16 h |
+| 15   | FUTURE    | JobPilot referral agent                                                | 20–30 h |
 
 ---
 
@@ -157,7 +157,7 @@ _Four parallel read-only domain audits. H1–H5 fixed and test-pinned 2026-09-27
 - [ ] **M-batch** M1 `trust proxy` config · ~~M2~~ ✅ **Fixed 2026-10-05** — static 5xx bodies in the controllers. The audit listed four echo sites; the real count was **ten**: `search.controller.ts` ingest, `job.controller.ts` JD parse, four in `resume.controller.ts` (generate, PDF, profile-resume create, profile-resume update) and four in `analytics.controller.ts` (click, feedback, dashboard, trust update). The ingest one was the SSRF oracle, and the profile-resume pair leaked Mongoose `Cast to ObjectId … for model "Resume" at path "userId"` with the offending value. `middleware/error-handler.ts:156-164` keeps its dev-only leak on purpose. Pinned by `tests/error-surface.test.ts` (10 cases). · ~~M3~~ ✅ **Fixed 2026-10-05** — `admin-auth.ts` now compares SHA-256 digests with `timingSafeEqual` (no length or first-differing-byte signal), `validateConfig` rejects a set-but-short `<32`-char `SOURCE_POLL_ADMIN_KEY` at boot while unset still boots (routes answer 503), and `/api/v1/admin/*` gained a 10/minute limiter. Pinned by `tests/admin-auth-hardening.test.ts` (7 cases). · ~~M4~~ ❌ **Closed as won't-fix 2026-10-05** — Cloudinary `type: "private"` for raw uploads is only readable through a signed URL (`access_mode` + `res_sig`), and the client does `window.open(pdfUrl)` (`ResumeTailorPage.tsx:114`, `TrackerPage.tsx` likewise), so flipping it without signing breaks every resume download. The signing scheme cannot be verified here — the repo ships only placeholder Cloudinary credentials. Residual risk is a leaked URL for an asset whose `public_id` is already `…_${Date.now()}`-randomized, with no listing endpoint and no `eager` transform. Reopen only as part of serving PDFs through an authenticated endpoint. · ~~M5~~ ✅ **Fixed 2026-10-05** — `/search/feed` was the only list route reading `page`/`limit` through bare `parseInt(...) || default` (`feed.controller.ts:9-10`); it now runs through `validateQuery` with the same bounds as `jobListQuery` (`page ≥ 1`, `1 ≤ limit ≤ 100`, defaults `1`/`20`), so malformed input is a `400 VALIDATION_ERROR` instead of a silent reinterpretation, and an unbounded `limit` can no longer ask for the whole scored set. Stated precisely: pagination happens in memory over an already-scored candidate set (`feed.service.ts:170-171`), so this bounds **response size**, not query cost — the scoring pass is unaffected and remains the real cost driver. Pinned by `tests/feed-query-validation.test.ts` (12 cases; removing `.max(100)` fails exactly one). · ~~M7~~ ✅ **Fixed 2026-10-05** — all six connector `fetch()` sites (`ashby.ts:27`, `greenhouse.ts:48/:67/:106`, `lever.ts:28`, `remoteok.ts:38`) went through `utils/connector-fetch.ts`, which attaches `AbortSignal.timeout(CONNECTOR_TIMEOUT_MS)` (default 10 000, read per call so a deploy can retune). Scope stated honestly: the poller's `errorCount` `$inc` and circuit-breaker threshold already existed and were already tested — they simply never fired, because a stalled connector never rejected. Now it does. Pinned by `tests/connector-timeout.test.ts` (7 cases; the stub honours the signal the way real fetch does, and deleting the `signal` from the helper fails 6 of them). The greenhouse detail path keeps its designed behaviour: an aborted detail skips that job and it is retried on the next poll. · ~~M8~~ ✅ **Fixed 2026-12-02** — concurrent `ingestJob` colliding on unique `dedupeKey` returns the winner (refresh `lastSeenAt`/`isActive`) instead of surfacing E11000 (`ingestion.service.ts`). · ~~M9~~ ✅ **Fixed 2026-12-02 (partial)** — parallel `createApplication` maps E11000 back to `409 APPLICATION_EXISTS` with winner id; `getOrCreateProfile` is now an atomic upsert. Resume `version = count+1` still has no unique guard — concurrent generates can duplicate version numbers (no crash, confusing labels; needs a version counter or unique index). · M10 wire gitleaks into pre-push/CI (verified 2026-10-05: `gitleaks.toml` is referenced by no workflow or hook, so no secret scan actually runs) · M11 extension: `storage.local` for key + https-only `apiBase` · M12 detector structural confirm signals · **Verified 2026-12-30 (`fix/npm-audit`): M1 trust-proxy, M9 version guard + retry, M10 gitleaks CI/pre-push, M11 storage.local + https-only api-base are done in code (roadmap had gone stale); M12 structural markers exist but are weak - separate extension hardening before #14 remains open.**
 - [ ] **L-batch** ~~Zod on `PUT /jobs/:id`~~ ✅ (jobUpdateSchema) + profile DELETE params · ~~escape `$regex` host in ingestion~~ ✅ (escapeRegex + regression test) · admin-gate feedback/click · ~~rollback `Job.status` on application delete~~ ✅ · `resumeId` interface nullability · feed URL normalization · ~~extension sourcemap prod policy~~ ✅ (dev-watch only sourcemaps) · ~~pin GH Actions~~ ✅ (commit SHAs) · ~~gitignore `.qoder/`+`.zcode/`~~ ✅ (already in .gitignore) · queryKeys drift · `npm audit fix` (2026-12-30 measured 41 = 8C/17H/16M; non-breaking fix -> 14 = 5C/3H/6M; residuals need breaking majors - mongoose 9, nodemailer 11, vitest 5, happy-dom 21, jsdom 31 - separate upgrade branches)
 
-Effort: **H6–H8 shipped 2026-09-30**; **H9 retracted 2026-10-05** (false alarm — the token store already narrows persistence with `partialize`, so it costs nothing); **M2 + M3 shipped and M4 closed 2026-10-05**, leaving M-batch ≈ 5–7 h (M8–M12; M5 and M7 shipped the same day) and L-batch ≈ 4–6 h. The H7 deployment config (`REGISTRATION_MODE` must not stay `open`) is now the only Tier-1.5 prerequisite for Tier 5.
+Effort: **H6-H8 shipped 2026-09-30**; **H9 retracted 2026-10-05** (false alarm - token store already narrows persistence with `partialize`, so it costs nothing); **M2+M3 shipped and M4 closed 2026-10-05; M5/M7 shipped same day; M8/M9 done 2026-12-02 (M9 guard verified in code 2026-12-30)**. Remaining: M12 marker substance (extension hardening before #14) and L-batch leftovers (admin-gate feedback/click decision, resumeId nullability/shared-types drift, feed URL normalization check, queryKeys drift) ~3-5 h. The H7 deployment config (`REGISTRATION_MODE` must not stay `open`) remains the Tier-1.5 prerequisite for Tier 5 (#13 platform steps).
 
 ---
 
@@ -480,12 +480,12 @@ Worth stating plainly, from the competitor comparison:
 Sprint A:  0 (docs) + 1 (live index)            → 8–9 h    ← product becomes usable
 Sprint B:  2 (extension auto-track)             → 15–20 h  ← tracker self-fills
 Sprint C:  3 (ATS scoring)                      → 8–12 h   ← core promise strengthens
-Sprint D:  4 (templates) + 5 (cover letter)     → 10 h     ← visible output quality
-Sprint E:  16 (ghost tagging ✅ shipped) + 7 (onboarding)  → 2–3 h   ← index quality before reach
+Sprint D:  4 (templates) + 5 (cover letter)     ✅ DONE 2026-12-30  → 10 h     ← visible output quality
+Sprint E:  16 (ghost tagging ✅ shipped) + 7 (onboarding ✅ DONE 2026-12-30)  → 2–3 h   ← index quality before reach
 Sprint F:  6 (digest) + 8 (tailoring depth)     → 10–14 h  ← proactive delivery
 Sprint G:  9 (emulation) + 10 (analytics)       → 12–14 h  ← depth
 Sprint H:  11 (tests) + 12 (polish)             → 12–18 h  ← quality
-Sprint I:  13 (deployment)                      → 4–6 h    ← live (H6–H8 first)
+Sprint I:  13 (deployment)                      → 4–6 h    ← pre-flight DONE 2026-12-30; platform verification pending (accounts)
 Later:     14 (extension v2/v3), 15 (JobPilot)  → 32–54 h  ← new tracks
 ```
 
