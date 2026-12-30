@@ -40,7 +40,7 @@ sprint order in **Execution Order**, carry the actual priority.
 | 18   | IMPORTANT | Tailoring review UX: per-line accept/dismiss + one-click fixes | 12-16 h |
 | 20   | IMPORTANT | Public no-signup ATS checker (gated on #13)                    | 10-14 h |
 | 6    | IMPORTANT | Email digest recommendations                                   | 6–8 h   |
-| 7    | IMPORTANT | UI onboarding fixes (empty state, progress)                    | 2–3 h   |
+| 7    | IMPORTANT | UI onboarding fixes - DONE 2026-12-30                          | 2–3 h   |
 | 8    | QUALITY   | Resume tailoring depth                                         | 4–6 h   |
 | 9    | QUALITY   | Real ATS emulation (parsable check)                            | 8 h     |
 | 10   | QUALITY   | Analytics depth                                                | 4–6 h   |
@@ -256,13 +256,13 @@ _Nothing is broken without these, but every serious competitor has them._
 
 ---
 
-## 7. UI Onboarding Fixes (2–3 h)
+## 7. UI Onboarding Fixes (2-3 h) - DONE (2026-12-30)
 
 **Why:** first-session friction is the cheapest churn to fix. These were the P0 items in `docs/archive/AWKWARD_UI_PATTERNS.md` and remain untouched.
 
-- [ ] Dashboard empty state — guided 3-step onboarding with links (Add job → Paste JD → Generate resume)
-- [ ] Profile page — completion progress widget (bar + per-section checkmarks)
-- [ ] Resume selection — group by type (job-specific vs profile) with clear labels in CreateApplicationModal
+- [x] Dashboard empty state - guided 3-step onboarding with links (Add job -> Paste JD -> Generate resume) shown only while isDashboardEmpty (utils/dashboardOnboarding.ts + components/dashboard/OnboardingStepsCard; established users unchanged)
+- [x] Profile page - completion progress widget (bar + per-section checkmarks) - already built before #7 (ProfilePage weighted checks), verified 2026-12-30; no rebuild
+- [x] Resume selection - group by type (job-specific vs profile) with clear labels in CreateApplicationModal (utils/resumeGroups.ts optgroups: Tailored for this job / Profile (master) resume / Other job resumes)
 
 ---
 
