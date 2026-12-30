@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "../services/api";
 import { Modal } from "./ui/Modal";
+import { groupResumesForJob } from "../utils/resumeGroups";
 
 interface IJob {
   _id: string;
@@ -13,6 +14,8 @@ interface IResume {
   _id: string;
   versionLabel: string;
   atsScore?: { overallScore: number };
+  isProfileResume?: boolean;
+  jobId?: string | { _id: string };
 }
 
 interface CreateApplicationModalProps {
@@ -202,13 +205,17 @@ export default function CreateApplicationModal({
                   className="w-full px-4 py-2.5 border rounded-lg text-sm"
                 >
                   <option value="">-- No resume (add later) --</option>
-                  {resumes.map((resume) => (
-                    <option key={resume._id} value={resume._id}>
-                      {resume.versionLabel}{" "}
-                      {resume.atsScore
-                        ? `(ATS: ${resume.atsScore.overallScore})`
-                        : ""}
-                    </option>
+                  {groupResumesForJob(resumes, selectedJobId).map((group) => (
+                    <optgroup key={group.key} label={group.label}>
+                      {group.resumes.map((resume) => (
+                        <option key={resume._id} value={resume._id}>
+                          {resume.versionLabel}{" "}
+                          {resume.atsScore
+                            ? `(ATS: ${resume.atsScore.overallScore})`
+                            : ""}
+                        </option>
+                      ))}
+                    </optgroup>
                   ))}
                 </select>
                 <p className="text-xs text-muted-foreground mt-1">

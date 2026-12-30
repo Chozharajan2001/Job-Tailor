@@ -9,6 +9,8 @@ import {
 } from "lucide-react";
 import { useNavigate, Link } from "react-router-dom";
 import { useAnalyticsOverview } from "../hooks/useAnalyticsOverview";
+import { isDashboardEmpty } from "../utils/dashboardOnboarding";
+import OnboardingStepsCard from "../components/dashboard/OnboardingStepsCard";
 
 export default function DashboardPage() {
   const navigate = useNavigate();
@@ -75,6 +77,8 @@ export default function DashboardPage() {
     { key: "rejected", label: "Rejected", color: "bg-red-50 border-red-300" },
   ];
 
+  const showOnboarding = isDashboardEmpty(d);
+
   return (
     <div className="p-8 max-w-7xl mx-auto space-y-8">
       {/* Header */}
@@ -92,6 +96,9 @@ export default function DashboardPage() {
           <Plus className="w-4 h-4" /> Add Job
         </button>
       </div>
+
+      {/* Guided onboarding for brand-new users (#7) */}
+      {showOnboarding && <OnboardingStepsCard />}
 
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
