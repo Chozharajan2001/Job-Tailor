@@ -6,6 +6,7 @@ import { Profile } from "../models/Profile.model.js";
 import { User } from "../models/User.model.js";
 import { generateCoverLetter as generateCoverLetterText } from "../services/cover-letter.service.js";
 import { generateCoverLetterPDF } from "../services/pdf-generator.service.js";
+import { awardEventSafe } from "../services/gamification.service.js";
 
 /**
  * POST /api/v1/applications — Create a new job application (link job + resume).
@@ -122,6 +123,29 @@ export async function createApplication(
 
   // Update job status to match application
   await Job.findByIdAndUpdate(jobId, { status, appliedDate });
+
+  // Gamification (#22): observe the creation - never breaks it. Saved/
+  // rejected/withdrawn creations mint nothing; entering the applied
+  // pipeline or an outcome stage awards once per application.
+  if (status === "applied" || status === "screening") {
+    await awardEventSafe(
+      userId,
+      "application_applied",
+      `application:${application._id}:applied`,
+    );
+  } else if (status === "interview") {
+    await awardEventSafe(
+      userId,
+      "outcome_interview",
+      `application:${application._id}:outcome:interview`,
+    );
+  } else if (status === "offer") {
+    await awardEventSafe(
+      userId,
+      "outcome_offer",
+      `application:${application._id}:outcome:offer`,
+    );
+  }
 
   // Populate response
   const populatedApplication = await Application.findById(application._id)
@@ -272,6 +296,31 @@ export async function updateStatus(req: Request, res: Response): Promise<void> {
       },
     });
     return;
+  }
+
+  // Gamification (#22): award on ENTERING applied/interview/offer - moving
+  // away and back never re-awards (unique ledger eventKey per transition).
+  if (status === "applied" && existingApplication.status !== "applied") {
+    await awardEventSafe(
+      userId,
+      "application_applied",
+      `application:${application._id}:applied`,
+    );
+  } else if (
+    status === "interview" &&
+    existingApplication.status !== "interview"
+  ) {
+    await awardEventSafe(
+      userId,
+      "outcome_interview",
+      `application:${application._id}:outcome:interview`,
+    );
+  } else if (status === "offer" && existingApplication.status !== "offer") {
+    await awardEventSafe(
+      userId,
+      "outcome_offer",
+      `application:${application._id}:outcome:offer`,
+    );
   }
 
   res.json({ success: true, data: { application } });

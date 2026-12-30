@@ -10,6 +10,7 @@ import { connectDatabase, disconnectDatabase } from "./config/database.js";
 import { errorHandler, asyncHandler } from "./middleware/error-handler.js";
 import { startStaleCleanupScheduler } from "./jobs/stale-cleanup.job.js";
 import { startEmailDigestScheduler } from "./jobs/email-digest.job.js";
+import { startGamificationRolloverScheduler } from "./jobs/gamification-season.job.js";
 import { closePdfBrowser } from "./services/pdf-generator.service.js";
 import { logger } from "./utils/logger.js";
 
@@ -116,6 +117,10 @@ app.use(
 app.use("/api/v1/search", (await import("./routes/search.routes.js")).default);
 app.use("/api/v1/apikeys", (await import("./routes/apikey.routes.js")).default);
 app.use("/api/v1/admin", (await import("./routes/admin.routes.js")).default);
+app.use(
+  "/api/v1/gamification",
+  (await import("./routes/gamification.routes.js")).default,
+);
 
 // ─── 404 Handler ───────────────────────────────────────────────────
 app.use((_req, res) => {
@@ -146,6 +151,8 @@ async function startServer(): Promise<void> {
   startStaleCleanupScheduler();
   // Scheduled email digests (#6): daily 09:00 + Mondays 09:00 per user frequency
   startEmailDigestScheduler();
+  // Season rollover (#22): daily 00:05 UTC archives finished quarters (idempotent)
+  startGamificationRolloverScheduler();
 }
 
 // ─── Graceful Shutdown ─────────────────────────────────────────────

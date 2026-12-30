@@ -3,6 +3,7 @@ import { Resume, IResume } from "../models/Resume.model.js";
 import { Job, IJob } from "../models/Job.model.js";
 import { Profile, IProfile } from "../models/Profile.model.js";
 import { tailorResume } from "../services/resume-tailor.service.js";
+import { awardEventSafe } from "../services/gamification.service.js";
 import {
   scoreATS,
   ATS_ENGINE_VERSION,
@@ -189,6 +190,18 @@ export async function generateResume(
         }
         throw createErr;
       }
+    }
+
+    // Gamification (#22): a job-linked tailoring is a real event; minted
+    // here (not on DOCX/PDF render) so re-exports never re-award. The
+    // award observes generation - its failure never fails the request.
+    const generatedId = (resume as { _id?: unknown } | null)?._id;
+    if (generatedId) {
+      await awardEventSafe(
+        userId,
+        "resume_tailored",
+        `resume:${generatedId}:tailored`,
+      );
     }
 
     res.status(201).json({ success: true, data: { resume } });
