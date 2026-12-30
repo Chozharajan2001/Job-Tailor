@@ -1,5 +1,15 @@
 import type { ApplicationDraft } from "../types.js";
 import { isValidApiBase, normalizeApiBase } from "../utils/api-base.js";
+import {
+  addPendingDraft,
+  badgeTextForCount,
+  mergeLegacyPendingDraft,
+  pendingDraftCount,
+  pickDraftForTab,
+  prunePendingDrafts,
+  removePendingDraft,
+  type PendingDraftsRecord,
+} from "../utils/pending-drafts.js";
 
 /**
  * MV3 service worker: the only place that talks to the JobTailor server.
@@ -23,23 +33,20 @@ chrome.runtime.onInstalled.addListener(() => {
 
 chrome.runtime.onMessage.addListener(
   (
-    msg: { type: string; draft?: ApplicationDraft },
-    _sender,
+    msg: { type: string; draft?: ApplicationDraft; tabId?: number },
+    sender,
     sendResponse: (r: PostResult) => void,
   ) => {
     if (msg?.type === "DETECTED" && msg.draft) {
-      void handleDetected(msg.draft);
+      void handleDetected(msg.draft, sender.tab?.id ?? null);
       return false;
     }
-    if (msg?.type === "USER_CONFIRMED_ADD" && msg.draft) {
-      postDraft(msg.draft).then(async (result) => {
-        if (result.ok) await clearPending();
-        sendResponse(result);
-      });
+    if (msg?.type === "USER_CONFIRMED_ADD") {
+      void confirmPending(msg.tabId, msg.draft).then(sendResponse);
       return true; // async response
     }
     if (msg?.type === "DISMISS") {
-      void clearPending();
+      void dismissPending(msg.tabId);
       sendResponse({ ok: true });
       return false;
     }
@@ -47,8 +54,17 @@ chrome.runtime.onMessage.addListener(
   },
 );
 
-async function handleDetected(draft: ApplicationDraft): Promise<void> {
-  await chrome.storage.local.set({ pendingDraft: draft });
+async function handleDetected(
+  draft: ApplicationDraft,
+  tabId: number | null,
+): Promise<void> {
+  // Per-tab queue (#11 hardening): drafts no longer overwrite each
+  // other across tabs, and the badge shows the real pending count.
+  let record = await loadDrafts();
+  record = addPendingDraft(record, draft, tabId);
+  record = await pruneClosedTabs(record);
+  record = await saveDrafts(record);
+  await refreshBadge(record);
 
   // "Always add" is opt-in per platform in Options; default is ask-first.
   const { alwaysAddPlatforms } = await chrome.storage.sync.get([
@@ -61,15 +77,82 @@ async function handleDetected(draft: ApplicationDraft): Promise<void> {
 
   if (always) {
     const result = await postDraft(draft);
-    if (result.ok) await clearPending();
-    return;
+    if (result.ok) {
+      const next = await saveDrafts(removePendingDraft(record, tabId));
+      await refreshBadge(next);
+    }
   }
-  chrome.action.setBadgeText({ text: "1" });
 }
 
-async function clearPending(): Promise<void> {
+async function confirmPending(
+  tabId: number | undefined,
+  fallbackDraft: ApplicationDraft | undefined,
+): Promise<PostResult> {
+  const record = await loadDrafts();
+  const entry = pickDraftForTab(record, tabId);
+  const draft = entry?.draft ?? fallbackDraft;
+  if (!draft) {
+    return { ok: false, error: "No pending application found to add." };
+  }
+  const result = await postDraft(draft);
+  if (result.ok) {
+    const next = await saveDrafts(removePendingDraft(record, entry?.tabId));
+    await refreshBadge(next);
+  }
+  return result;
+}
+
+async function dismissPending(tabId: number | undefined): Promise<void> {
+  const record = await loadDrafts();
+  const next = await saveDrafts(removePendingDraft(record, tabId));
+  await refreshBadge(next);
+}
+
+async function loadDrafts(): Promise<PendingDraftsRecord> {
+  const stored = await chrome.storage.local.get([
+    "pendingDrafts",
+    "pendingDraft",
+  ]);
+  return mergeLegacyPendingDraft(
+    (stored.pendingDrafts ?? {}) as PendingDraftsRecord,
+    stored.pendingDraft as ApplicationDraft | undefined,
+  );
+}
+
+async function saveDrafts(
+  record: PendingDraftsRecord,
+): Promise<PendingDraftsRecord> {
+  await chrome.storage.local.set({ pendingDrafts: record });
+  // Legacy single-slot key is consumed by the migration in loadDrafts.
   await chrome.storage.local.remove("pendingDraft");
-  chrome.action.setBadgeText({ text: "" });
+  return record;
+}
+
+/**
+ * Drop drafts whose tab is gone. Uses tabs.query ids only (no "tabs"
+ * permission: tab ids are exposed without it; url/title are not read).
+ * Any failure to list tabs skips pruning rather than losing drafts.
+ */
+async function pruneClosedTabs(
+  record: PendingDraftsRecord,
+): Promise<PendingDraftsRecord> {
+  try {
+    const tabs = await chrome.tabs.query({});
+    const openIds = new Set(
+      tabs
+        .map((tab) => tab.id)
+        .filter((id): id is number => typeof id === "number"),
+    );
+    return prunePendingDrafts(record, openIds);
+  } catch {
+    return record;
+  }
+}
+
+async function refreshBadge(record: PendingDraftsRecord): Promise<void> {
+  await chrome.action.setBadgeText({
+    text: badgeTextForCount(pendingDraftCount(record)),
+  });
 }
 
 async function postDraft(draft: ApplicationDraft): Promise<PostResult> {
