@@ -58,12 +58,28 @@ sprint order in **Execution Order**, carry the actual priority.
 
 # TIER 0 — QUICK WIN (do immediately, costs nothing)
 
-### 0. Fix Stale & Misleading Docs — 30 min ✅ DONE (2026-09-25)
+### 0. Fix Stale & Misleading Docs - 30 min - DONE (2026-09-25)
 
-Not important by value, but it is 30 minutes and the current state actively misrepresents the project.
+**Goal:** Stop the documentation from misrepresenting the project - a new reader should get the true status from `README.md` and `docs/archive/architecture.md` at first glance.
 
-- [x] Update `README.md` — test count (9 files, 50+ tests), phases 5–9 status, PDF export is wired
-- [x] Update `docs/archive/architecture.md` — remove outdated claims ("no tests", "PDF route pending", "fallback score of 75")
+**Context:** The docs lagged reality: `architecture.md` still claimed "no tests", "PDF route pending", and a "fallback score of 75", while the code already had a test suite, a wired PDF export, and a newer scoring engine. `README.md` also understated the test count and phase 5-9 status. Low value per item, but only 30 minutes - and wrong docs actively mislead every future decision.
+
+**When it's done:**
+
+- [x] Update `README.md` - correct test count (9 files, 50+ tests at that time), phases 5-9 status, "PDF export is wired"
+- [x] Update `docs/archive/architecture.md` - remove outdated claims ("no tests", "PDF route pending", "fallback score of 75")
+
+**Exclude:**
+
+- No code changes of any kind - docs-only fix
+- No full documentation restructure or rewrite (that came much later, in the AISDLC cleanup `451e606`)
+- No re-measurement beyond stating the then-current facts
+
+**Verify:**
+
+- Both checkboxes `[x]` with DONE date 2026-09-25 recorded in the item heading
+- Claims cross-checked against code: PDF route actually wired, tests actually present, scoring fallback actually replaced. Re-verified 2026-12-30: README states PDF export operational via `POST /resumes/:id/pdf`, and the archived architecture doc contains none of the three stale phrases
+- Note: the "9 files, 50+ tests" figure is a 2026-09-25 snapshot - later baselines supersede it in `docs/project/status.md`; re-measure with `npm test` before quoting any count today
 
 ---
 
