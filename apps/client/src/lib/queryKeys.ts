@@ -32,6 +32,9 @@ export const queryKeys = {
   google: {
     status: () => ["google", "status"] as const,
   },
+  answers: {
+    list: () => ["answers", "list"] as const,
+  },
   applications: {
     // The tracker list fetches under exactly ["applications"] (and
     // JobsPage's APPLICATIONS_INVALIDATION_KEY matches it). The old
