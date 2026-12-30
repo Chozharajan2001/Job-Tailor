@@ -187,4 +187,3 @@ The sprint is done when:
 - adding a provider is mostly a config + adapter task
 - tests prove fallback and response mapping
 - the docs explain the extension path clearly
-

@@ -195,4 +195,4 @@ re-pinning every redirect hop. A hostname that resolves differently on the secon
 
 - Async parse polling (`POST /jobs/:id/parse` is synchronous)
 - Client-side Settings → API keys management page (extension keys are currently issued directly via this API)
-- Manual Chrome UI verification of the extension (load `apps/extension/dist` as an unpacked extension in a real browser) — tracked in TODO_PLAN.md
+- Manual Chrome UI verification of the extension (load `apps/extension/dist` as an unpacked extension in a real browser) — tracked in docs/project/roadmap.md

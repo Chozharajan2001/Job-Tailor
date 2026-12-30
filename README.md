@@ -12,127 +12,88 @@
 
 JobTailor is a personal job application workspace. Paste a job description, parse its requirements, generate a tailored resume from a master profile, score the ATS match, and track the application.
 
-The current repo is an **advanced MVP**: the full apply-and-track loop, the job search engine, profile management, session handling, PDF export, and analytics are operational end-to-end. It is not yet product-hardened (see [TODO_PLAN.md](./TODO_PLAN.md) for the prioritized gap list).
+The repo is an **advanced MVP**: the full apply-and-track loop, job search engine, profile management, session handling, PDF export, and analytics run end to end. It is not yet product-hardened - see [docs/project/roadmap.md](docs/project/roadmap.md) for the prioritized gap list and [docs/project/status.md](docs/project/status.md) for what is built.
 
-## Working Loop (end-to-end)
+## Working Loop
 
 ```text
 Create job -> Parse JD -> Generate tailored resume -> View ATS score and gaps
 -> Export PDF -> Create application -> Track follow-up -> Record outcome -> Analyze performance
 ```
 
-The job search engine (URL/paste ingestion, dedup, ranking, saved searches, alerts, watches, curated feed, source-trust verification) sits in front of this loop and feeds it.
+The job search engine (URL/paste ingestion, dedup, ranking, saved searches, alerts, watches, curated feed, source-trust verification, live connector polling) sits in front of this loop and feeds it.
 
 ## Tech Stack
 
-| Layer          | Technology                                                                                      |
-| -------------- | ----------------------------------------------------------------------------------------------- |
-| Frontend       | React 19 + Vite 6 + TypeScript                                                                  |
-| UI             | TailwindCSS + Lucide Icons                                                                      |
-| State          | Zustand + TanStack Query                                                                        |
-| Backend        | Node.js + Express + TypeScript                                                                  |
-| Database       | MongoDB + Mongoose                                                                              |
-| Auth           | JWT + bcryptjs                                                                                  |
-| LLM            | Multi-provider (OpenAI / Google Gemini / NVIDIA NIM) with fallback via a provider manager       |
-| PDF Generation | Puppeteer service, wired to `POST /resumes/:id/pdf`                                             |
-| File Storage   | Cloudinary service support exists                                                               |
-| Browser Ext.   | Chrome MV3 (TypeScript + esbuild) — auto-track applications from Greenhouse/Lever/Ashby/Workday |
-| Monorepo       | Turborepo                                                                                       |
+| Layer             | Technology                                                                                                 |
+| ----------------- | ---------------------------------------------------------------------------------------------------------- |
+| Frontend          | React 19 + Vite + TypeScript, TailwindCSS + Lucide, Zustand + TanStack Query                               |
+| Backend           | Node.js + Express + TypeScript, MongoDB + Mongoose                                                         |
+| Auth              | JWT (memory access token, rotating HttpOnly refresh cookie) + bcryptjs                                     |
+| LLM               | Multi-provider (OpenAI / Gemini / NVIDIA NIM) with fallback provider manager; all output Zod-validated     |
+| PDF               | Puppeteer service (`POST /resumes/:id/pdf`), optional Cloudinary upload                                    |
+| Browser extension | Chrome MV3 (TypeScript + esbuild) - auto-tracks confirmed applications from Greenhouse/Lever/Ashby/Workday |
+| Monorepo          | Turborepo + npm workspaces                                                                                 |
 
-Note: shadcn/ui is not currently installed as a component system.
+Note: shadcn/ui is not installed; Radix primitives are used directly.
+
+## Quick Start
+
+### Prerequisites
+
+- Node.js >= 18 (22+ recommended), npm >= 9
+- MongoDB (Atlas free tier or local)
+- At least one AI provider key for AI features (app runs without, with parsing/tailoring/scoring disabled)
+
+### Setup
+
+```bash
+npm install
+cp .env.example apps/server/.env        # fill Mongo, JWT secrets (>=32 chars, distinct), AI key(s)
+cp apps/client/.env.example apps/client/.env.client
+npm run dev
+```
+
+Full env table (incl. `REGISTRATION_MODE`, `SOURCE_POLL_ADMIN_KEY`): [docs/deployment.md](docs/deployment.md). Docker Compose alternative: `docker-compose up --build`.
+
+Development URLs: frontend http://localhost:5173 - API http://localhost:5000 - health http://localhost:5000/health
+
+### First run
+
+Register -> **Profile** (skills, experience, projects) -> **Jobs** (add job, paste JD, Parse with AI) -> **Resume Tailor** (generate, check ATS score) -> **Tracker** (pipeline, reminders, outcomes) -> **Interview Mode** (split JD + resume).
+
+### Commands
+
+```bash
+npm run dev        # turbo: client + server (+ extension watch outside turbo)
+npm run build
+npm run lint
+npm run typecheck
+npm test           # hermetic suites; see docs/testing.md
+npm run test:coverage --workspace=job-tailor-server   # CI floors 55/50/59/55
+```
+
+Last recorded baseline (2026-10-05, details in docs/project/status.md): typecheck 4/4, lint 0 errors, tests green, server coverage above floors. Re-run to re-measure - counts in docs go stale.
+
+Troubleshooting: Mongo refused -> check `MONGODB_URI`; JWT errors after restart -> keep secrets stable; JD parse 502 -> AI key/credits; PDF fails -> Chromium (bundled in Docker image); port busy -> set `PORT` in server env.
 
 ## Project Structure
 
 ```text
 job-tailor/
   apps/
-    client/          React frontend (14 pages, 6 shared components)
-    server/          Express backend (15 models, 9 route groups, source connectors + poller)
-    extension/       Chrome MV3 auto-track extension (detectors/extractors per platform)
-  packages/
-    shared-types/    Shared TypeScript definitions
-  docs/              Architecture, API, sprint, and design docs
-  MVP_STATUS.md      Current completion and pending work
-  TODO_PLAN.md       Prioritized roadmap (P0–P15, competitor-informed)
+    client/          React frontend (14 pages)
+    server/          Express backend (models, routes, services, source connectors)
+    extension/       Chrome MV3 auto-track extension
+  packages/shared-types/   Shared TS contracts (client <-> server)
+  data/ + scripts/   Seed companies + seed-sources bootstrap
+  docs/              AISDLC docs - map in docs/README.md, history in docs/archive/
+  AGENTS.md          AI coding rules  |  CONTRIBUTING.md  |  SECURITY.md
 ```
-
-## Quick Start
-
-### Prerequisites
-
-- Node.js >= 18
-- npm >= 9
-- MongoDB connection string
-- At least one AI provider API key (OpenAI, Google Gemini, or NVIDIA NIM) for JD parsing, resume tailoring, and ATS semantic scoring
-
-### Setup
-
-```bash
-npm install
-cp .env.example apps/server/.env
-cp apps/client/.env.example apps/client/.env.client
-npm run dev
-```
-
-Development URLs:
-
-- Frontend: http://localhost:5173
-- Backend API: http://localhost:5000
-- Health check: http://localhost:5000/health
-
-## Commands
-
-```bash
-npm run dev
-npm run build
-npm run lint
-npm run typecheck
-npm run test
-```
-
-Current verification baseline (2026-09-30, single source of truth):
-
-```bash
-npm run typecheck   # 4/4 tasks
-npm run lint        # 3/3 tasks, 0 errors
-npm run test        # 332 tests: 276 server (42 files) + 26 extension (3 files) + 30 client (8 files)
-npm run test:coverage --workspace=job-tailor-server
-                    # widened surface incl. controllers/routes: 62.2 stmts / 71.5 branch
-                    # / 65.9 funcs — above the 55/50/59/55 floors set from measurement
-```
-
-All suites are hermetic: tests use `mongodb-memory-server` and stub AI providers, so they
-pass identically with or without real API keys in `apps/server/.env`.
-
-The test suite covers auth, profile CRUD concurrency, jobs, resume generation, ATS scoring math, the full application workflow, the search engine (ingestion, dedup, ranking, alerts, watches, feed, trust decay), live job discovery connectors/poller, API-key auth + extension flow, and security utilities.
-
-## Development Phases
-
-| Phase | Status  | Description                                                    |
-| ----- | ------- | -------------------------------------------------------------- |
-| 0     | Done    | Architecture, schema, API plan                                 |
-| 1     | Done    | Monorepo scaffold and configs                                  |
-| 2     | Done    | Express, MongoDB, auth foundation                              |
-| 3     | Done    | Core models and first-pass APIs                                |
-| 4     | Done    | Frontend routing, layout, auth pages                           |
-| 5     | Done    | Dashboard and master profile UI                                |
-| 6     | Done    | Job ingestion and resume tailor UI                             |
-| 7     | Done    | Application tracker CRM                                        |
-| 8     | Done    | PDF service wired and interview mode                           |
-| 9     | Partial | Polish, docs, deployment config (production deploy unverified) |
-
-Beyond the base phases, the search engine (Sprints 1–4), MVP workflow (Sprint 5), UI gap closure (Sprint 6), live job discovery (Tier 1 #1), and the Chrome auto-track extension (Tier 1 #2) are complete — see [MVP_STATUS.md](./MVP_STATUS.md).
 
 ## Documentation
 
-- [Prioritized roadmap](./TODO_PLAN.md)
-- [MVP status](./MVP_STATUS.md)
-- [System design](./docs/system-design.md)
-- [Architecture](./docs/architecture.md)
-- [API reference](./docs/api-reference.md)
-- [AI/JD analysis architecture](./docs/ai-jd-analysis-architecture.md)
-- [ATS scoring technical design](./docs/ats-scoring-technical-design.md)
-- [Development guide](./docs/development-guide.md)
+Start at [docs/README.md](docs/README.md) - it maps every SDLC phase to its one living doc (requirements, design, ADRs, testing, deployment, project status/roadmap). Contributing rules: [CONTRIBUTING.md](CONTRIBUTING.md); AI agents: [AGENTS.md](AGENTS.md).
 
 ## License
 

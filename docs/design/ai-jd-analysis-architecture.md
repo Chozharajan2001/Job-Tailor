@@ -38,7 +38,7 @@
 
 This document describes how JobTailor uses AI to parse job descriptions (JDs), parse resumes, tailor resume content to a specific JD, and score the resulting match. It covers the four LLM call sites, the deterministic scoring and tailoring logic around them, the provider abstraction they run through, and the failure behavior of each stage.
 
-This is a companion to `docs/system-design.md`, which covers the wider system. Where this document says "see SDD §N", it refers to that document.
+This is a companion to `docs/design/system-design.md`, which covers the wider system. Where this document says "see SDD §N", it refers to that document.
 
 ### 1.2 Scope
 
@@ -527,12 +527,12 @@ npm run typecheck
 
 ### 17.3 Related documents
 
-| Document                            | Relevance                                        |
-| ----------------------------------- | ------------------------------------------------ |
-| `docs/system-design.md`             | Whole-system architecture (SDD references above) |
-| `docs/ai-provider-architecture.md`  | Provider contract and extension checklist        |
-| `docs/ai-provider-configuration.md` | Provider environment configuration               |
-| `TWO_TYPE_RESUME_SYSTEM.md`         | Profile-resume vs job-resume product design      |
+| Document                                 | Relevance                                        |
+| ---------------------------------------- | ------------------------------------------------ |
+| `docs/design/system-design.md`           | Whole-system architecture (SDD references above) |
+| `docs/ai-provider-architecture.md`       | Provider contract and extension checklist        |
+| `docs/ai-provider-configuration.md`      | Provider environment configuration               |
+| `docs/archive/TWO_TYPE_RESUME_SYSTEM.md` | Profile-resume vs job-resume product design      |
 
 ### 17.4 Revision history
 

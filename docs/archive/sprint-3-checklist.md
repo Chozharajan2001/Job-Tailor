@@ -5,6 +5,7 @@ This checklist details the code changes and validation steps implemented for Spr
 ## 1. Code Implementation
 
 ### Backend Architecture
+
 - [x] **Watch Model**: Created `Watch.model.ts` inside `apps/server/src/models/` carrying fields for `userId`, `type` (`'company' | 'title'`), `value`, and `isEnabled`, with a compound unique index on `{ userId: 1, type: 1, value: 1 }`.
 - [x] **Shared Types Extension**: Added `IWatch` to `packages/shared-types/src/index.ts` to keep client and server models aligned.
 - [x] **Watch CRUD Endpoints**: Implemented creation, listing, status toggling, and deletion in `watch.controller.ts` and routes.
@@ -15,6 +16,7 @@ This checklist details the code changes and validation steps implemented for Spr
 - [x] **Lightweight Link Verification**: Enhanced `CleanupService` with asynchronous HTTP status checking of active jobs to flag 404s or redirect-to-homepage behaviors and mark them inactive.
 
 ### Client Integration
+
 - [x] **Discover Feed View**: Added a "Curated Feed" sub-view inside `JobsPage.tsx` displaying personalized suggestions based on profile skills and watches.
 - [x] **Watches Panel**: Designed a configuration sidebar for title/company watches allowing users to create, list, toggle, and delete watch triggers.
 - [x] **Dismiss All Button**: Wired batch alert read mutation to clear the inbox.
@@ -25,11 +27,13 @@ This checklist details the code changes and validation steps implemented for Spr
 ## 2. Proof & Verification
 
 ### Automated Proofs
+
 - [x] **Workspace Typechecks**: Verified TypeScript builds cleanly across packages (`npm run typecheck`).
 - [x] **Workspace Builds**: Verified client assets build and server compiles cleanly for production (`npm run build`).
 - [x] **Vitest Test Suite**: Verified 30 integration test cases covering search, synonym expansion, saved searches, watches, curated feeds, and stale job cleanups.
 
 ### Programmatic Verification Sequence
+
 - [x] **Watch Creation & Match Alerts**: Verified that new job ingestion triggers alert creation for active watches, and disabled watches do not trigger alerts.
 - [x] **Curated Feed & Tracker Exclusions**: Verified that feed queries rank watches and skills higher, and exclude jobs that have already been imported to the user's tracker.
 - [x] **Batch Read Toggling**: Verified that marking all alerts as read marks them read in a single batch.

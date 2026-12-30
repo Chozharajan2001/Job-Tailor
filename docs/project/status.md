@@ -1,7 +1,7 @@
 # JobTailor MVP Status
 
 > Last updated: 2026-10-05 (Tier 1.5 remediation: H1–H5 fixed and test-pinned, H6 cross-tab refresh lock + H7 registration gate + H8 SSRF pinned lookup shipped 2026-09-30, H9 retracted as a false finding; M2 static 5xx bodies and M3 admin-key hardening shipped 2026-10-05, M4 closed as won't-fix; Tier 1 complete — discovery shipped, #16 ghost-listing detection shipped, extension code-complete with 2 open sub-items, ATS engine v2 done)
-> Prioritized next-work roadmap lives in [TODO_PLAN.md](./TODO_PLAN.md). This file records what is built.
+> Prioritized next-work roadmap lives in [docs/project/roadmap.md](./roadmap.md). This file records what is built.
 
 ## Tier 1 Feature 2 Code-Complete (2 Open Sub-Items): Chrome Extension Auto-Track
 
@@ -38,7 +38,7 @@ Four parallel read-only domain audits (server security, data layer, client, exte
 - **H4** `Job.savedAt` added to the schema (interface-only before → default sort was non-deterministic).
 - **H5** `DELETE /jobs/:id` cascades to Applications and job-specific Resumes (dangling rows held the (userId,jobId) unique index).
 
-Open items (ranked in TODO_PLAN.md Tier 1.5): H6 cross-tab refresh race, H7 registration gate before any deploy, H8 SSRF DNS-rebinding pinning, plus mediums M1–M12 (trust proxy, error echoes, admin-key hardening, Cloudinary private PDFs, feed bounds, verify-email retry loop, connector timeouts, dedup revival, remaining races, gitleaks wiring, extension storage/https, detector false-positives) and ~10 lows; `npm audit fix` pending (3 advisories).
+Open items (ranked in docs/project/roadmap.md Tier 1.5): H6 cross-tab refresh race, H7 registration gate before any deploy, H8 SSRF DNS-rebinding pinning, plus mediums M1–M12 (trust proxy, error echoes, admin-key hardening, Cloudinary private PDFs, feed bounds, verify-email retry loop, connector timeouts, dedup revival, remaining races, gitleaks wiring, extension storage/https, detector false-positives) and ~10 lows; `npm audit fix` pending (3 advisories).
 
 ## Summary
 
@@ -112,7 +112,7 @@ All suites are hermetic (in-memory MongoDB, AI providers stubbed at the boundary
 
 ## Remaining MVP Work
 
-> The authoritative, prioritized list is [TODO_PLAN.md](./TODO_PLAN.md). The items below are the small residual gaps noted during the MVP build; the roadmap there supersedes and expands them.
+> The authoritative, prioritized list is [docs/project/roadmap.md](./roadmap.md). The items below are the small residual gaps noted during the MVP build; the roadmap there supersedes and expands them.
 
 1. **Tag editing visual enhancements**
    - Further CSS style matching for custom tag layouts.
@@ -120,7 +120,7 @@ All suites are hermetic (in-memory MongoDB, AI providers stubbed at the boundary
 2. **Add more mock tests**.
    - Edge case crawler failure scenarios.
 
-Largest strategic gaps (from the competitor audit): empty search index at first run, no browser extension for auto-tracking/capture, single resume template, no cover letter. See TODO_PLAN.md Tiers 1–2.
+Largest strategic gaps (from the competitor audit): empty search index at first run, no browser extension for auto-tracking/capture, single resume template, no cover letter. See docs/project/roadmap.md Tiers 1–2.
 
 ## Out Of Scope For MVP
 

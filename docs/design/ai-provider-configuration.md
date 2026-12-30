@@ -8,11 +8,11 @@ JobTailor supports multiple AI providers (OpenAI, Google Gemini, NVIDIA NIM) wit
 
 ## providers
 
-| Provider | Model Used | Cost | Quality | Latency |
-|----------|------------|------|---------|---------|
-| OpenAI | `gpt-4o-mini` | Moderate | Excellent | Low |
-| Google Gemini | `gemini-1.5-flash` | Low | Good | Low |
-| NVIDIA NIM | `meta/llama3-70b` | Very Low | Good | Medium |
+| Provider      | Model Used         | Cost     | Quality   | Latency |
+| ------------- | ------------------ | -------- | --------- | ------- |
+| OpenAI        | `gpt-4o-mini`      | Moderate | Excellent | Low     |
+| Google Gemini | `gemini-1.5-flash` | Low      | Good      | Low     |
+| NVIDIA NIM    | `meta/llama3-70b`  | Very Low | Good      | Medium  |
 
 ---
 
@@ -52,10 +52,10 @@ The `AIProviderManager` singleton:
    ```typescript
    fallbackOrder = [
      PREFERRED_AI_PROVIDER, // if configured and available
-     'openai',             // if available
-     'gemini',             // if available
-     'nvidia'              // if available
-   ].filter(provider => isConfigured(provider));
+     "openai", // if available
+     "gemini", // if available
+     "nvidia", // if available
+   ].filter((provider) => isConfigured(provider));
    ```
 3. **Auto-Failover**: When an LLM call fails (API error, timeout, rate limit), the manager automatically retries with the next provider in the fallback order.
 
@@ -74,7 +74,7 @@ const parsed = await aiProviderManager.generateStructuredOutput<IParsedJD>(
   `Parse this job description:\n\n${jdRawText}`,
   systemPrompt,
   undefined,
-  { temperature: 0.2, maxTokens: 2000 }
+  { temperature: 0.2, maxTokens: 2000 },
 );
 ```
 
@@ -175,8 +175,8 @@ To add another provider (e.g., Anthropic Claude):
 1. Create `src/services/ai-provider/claude-adapter.ts`:
 
    ```typescript
-   import { AIProvider, CompletionOptions, AICompletion } from './types.js';
-   import Anthropic from '@anthropic-ai/sdk';
+   import { AIProvider, CompletionOptions, AICompletion } from "./types.js";
+   import Anthropic from "@anthropic-ai/sdk";
 
    export class ClaudeAdapter implements AIProvider {
      private client: Anthropic;
@@ -188,18 +188,18 @@ To add another provider (e.g., Anthropic Claude):
      async generateCompletion(
        prompt: string,
        systemPrompt?: string,
-       options?: CompletionOptions
+       options?: CompletionOptions,
      ): Promise<AICompletion> {
        const response = await this.client.messages.create({
-         model: options?.model || 'claude-3-haiku-20240307',
+         model: options?.model || "claude-3-haiku-20240307",
          system: systemPrompt,
-         messages: [{ role: 'user', content: prompt }],
+         messages: [{ role: "user", content: prompt }],
          max_tokens: options?.maxTokens || 2000,
          temperature: options?.temperature ?? 0.2,
        });
 
        return {
-         content: response.content[0]?.text || '',
+         content: response.content[0]?.text || "",
          usage: {
            inputTokens: response.usage?.input_tokens,
            outputTokens: response.usage?.output_tokens,
@@ -212,14 +212,14 @@ To add another provider (e.g., Anthropic Claude):
        prompt: string,
        systemPrompt: string,
        schema?: object,
-       options?: CompletionOptions
+       options?: CompletionOptions,
      ): Promise<T> {
        // Claude supports JSON mode via `json` prefix in prompt or tool use.
        // For simplicity, request JSON in system prompt.
        const completion = await this.generateCompletion(
          `Respond ONLY with valid JSON matching this schema: ${JSON.stringify(schema)}\n\n${prompt}`,
          systemPrompt,
-         { ...options, jsonResponse: true }
+         { ...options, jsonResponse: true },
        );
        return JSON.parse(completion.content) as T;
      }
@@ -254,11 +254,11 @@ A: No. The services (`jd-parser`, `resume-tailor`, `ats-scoring`) already use `a
 
 ## Troubleshooting
 
-| Symptom | Likely Cause | Fix |
-|---------|--------------|-----|
-| `No AI providers configured` error at startup | None of the provider env vars are set in production | Set at least one of `OPENAI_API_KEY`, `GEMINI_API_KEY`, or `NVIDIA_NIM_API_KEY` |
-| `All configured AI providers failed` | All providers returned errors (invalid key, network, rate limit) | Check API keys, provider status pages, and logs for specific error messages |
-| `Provider 'openai' failed: 429 Too Many Requests` | Rate limit exceeded | Add retry with exponential backoff, or switch preferred provider to one with higher limits |
-| Paraphrasing is poor with non-OpenAI providers | Model capabilities differ | Adjust `temperature` and prompts; consider using OpenAI as primary if quality is paramount |
+| Symptom                                           | Likely Cause                                                     | Fix                                                                                        |
+| ------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `No AI providers configured` error at startup     | None of the provider env vars are set in production              | Set at least one of `OPENAI_API_KEY`, `GEMINI_API_KEY`, or `NVIDIA_NIM_API_KEY`            |
+| `All configured AI providers failed`              | All providers returned errors (invalid key, network, rate limit) | Check API keys, provider status pages, and logs for specific error messages                |
+| `Provider 'openai' failed: 429 Too Many Requests` | Rate limit exceeded                                              | Add retry with exponential backoff, or switch preferred provider to one with higher limits |
+| Paraphrasing is poor with non-OpenAI providers    | Model capabilities differ                                        | Adjust `temperature` and prompts; consider using OpenAI as primary if quality is paramount |
 
 ---

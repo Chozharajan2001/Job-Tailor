@@ -56,7 +56,7 @@ sprint order in **Execution Order**, carry the actual priority.
 Not important by value, but it is 30 minutes and the current state actively misrepresents the project.
 
 - [x] Update `README.md` — test count (9 files, 50+ tests), phases 5–9 status, PDF export is wired
-- [x] Update `docs/architecture.md` — remove outdated claims ("no tests", "PDF route pending", "fallback score of 75")
+- [x] Update `docs/archive/architecture.md` — remove outdated claims ("no tests", "PDF route pending", "fallback score of 75")
 
 ---
 
@@ -120,7 +120,7 @@ Every other discovery feature depends on this. Nothing downstream works on an em
 
 # TIER 1.5 — SECURITY (full-app audit 2026-09-27, remediation in progress)
 
-_Four parallel read-only domain audits. H1–H5 fixed and test-pinned 2026-09-27; the rest are ranked open items. Evidence: `MVP_STATUS.md` § Security Audit._
+_Four parallel read-only domain audits. H1–H5 fixed and test-pinned 2026-09-27; the rest are ranked open items. Evidence: `docs/project/status.md` § Security Audit._
 
 **Fixed:** H1 log redaction of `x-api-key`/`x-admin-key` · H2 key revocation on password change/reset + deactivated-owner refusal · H3 Greenhouse content enrichment + zero-ingested = source failure · H4 `Job.savedAt` persistence · H5 job-delete cascade.
 
@@ -187,7 +187,7 @@ _Nothing is broken without these, but every serious competitor has them._
 - [x] Ranking only — relevance multiplied by `(1 − 0.5 × ghostRisk)` in search and feed; tagged listings stay reachable. Opt-in `hideGhosts=true` filter hides risk ≥ 0.6 and never untagged rows.
 - [x] **User override wins** — `POST /api/v1/search/feedback` accepts `still_hiring`; `userGhostVerdict: 'real'` pins the risk at 0 and is honored by feed and by #6.
 - [x] UI — amber chip with the server's reasons verbatim in both `JobsPage.tsx` result lists and the job-detail modal, a "still hiring?" dispute button, the "Hide likely stale" search toggle, and a per-source "Likely stale" column on the Quality Dashboard tab.
-- [x] Docs — `docs/api-reference.md` documents the feedback enum, the new `CanonicalJob` fields and `hideGhosts`; the shared verification baseline is re-measured.
+- [x] Docs — `docs/design/api-reference.md` documents the feedback enum, the new `CanonicalJob` fields and `hideGhosts`; the shared verification baseline is re-measured.
 
 **Honest limits:** this cannot prove a listing is fake. Connectors give us no usable close date — Greenhouse exposes `application_deadline`, but it was `null` on all 9 live postings sampled on 2026-09-30, and its `updated_at` is identical across every job on a board, so neither can inform the score; `first_published` and sighting span are what we actually have. We get no employer intent, and one user's outcome history is a tiny sample. It ships as an advisory tag with visible reasons — anything stronger would be a fabricated claim. **Depends on:** #1 (done). Independent of H6–H8. **Feeds:** #6 (candidate list), #10 (per-source ghost rate), #15 (do not chase referrals on dead listings).
 
@@ -209,7 +209,7 @@ _Nothing is broken without these, but every serious competitor has them._
 
 ## 7. UI Onboarding Fixes (2–3 h)
 
-**Why:** first-session friction is the cheapest churn to fix. These were the P0 items in `AWKWARD_UI_PATTERNS.md` and remain untouched.
+**Why:** first-session friction is the cheapest churn to fix. These were the P0 items in `docs/archive/AWKWARD_UI_PATTERNS.md` and remain untouched.
 
 - [ ] Dashboard empty state — guided 3-step onboarding with links (Add job → Paste JD → Generate resume)
 - [ ] Profile page — completion progress widget (bar + per-section checkmarks)
@@ -322,7 +322,7 @@ Two independent tracks exist: **Track 1 = Apply & Track** (built), **Track 2 = D
 
 # Deliberately NOT Doing
 
-Recorded so it reads as a decision, not an oversight. Matches the MVP scope call in `MVP_STATUS.md`.
+Recorded so it reads as a decision, not an oversight. Matches the MVP scope call in `docs/project/status.md`.
 
 - **Bulk auto-apply** (LazyApply / AIHawk / LoopCV) — ban risk, poor response rates, contradicts the tailored-fit philosophy
 - **Mobile app** — desktop web only for a single-user personal tool

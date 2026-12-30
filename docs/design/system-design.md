@@ -41,7 +41,7 @@ This document describes the architecture, data model, API surface, and design de
 
 Covered: the Express API server, the React single-page client, the MongoDB data model, the AI provider abstraction, the job search/ingestion pipeline, authentication and session handling, security controls, deployment configuration, and failure behavior.
 
-Not covered: detailed UI component design (covered separately in `UI_UX_ANALYSIS.md` and `AWKWARD_UI_PATTERNS.md` in the repository root), and third-party service internals (OpenAI, Gemini, NVIDIA NIM, Cloudinary, SMTP providers).
+Not covered: detailed UI component design (covered separately in `docs/archive/UI_UX_ANALYSIS.md` and `docs/archive/AWKWARD_UI_PATTERNS.md` in the repository root), and third-party service internals (OpenAI, Gemini, NVIDIA NIM, Cloudinary, SMTP providers).
 
 ### 1.3 Audience
 
@@ -251,7 +251,7 @@ Rate limiting is applied globally on `/api/` (100 requests per 15 minutes in pro
 | Analytics    | overview, status-breakdown, skill-gap-report, resume-performance                                                                                                             | Rates derived from application statuses               |
 | Search       | search, ingest (URL or pasted text), saved-search CRUD, watches CRUD, alerts list/mark-read/mark-all-read, discover feed, sources registration, manual health check, cleanup | All behind auth                                       |
 
-The route-level source of truth is `apps/server/src/routes/`. `docs/api-reference.md` predates several endpoints (application creation, PDF export, outcomes) and should be read with care.
+The route-level source of truth is `apps/server/src/routes/`. `docs/design/api-reference.md` predates several endpoints (application creation, PDF export, outcomes) and should be read with care.
 
 ### 6.3 Worked example (job creation)
 
@@ -384,7 +384,7 @@ Controls implemented, mapped to concerns:
 | Observability      | Pino structured logs with request correlation IDs; `AuditLog` collection for security events                                                                                   |
 | Supply chain       | CI runs lint/typecheck/build/tests on every PR; commit hooks (husky + commitlint); gitleaks config for secret scanning                                                         |
 
-Honest assessment: this is defense-in-depth appropriate for a personal-scale app. A structured internal security audit (four parallel read-only domain passes, 2026-09-27) replaced assumption with evidence and produced ranked findings: H1–H5 (log secret redaction, key revocation on password change, Greenhouse ingestion honesty, savedAt persistence, delete cascades) are fixed and test-pinned; H6–H8 and twelve mediums remain open, tracked in `TODO_PLAN.md` Tier 1.5. No external penetration test has been performed, and there is no compliance regime (GDPR/PCI/SOC 2) because there are no third-party users or regulated data.
+Honest assessment: this is defense-in-depth appropriate for a personal-scale app. A structured internal security audit (four parallel read-only domain passes, 2026-09-27) replaced assumption with evidence and produced ranked findings: H1–H5 (log secret redaction, key revocation on password change, Greenhouse ingestion honesty, savedAt persistence, delete cascades) are fixed and test-pinned; H6–H8 and twelve mediums remain open, tracked in `docs/project/roadmap.md` Tier 1.5. No external penetration test has been performed, and there is no compliance regime (GDPR/PCI/SOC 2) because there are no third-party users or regulated data.
 
 ---
 
@@ -500,7 +500,7 @@ Documenting what IS, not what should be:
 3. **Resume skill ordering is shallow.** Highlighted-first plus focus-tag priority; no deep JD-relevance weighting.
 4. **Analytics are aggregate-only.** No time-series or cohort views.
 5. **Ranking does not scale past a small corpus** due to the in-memory candidate cap.
-6. **Older docs lag the code.** `docs/architecture.md` (2026-05-14) and `docs/api-reference.md` predate the search engine, sessions, PDF route, and outcome endpoints. This document supersedes them where they conflict.
+6. **Older docs lag the code.** `docs/archive/architecture.md` (2026-05-14) and `docs/design/api-reference.md` predate the search engine, sessions, PDF route, and outcome endpoints. This document supersedes them where they conflict.
 7. **Production deployment is configured but unverified end-to-end.** Render/Vercel/Atlas wiring has not been exercised against live traffic; there are zero production metrics because there is no production usage.
 8. **One large client page.** `JobsPage.tsx` has grown past 3,000 lines and needs decomposition.
 
@@ -539,12 +539,12 @@ docker compose up               # local MongoDB + server + optional client
 
 | Document                                                            | Content                                                           |
 | ------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `docs/architecture.md`                                              | Earlier architecture snapshot (2026-05-14) — partially superseded |
+| `docs/archive/architecture.md`                                      | Earlier architecture snapshot (2026-05-14) — partially superseded |
 | `docs/ai-provider-architecture.md` + `ai-provider-configuration.md` | Provider contract and configuration guide                         |
 | `docs/advanced-job-search-engine.md`                                | Full search-engine design plan and sprint breakdown               |
 | `docs/sprint-{1..5}-checklist.md`                                   | Executed sprint checklists with verification notes                |
-| `MVP_STATUS.md`                                                     | Current completion matrix per feature area                        |
-| `docs/api-reference.md`                                             | Endpoint reference (partially superseded, see §6.2)               |
+| `docs/project/status.md`                                            | Current completion matrix per feature area                        |
+| `docs/design/api-reference.md`                                      | Endpoint reference (partially superseded, see §6.2)               |
 
 ### 16.3 Revision history
 

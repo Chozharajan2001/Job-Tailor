@@ -19,6 +19,7 @@ JobTailor uses an interface-first AI layer so the app can work with OpenAI, Gemi
 These are the only places the rest of the app should touch.
 
 Examples:
+
 - JD parsing
 - resume summary rewriting
 - semantic ATS scoring
@@ -30,6 +31,7 @@ These services call the provider manager, not a vendor SDK.
 The provider manager is the single routing point for AI calls.
 
 Responsibilities:
+
 - read environment config
 - register enabled providers
 - pick the preferred provider
@@ -41,11 +43,13 @@ Responsibilities:
 Each provider gets its own adapter implementation.
 
 Examples:
+
 - `OpenAIAdapter`
 - `GeminiAdapter`
 - `NvidiaNimAdapter`
 
 Each adapter is responsible for:
+
 - request formatting
 - response mapping
 - vendor-specific quirks
@@ -91,6 +95,7 @@ If the app layer needs edits, the interface is too leaky.
 ## Why This Matters
 
 This design gives JobTailor:
+
 - easy provider swapping
 - lower vendor lock-in
 - cleaner testing
@@ -108,6 +113,7 @@ That rule keeps the application easy to upgrade when models, pricing, or provide
 Use this checklist when implementing support for a new AI provider (e.g., Grok):
 
 ### 1. Define the Adapter Class
+
 - [ ] Create a new file in `apps/server/src/services/ai-provider/<provider>-adapter.ts`.
 - [ ] Implement the `AIProvider` interface imported from `./types.js`.
 - [ ] Implement `generateCompletion(prompt, systemPrompt, options)` and map responses to `AICompletion`.
@@ -115,18 +121,19 @@ Use this checklist when implementing support for a new AI provider (e.g., Grok):
 - [ ] Catch provider-specific HTTP/SDK errors and throw normalized exceptions.
 
 ### 2. Configure Environment Variables & Config Schemas
+
 - [ ] Add the environment variable for your provider API key (and endpoint if custom) to the `.env` configuration.
 - [ ] Update the config schema (in `apps/server/src/config/index.ts`) to validate the new credentials and export them safely.
 - [ ] Add the provider name to the allowed list for the `PREFERRED_AI_PROVIDER` (if typed/validated).
 
 ### 3. Register with the Provider Manager
+
 - [ ] Import the new adapter in `apps/server/src/services/ai-provider/provider-manager.ts`.
 - [ ] In the `AIProviderManager` constructor, check if the credentials exist and instantiate/register the new adapter in `this.providers`.
 - [ ] Add the new provider key to the default list in `fallbackOrder` list processing.
 
 ### 4. Write Verification Tests
+
 - [ ] Add unit tests in `apps/server/src/services/ai-provider/__tests__/provider-adapters.test.ts` to mock raw API calls and verify completion/structured mapping.
 - [ ] Add fallback tests in `provider-manager.test.ts` confirming the manager successfully delegates to and falls back from your new provider.
 - [ ] Run `npm run test -w job-tailor-server` to confirm workspace tests pass cleanly.
-
-

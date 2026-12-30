@@ -215,6 +215,7 @@ The advanced search engine should behave like a pipeline with four layers:
 ## Suggested Sprint Breakdown
 
 ### Sprint 1 [COMPLETE]
+
 - Define the job ingestion schema & contract (`IJobIngestionInput`)
 - Add a source registry model & deduplication layer (L1, L2, L3 check flow)
 - Build a public crawler for HTML & JSON-LD `JobPosting` parsing
@@ -222,6 +223,7 @@ The advanced search engine should behave like a pipeline with four layers:
 - Expose saved-search creation and stale job cleanup deactivations
 
 ### Sprint 2 [COMPLETE]
+
 - Implement user-aware personalized relevance boosts (profile skill overlap scoring)
 - Support advanced minimum salary, employmentType, and location query filters
 - Integrate regex synonym expansion with word boundaries `\b` to prevent substring collisions
@@ -231,6 +233,7 @@ The advanced search engine should behave like a pipeline with four layers:
 - Build frontend Saved Alerts settings hub, Notifications inbox/bell dropdown, and relevance match badges
 
 ### Sprint 3 [COMPLETE]
+
 - **User Feed & Watch Workflows**:
   - Implement "watch company" and "watch title" configuration flows
   - Build user-facing personalized feeds (curated matching feed separate from alerts)
@@ -239,6 +242,7 @@ The advanced search engine should behave like a pipeline with four layers:
   - Improve cleanup and validation checking for stale/dead canonical links
 
 ### Sprint 4 [COMPLETE]
+
 - **Trust, Verification & Analytics**:
   - Add `verificationState` (`unverified | verified | failed | suspicious`) to `CanonicalJob` model and shared types
   - Create `SearchQueryLog` and `JobInteractionLog` MongoDB models for analytics storage

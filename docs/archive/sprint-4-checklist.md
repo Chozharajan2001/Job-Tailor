@@ -41,11 +41,11 @@ Mirrored into `docs/advanced-job-search-engine.md` and `MVP_STATUS.md`.
 
 ### Sprint 4 Success Criteria Checklist
 
-| Criterion | Status |
-|---|---|
-| Jobs carry `unverified \| verified \| failed \| suspicious` state | ✅ |
-| Dead/spam flags update job state and trust | ✅ |
-| Search logs and click logs are stored in MongoDB | ✅ |
-| Failed and suspicious jobs excluded from search & feed | ✅ |
-| Quality dashboard shows source trust, verification state, query metrics | ✅ |
-| Repo compiles and all tests pass cleanly | ✅ |
+| Criterion                                                               | Status |
+| ----------------------------------------------------------------------- | ------ |
+| Jobs carry `unverified \| verified \| failed \| suspicious` state       | ✅     |
+| Dead/spam flags update job state and trust                              | ✅     |
+| Search logs and click logs are stored in MongoDB                        | ✅     |
+| Failed and suspicious jobs excluded from search & feed                  | ✅     |
+| Quality dashboard shows source trust, verification state, query metrics | ✅     |
+| Repo compiles and all tests pass cleanly                                | ✅     |

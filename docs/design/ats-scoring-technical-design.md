@@ -46,7 +46,7 @@ This document is the engineering blueprint for JobTailor's ATS scoring engine: t
 
 Covered: the scoring formula and its four phases, the gap-analysis output, degraded (LLM-unavailable) behavior, the two scoring entry points (full generation and quick check), persistence of scores, explainability surfaces, and the test suite.
 
-Resume parsing and JD parsing are covered at the interface level only; their internals live in `docs/ai-jd-analysis-architecture.md`. The wider system (auth, tracker, search) is in `docs/system-design.md` (referenced as "SDD").
+Resume parsing and JD parsing are covered at the interface level only; their internals live in `docs/design/ai-jd-analysis-architecture.md`. The wider system (auth, tracker, search) is in `docs/design/system-design.md` (referenced as "SDD").
 
 ### 1.3 Audience
 
@@ -475,11 +475,11 @@ npm run typecheck
 
 ### 19.3 Related documents
 
-| Document                              | Relevance                                                           |
-| ------------------------------------- | ------------------------------------------------------------------- |
-| `docs/ai-jd-analysis-architecture.md` | JD/resume parsing internals, provider layer                         |
-| `docs/system-design.md`               | Whole-system architecture, data model, API conventions              |
-| `docs/architecture.md` (2026-05-14)   | Historical snapshot; documents the since-replaced 75-point fallback |
+| Document                                     | Relevance                                                           |
+| -------------------------------------------- | ------------------------------------------------------------------- |
+| `docs/design/ai-jd-analysis-architecture.md` | JD/resume parsing internals, provider layer                         |
+| `docs/design/system-design.md`               | Whole-system architecture, data model, API conventions              |
+| `docs/archive/architecture.md` (2026-05-14)  | Historical snapshot; documents the since-replaced 75-point fallback |
 
 ### 19.4 Revision history
 
