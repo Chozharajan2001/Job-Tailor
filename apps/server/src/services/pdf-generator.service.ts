@@ -137,6 +137,7 @@ export async function generateCoverLetterPDF(
 export async function uploadToCloudinary(
   buffer: Buffer,
   publicId: string,
+  format: string = "pdf",
 ): Promise<string> {
   cloudinary.config({
     cloud_name: config.cloudinary.cloudName,
@@ -150,7 +151,7 @@ export async function uploadToCloudinary(
         folder: config.cloudinary.folder,
         resource_type: "raw",
         public_id: `${publicId}_${Date.now()}`,
-        format: "pdf",
+        format,
         type: "upload",
       },
       (
