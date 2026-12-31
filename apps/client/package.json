@@ -46,6 +46,6 @@
     "mongodb-memory-server": "^11.6.0",
     "typescript": "^5.8.2",
     "vite": "^7.3.6",
-    "vitest": "^3.2.6"
+    "vitest": "^5.1.2"
   }
 }
