@@ -20,6 +20,7 @@ export interface IUser extends Document {
   lastName: string;
   role: "user" | "admin";
   isActive: boolean;
+  tokenVersion: number;
   lastLoginAt?: Date;
   resetPasswordToken?: string;
   resetPasswordExpires?: Date;
@@ -34,6 +35,8 @@ export interface IUser extends Document {
   activeSessions: Array<{
     sessionId: string;
     refreshTokenHash: string;
+    prevRefreshTokenHash?: string;
+    prevTokenRotatedAt?: Date;
     userAgent: string;
     ip: string;
     fingerprintHash?: string;
@@ -101,6 +104,10 @@ const userSchema = new Schema<IUser>(
       type: Boolean,
       default: true,
     },
+    tokenVersion: {
+      type: Number,
+      default: 0,
+    },
     lastLoginAt: {
       type: Date,
     },
@@ -139,6 +146,8 @@ const userSchema = new Schema<IUser>(
       {
         sessionId: { type: String, required: true },
         refreshTokenHash: { type: String, required: true },
+        prevRefreshTokenHash: { type: String },
+        prevTokenRotatedAt: { type: Date },
         userAgent: { type: String, required: true },
         ip: { type: String, required: true },
         fingerprintHash: { type: String },

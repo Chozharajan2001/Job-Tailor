@@ -16,6 +16,7 @@ import { sendVerificationEmail } from "../services/email.service.js";
 import { User } from "../models/User.model.js";
 import { config } from "../config/index.js";
 import { checkRegistration } from "../utils/registration-gate.js";
+import { logger } from "../utils/logger.js";
 
 interface RegisterResult {
   user: {
@@ -64,11 +65,17 @@ export async function register(req: Request, res: Response): Promise<void> {
   // Send verification email — token travels as a query param because the
   // client route is /verify-email (the page reads `?token=`)
   const verificationUrl = `${config.email.frontendUrl}/verify-email?token=${result.verificationToken}`;
-  await sendVerificationEmail(
+  const sent = await sendVerificationEmail(
     result.user.email,
     verificationUrl,
     result.verificationExpires,
   );
+  if (sent === false) {
+    logger.error(
+      { email: result.user.email },
+      "Verification email failed to send",
+    );
+  }
 
   res.status(201).json({
     success: true,
@@ -124,11 +131,17 @@ async function dispatchResendVerificationEmail(email: string): Promise<void> {
     return;
   }
   const verificationUrl = `${config.email.frontendUrl}/verify-email?token=${result.verificationToken}`;
-  await sendVerificationEmail(
+  const sent = await sendVerificationEmail(
     result.email,
     verificationUrl,
     result.verificationExpires,
   );
+  if (sent === false) {
+    // Generic success is still returned to the client (no enumeration);
+    // the failure is visible to operators/internal callers via this log
+    // and the boolean result of sendVerificationEmail.
+    logger.error({ email: result.email }, "Verification email failed to send");
+  }
 }
 
 /**
@@ -271,8 +284,12 @@ export async function getMe(req: Request, res: Response): Promise<void> {
     return;
   }
 
+  // Explicit allowlist (AUD-41): never return password hashes, session
+  // tokens, reset/verification token hashes, or lockout internals.
   const user = await User.findById(req.user.userId)
-    .select("-passwordHash -activeSessions -digestHistory -__v")
+    .select(
+      "email firstName lastName role isActive emailVerified emailDigest lastLoginAt createdAt updatedAt",
+    )
     .lean();
 
   if (!user) {

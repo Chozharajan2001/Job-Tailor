@@ -9,11 +9,14 @@ import { ApiKey } from "../models/ApiKey.model.js";
 import { ObjectId } from "mongoose";
 import { sendPasswordResetEmail } from "./email.service.js";
 import { auditLogger } from "./audit-logger.service.js";
+import { logger } from "../utils/logger.js";
 
 // ─── Types ──────────────────────────────────────────────────────────
 interface TokenPayload {
   userId: string;
   email: string;
+  /** Token version (AUD-36) - compared against User.tokenVersion by auth middleware */
+  tv?: number;
 }
 
 interface RefreshTokenPayload extends TokenPayload {
@@ -37,6 +40,7 @@ interface FullUser {
   lastName: string;
   role: "user" | "admin";
   isActive: boolean;
+  tokenVersion: number;
   lastLoginAt?: Date;
   createdAt: Date;
   updatedAt: Date;
@@ -51,6 +55,8 @@ interface FullUser {
   activeSessions: Array<{
     sessionId: string;
     refreshTokenHash: string;
+    prevRefreshTokenHash?: string;
+    prevTokenRotatedAt?: Date;
     userAgent: string;
     ip: string;
     fingerprintHash?: string;
@@ -122,6 +128,22 @@ function sha256Token(token: string): string {
 }
 
 /**
+ * Valid bcrypt hash (12 rounds) of a throwaway random password, used for a
+ * dummy compare when a login names an unknown account so the response time
+ * does not reveal whether the email exists (AUD-35). Never a real credential.
+ */
+const DUMMY_PASSWORD_HASH =
+  "$2a$12$a2mQg5YOSuwMS/A8Wph5I.mMLkca91GrOOyqKr5ctW9YfpZOv.T2u";
+
+/**
+ * How long a just-rotated refresh token may be replayed without tripping
+ * reuse detection (AUD-09). Covers parallel-tab / retry races where a
+ * second request is still carrying the pre-rotation cookie; beyond this
+ * window a stale token is treated as genuine reuse and revokes all sessions.
+ */
+const REFRESH_REUSE_GRACE_MS = 10_000;
+
+/**
  * Parse a human-friendly expiry string (e.g. '1h', '30m', '2d') into milliseconds.
  */
 function parseExpiryMs(expiry: string): number {
@@ -158,7 +180,7 @@ export function getRefreshExpiryMs(): number {
  * The refresh token is stored hashed (SHA-256) per session.
  */
 export async function generateTokens(
-  user: { _id: string; email: string },
+  user: { _id: string; email: string; tokenVersion?: number },
   sessionId?: string,
 ): Promise<TokenPair> {
   const resolvedSessionId = sessionId || crypto.randomUUID();
@@ -171,6 +193,7 @@ export async function generateTokens(
   const accessToken = generateAccessToken({
     userId: user._id.toString(),
     email: user.email,
+    tv: user.tokenVersion ?? 0,
   });
   const refreshToken = generateRefreshToken(payload);
   const refreshTokenHash = sha256Token(refreshToken);
@@ -381,89 +404,102 @@ export async function loginUser(
     )
     .lean();
 
-  if (!user) {
-    auditLogger.loginFailed({ email, ip, userAgent, reason: "User not found" });
+  // AUD-35: every login failure returns the same client-visible message so
+  // unknown account / wrong password / locked / unverified / inactive are
+  // not distinguishable; the distinct reason is kept in the audit log only.
+  const invalidCredentials = (reason: string): never => {
+    auditLogger.loginFailed({ email, ip, userAgent, reason });
     throw new ApiError(401, "INVALID_CREDENTIALS", "Invalid email or password");
-  }
+  };
 
-  // Check if account is locked
-  if (user.lockUntil && user.lockUntil > new Date()) {
-    const lockDurationMinutes = Math.ceil(
-      (user.lockUntil.getTime() - Date.now()) / (60 * 1000),
-    );
-    auditLogger.accountLocked({
-      email,
-      ip,
-      attempts: user.loginAttempts,
-      lockDuration: lockDurationMinutes,
-    });
-    throw new ApiError(
-      423,
-      "ACCOUNT_LOCKED",
-      `Account temporarily locked. Try again in ${lockDurationMinutes} minutes.`,
-    );
-  }
-
-  // Check email verification
-  if (!user.emailVerified) {
+  if (!user) {
+    // Dummy bcrypt compare so unknown-email logins take the same time as
+    // real password checks (no timing enumeration).
+    await bcrypt.compare(password, DUMMY_PASSWORD_HASH);
     auditLogger.loginFailed({
       email,
       ip,
       userAgent,
-      reason: "Email not verified",
+      reason: "User not found",
     });
-    throw new ApiError(
-      403,
-      "EMAIL_NOT_VERIFIED",
-      "Please verify your email before logging in. Check your inbox for a verification link.",
-    );
+    throw new ApiError(401, "INVALID_CREDENTIALS", "Invalid email or password");
   }
 
-  // Verify password
+  // Verify password first (before locked/unverified/inactive gates) so
+  // those gates cannot be probed without knowing the password.
   const isPasswordValid = await bcrypt.compare(password, user.passwordHash);
   if (!isPasswordValid) {
-    // Increment failed attempts
-    const newAttempts = (user.loginAttempts || 0) + 1;
-    const update: Record<string, unknown> = {
-      loginAttempts: newAttempts,
-      lastFailedLogin: new Date(),
-    };
+    // AUD-08: atomic $inc (no stale-read $set) so parallel guessing cannot
+    // lose increments and defeat the lockout counter.
+    const updated = await User.findOneAndUpdate(
+      { _id: user._id },
+      { $inc: { loginAttempts: 1 }, $set: { lastFailedLogin: new Date() } },
+      { returnDocument: "after" },
+    ).lean();
+    const attempts = updated?.loginAttempts ?? (user.loginAttempts || 0) + 1;
 
-    // Lock account if max attempts reached
-    if (newAttempts >= config.maxLoginAttempts) {
-      update.lockUntil = new Date(Date.now() + config.lockoutDuration);
-      auditLogger.accountLocked({
-        email,
-        ip,
-        attempts: newAttempts,
-        lockDuration: config.lockoutDuration / (60 * 1000),
-      });
+    // Lock only on the transition into the locked state: the conditional
+    // update does not extend an existing lock on further failures.
+    if (attempts >= config.maxLoginAttempts) {
+      const locked = await User.updateOne(
+        {
+          _id: user._id,
+          loginAttempts: { $gte: config.maxLoginAttempts },
+          $or: [
+            { lockUntil: { $exists: false } },
+            { lockUntil: null },
+            { lockUntil: { $lte: new Date() } },
+          ],
+        },
+        { $set: { lockUntil: new Date(Date.now() + config.lockoutDuration) } },
+      );
+      if (locked.modifiedCount > 0) {
+        auditLogger.accountLocked({
+          email,
+          ip,
+          attempts,
+          lockDuration: config.lockoutDuration / (60 * 1000),
+        });
+      }
     }
-
-    await User.findByIdAndUpdate(user._id, update);
 
     auditLogger.loginFailed({
       email,
       ip,
       userAgent,
       reason: "Invalid password",
-      attempts: newAttempts,
+      attempts,
     });
-
     throw new ApiError(401, "INVALID_CREDENTIALS", "Invalid email or password");
   }
 
-  // Password is correct - reset failed attempts and update last login
-  await User.findByIdAndUpdate(user._id, {
-    loginAttempts: 0,
-    $unset: { lockUntil: 1, lastFailedLogin: 1 },
-    lastLoginAt: new Date(),
-  });
+  // Password is correct - still reject locked / unverified / inactive
+  // accounts, with the unified message (reasons stay in the audit log).
+  if (!user.isActive) {
+    invalidCredentials("Account inactive");
+  }
+
+  if (user.lockUntil && user.lockUntil > new Date()) {
+    auditLogger.accountLocked({
+      email,
+      ip,
+      attempts: user.loginAttempts || 0,
+      lockDuration: Math.ceil(
+        (new Date(user.lockUntil).getTime() - Date.now()) / (60 * 1000),
+      ),
+    });
+    invalidCredentials("Account locked");
+  }
+
+  if (!user.emailVerified) {
+    invalidCredentials("Email not verified");
+  }
 
   // Generate tokens
   const tokens = await generateTokens({
     _id: user._id.toString(),
     email: user.email,
+    tokenVersion: user.tokenVersion ?? 0,
   });
 
   // Create session
@@ -478,26 +514,66 @@ export async function loginUser(
     fingerprintHash,
   );
 
-  // Enforce concurrent session limit
-  const activeSessions = user.activeSessions || [];
-  if (activeSessions.length >= config.maxConcurrentSessions) {
-    // Remove oldest session
-    activeSessions.sort(
-      (a, b) => a.lastUsedAt.getTime() - b.lastUsedAt.getTime(),
-    );
-    activeSessions.shift();
-    auditLogger.sessionRevoked({
-      userId: user._id.toString(),
-      reason: "concurrent_limit",
+  // AUD-08: reset attempts and add the session with atomic operators in a
+  // single conditional update - $push instead of replacing the whole
+  // activeSessions array read earlier, so concurrent logins cannot lose
+  // each other's sessions or resurrect revoked ones. The lockUntil
+  // condition re-checks the lock at write time (a concurrent failure
+  // burst may have locked the account since the read above).
+  const now = new Date();
+  const recorded = await User.updateOne(
+    {
+      _id: user._id,
+      $or: [
+        { lockUntil: { $exists: false } },
+        { lockUntil: null },
+        { lockUntil: { $lte: now } },
+      ],
+    },
+    {
+      $set: { loginAttempts: 0, lastLoginAt: now },
+      $unset: { lockUntil: 1, lastFailedLogin: 1 },
+      $push: { activeSessions: session },
+    },
+  );
+  if (recorded.modifiedCount === 0) {
+    auditLogger.accountLocked({
+      email,
       ip,
+      attempts: user.loginAttempts || 0,
+      lockDuration: config.lockoutDuration / (60 * 1000),
     });
+    invalidCredentials("Account locked");
   }
 
-  activeSessions.push(session);
-
-  await User.findByIdAndUpdate(user._id, {
-    activeSessions,
-  });
+  // Enforce concurrent session limit atomically-ish: re-read fresh state
+  // after the push and $pull only the specific oldest sessionIds beyond
+  // the limit (never a whole-array replace).
+  const fresh = await User.findById(user._id).select("activeSessions").lean();
+  const sessions = fresh?.activeSessions || [];
+  if (sessions.length > config.maxConcurrentSessions) {
+    const excess = sessions.length - config.maxConcurrentSessions;
+    const oldestIds = [...sessions]
+      .sort(
+        (a, b) =>
+          (a.lastUsedAt?.getTime() ?? 0) - (b.lastUsedAt?.getTime() ?? 0) ||
+          (a.createdAt?.getTime() ?? 0) - (b.createdAt?.getTime() ?? 0),
+      )
+      .slice(0, excess)
+      .map((sessionEntry) => sessionEntry.sessionId)
+      .filter((sessionId) => sessionId !== tokens.sessionId);
+    if (oldestIds.length > 0) {
+      await User.updateOne(
+        { _id: user._id },
+        { $pull: { activeSessions: { sessionId: { $in: oldestIds } } } },
+      );
+      auditLogger.sessionRevoked({
+        userId: user._id.toString(),
+        reason: "concurrent_limit",
+        ip,
+      });
+    }
+  }
 
   auditLogger.loginSuccess({
     userId: user._id.toString(),
@@ -533,74 +609,124 @@ export async function refreshTokenService(
     );
   }
 
-  const user = await User.findById(payload.userId).lean();
+  const presentedHash = sha256Token(refreshTokenString);
 
-  if (!user || !user.isActive) {
-    throw new ApiError(
-      401,
-      "AUTH_INVALID_TOKEN",
-      "User not found or account deactivated.",
-    );
-  }
+  // AUD-09: compare-and-swap rotation. Each attempt re-reads the session,
+  // then rotates only if the stored hash still equals the hash this
+  // request validated (checked via modifiedCount). A concurrent request
+  // that loses the CAS re-reads: if it presented the just-rotated token
+  // and that rotation happened within the grace window, it is a parallel
+  // retry, not reuse - rotate again and succeed. Genuinely stale tokens
+  // (beyond grace, or never issued for this session) still trigger
+  // reuse detection and revoke all sessions.
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const user = await User.findById(payload.userId).lean();
 
-  const sessions = user.activeSessions || [];
-  const session = sessions.find((s) => s.sessionId === payload.sessionId);
+    if (!user || !user.isActive) {
+      throw new ApiError(
+        401,
+        "AUTH_INVALID_TOKEN",
+        "User not found or account deactivated.",
+      );
+    }
 
-  if (!session) {
-    // Session was revoked (logout / password change / security event)
-    throw new ApiError(
-      401,
-      "INVALID_REFRESH_TOKEN",
-      "Session expired. Please login again.",
-    );
-  }
+    const sessions = user.activeSessions || [];
+    const session = sessions.find((s) => s.sessionId === payload.sessionId);
 
-  // Verify the refresh token matches the stored hash for THIS session
-  if (session.refreshTokenHash !== sha256Token(refreshTokenString)) {
-    // Hash mismatch on a known session — possible token reuse/forgery.
-    // Revoke all sessions for this user as a security measure.
-    await revokeAllUserTokens(user._id.toString(), "token_reuse_detected");
-    auditLogger.tokenRevoked({
-      userId: payload.userId,
-      reason: "token_reuse_detected",
-      ip,
-    });
-    throw new ApiError(
-      401,
-      "TOKEN_REUSE_DETECTED",
-      "Security violation detected. Please login again.",
-    );
-  }
+    if (!session) {
+      // Session was revoked (logout / password change / security event)
+      throw new ApiError(
+        401,
+        "INVALID_REFRESH_TOKEN",
+        "Session expired. Please login again.",
+      );
+    }
 
-  // Rotate: new refresh token, SAME sessionId (so replaying the old token
-  // hits this session and fails the hash check → reuse detection).
-  const tokens = await generateTokens(
-    { _id: user._id.toString(), email: user.email },
-    payload.sessionId,
-  );
-  const fingerprintHash = fingerprint
-    ? hashFingerprint(fingerprint)
-    : undefined;
+    const isCurrent = session.refreshTokenHash === presentedHash;
+    const rotatedAt = session.prevTokenRotatedAt
+      ? new Date(session.prevTokenRotatedAt).getTime()
+      : 0;
+    const isGraceReuse =
+      !isCurrent &&
+      session.prevRefreshTokenHash === presentedHash &&
+      rotatedAt > 0 &&
+      Date.now() - rotatedAt <= REFRESH_REUSE_GRACE_MS;
 
-  await User.updateOne(
-    { _id: user._id },
-    {
-      $set: {
-        "activeSessions.$[session].refreshTokenHash": tokens.refreshTokenHash,
-        "activeSessions.$[session].userAgent": userAgent,
-        "activeSessions.$[session].ip": ip,
-        "activeSessions.$[session].lastUsedAt": new Date(),
-        ...(fingerprintHash
-          ? { "activeSessions.$[session].fingerprintHash": fingerprintHash }
-          : {}),
+    if (!isCurrent && !isGraceReuse) {
+      // Hash mismatch on a known session - possible token reuse/forgery.
+      // Revoke all sessions for this user as a security measure.
+      await revokeAllUserTokens(user._id.toString(), "token_reuse_detected");
+      auditLogger.tokenRevoked({
+        userId: payload.userId,
+        reason: "token_reuse_detected",
+        ip,
+      });
+      throw new ApiError(
+        401,
+        "TOKEN_REUSE_DETECTED",
+        "Security violation detected. Please login again.",
+      );
+    }
+
+    // Rotate: new refresh token, SAME sessionId (so replaying the old token
+    // hits this session, the prev-hash grace check, then reuse detection).
+    const tokens = await generateTokens(
+      {
+        _id: user._id.toString(),
+        email: user.email,
+        tokenVersion: user.tokenVersion ?? 0,
       },
-    },
-    { arrayFilters: [{ "session.sessionId": payload.sessionId }] },
+      payload.sessionId,
+    );
+    const fingerprintHash = fingerprint
+      ? hashFingerprint(fingerprint)
+      : undefined;
+    const now = new Date();
+
+    const rotated = await User.updateOne(
+      {
+        _id: user._id,
+        activeSessions: {
+          $elemMatch: {
+            sessionId: payload.sessionId,
+            refreshTokenHash: session.refreshTokenHash,
+          },
+        },
+      },
+      {
+        $set: {
+          "activeSessions.$[session].refreshTokenHash": tokens.refreshTokenHash,
+          "activeSessions.$[session].prevRefreshTokenHash":
+            session.refreshTokenHash,
+          "activeSessions.$[session].prevTokenRotatedAt": now,
+          "activeSessions.$[session].userAgent": userAgent,
+          "activeSessions.$[session].ip": ip,
+          "activeSessions.$[session].lastUsedAt": now,
+          ...(fingerprintHash
+            ? { "activeSessions.$[session].fingerprintHash": fingerprintHash }
+            : {}),
+        },
+      },
+      { arrayFilters: [{ "session.sessionId": payload.sessionId }] },
+    );
+
+    if (rotated.modifiedCount > 0) {
+      auditLogger.tokenRefreshed({
+        userId: payload.userId,
+        ip,
+        fingerprintHash,
+      });
+      return tokens;
+    }
+    // CAS lost to a concurrent rotation - loop to re-read and either take
+    // the grace path (just-rotated token) or fail as session-expired/reuse.
+  }
+
+  throw new ApiError(
+    401,
+    "INVALID_REFRESH_TOKEN",
+    "Session expired. Please login again.",
   );
-
-  auditLogger.tokenRefreshed({ userId: payload.userId, ip, fingerprintHash });
-
-  return tokens;
 }
 
 /**
@@ -677,12 +803,12 @@ export async function logout(
 export async function requestPasswordReset(
   email: string,
   ip: string,
-): Promise<void> {
+): Promise<boolean> {
   const user = await User.findOne({ email: email.toLowerCase() });
 
   // Always return silently — don't reveal whether email exists
   if (!user) {
-    return;
+    return false;
   }
 
   // Generate a random token
@@ -702,10 +828,16 @@ export async function requestPasswordReset(
   // Build reset URL with frontend URL from config
   const resetUrl = `${config.email.frontendUrl}/reset-password/${plainToken}`;
 
-  // Send password reset email
-  await sendPasswordResetEmail(user.email, resetUrl, expiresAt);
+  // Send password reset email. The HTTP layer keeps its generic success
+  // response (no enumeration), but callers/tests can see a send failure
+  // via the returned boolean; it is also error-logged here (AUD-37).
+  const sent = await sendPasswordResetEmail(user.email, resetUrl, expiresAt);
+  if (sent === false) {
+    logger.error({ email: user.email }, "Password reset email failed to send");
+  }
 
   auditLogger.passwordResetRequested({ email: user.email, ip });
+  return sent !== false;
 }
 
 /**
@@ -716,12 +848,28 @@ export async function resetPassword(
   newPassword: string,
   ip: string,
 ): Promise<void> {
-  const matchedUser = await User.findOne({
-    resetPasswordToken: sha256Token(token),
-    resetPasswordExpires: { $gt: new Date() },
-  }).lean();
+  // Hash the new password up front so claiming the token and setting the
+  // password can happen in ONE atomic update (AUD-07): findOneAndUpdate
+  // conditioned on the token hash + unexpired, $unset-ing the reset fields
+  // in the same update. A concurrent replay finds no token and fails, so
+  // the token is single-use even under parallel requests. The tokenVersion
+  // bump (AUD-36) invalidates outstanding access tokens immediately.
+  const passwordHash = await bcrypt.hash(newPassword, config.bcryptRounds);
 
-  if (!matchedUser) {
+  const claimed = await User.findOneAndUpdate(
+    {
+      resetPasswordToken: sha256Token(token),
+      resetPasswordExpires: { $gt: new Date() },
+    },
+    {
+      $set: { passwordHash, activeSessions: [] },
+      $unset: { resetPasswordToken: 1, resetPasswordExpires: 1 },
+      $inc: { tokenVersion: 1 },
+    },
+    { returnDocument: "after" },
+  ).lean();
+
+  if (!claimed) {
     throw new ApiError(
       400,
       "INVALID_RESET_TOKEN",
@@ -729,28 +877,17 @@ export async function resetPassword(
     );
   }
 
-  // Hash the new password
-  const passwordHash = await bcrypt.hash(newPassword, config.bcryptRounds);
-
-  // Update user: set new password and clear reset fields
-  // Also revoke all sessions (security best practice)
-  await User.findByIdAndUpdate(matchedUser._id, {
-    passwordHash,
-    $unset: { resetPasswordToken: 1, resetPasswordExpires: 1 },
-    activeSessions: [],
-  });
-
   // A password reset is incident response for a compromised account —
   // long-lived extension API keys must die with the sessions, otherwise
   // the leaked jtk_ key keeps working after the "reset" that was meant
   // to lock the attacker out. New keys can be issued after reset.
   await ApiKey.updateMany(
-    { userId: matchedUser._id, revokedAt: null },
+    { userId: claimed._id, revokedAt: null },
     { $set: { revokedAt: new Date() } },
   );
 
   auditLogger.passwordResetCompleted({
-    userId: matchedUser._id.toString(),
+    userId: claimed._id.toString(),
     ip,
   });
 }
@@ -784,10 +921,13 @@ export async function changePassword(
 
   const passwordHash = await bcrypt.hash(newPassword, config.bcryptRounds);
 
-  // Revoke all sessions (security best practice)
+  // Revoke all sessions (security best practice). Also clear any pending
+  // password-reset token so it cannot be used after this change (AUD-07)
+  // and bump tokenVersion so outstanding access tokens die now (AUD-36).
   await User.findByIdAndUpdate(userId, {
-    passwordHash,
-    activeSessions: [],
+    $set: { passwordHash, activeSessions: [] },
+    $unset: { resetPasswordToken: 1, resetPasswordExpires: 1 },
+    $inc: { tokenVersion: 1 },
   });
 
   // Same incident-response guarantee as resetPassword: changing the

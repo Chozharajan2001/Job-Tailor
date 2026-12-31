@@ -33,7 +33,10 @@ export class AnalyticsService {
   }
 
   /**
-   * Logs a user interaction with a canonical job.
+   * Logs a user interaction with a canonical job. Errors propagate
+   * (AUD-37): a malformed id or a DB failure throws for the caller to
+   * map (400/500) instead of being swallowed as success. The only
+   * internal no-op is a racing dedup duplicate (11000) below.
    * If interactionType is flag_expired or flag_spam, updates the job state
    * and decays the trust score of the source.
    */
@@ -49,82 +52,75 @@ export class AnalyticsService {
       | "still_hiring",
     feedbackComment?: string,
   ): Promise<void> {
+    const jobIdObj = new mongoose.Types.ObjectId(canonicalJobId);
+
+    // Dedup trust-affecting assertions (#12 residuals): one flag or
+    // still-hiring verdict per user per job carries the signal;
+    // repeats only re-decay source trust. Clicks/imports are volume
+    // analytics and always log.
+    if (
+      interactionType === "flag_expired" ||
+      interactionType === "flag_spam" ||
+      interactionType === "still_hiring"
+    ) {
+      const existing = await JobInteractionLog.findOne({
+        userId: new mongoose.Types.ObjectId(userId),
+        canonicalJobId: jobIdObj,
+        interactionType,
+      });
+      if (existing) return;
+    }
+
+    // Save log entry. The partial unique index (AUD-03) makes a
+    // racing duplicate a 11000 instead of a second counted flag.
     try {
-      const jobIdObj = new mongoose.Types.ObjectId(canonicalJobId);
+      await JobInteractionLog.create({
+        userId: new mongoose.Types.ObjectId(userId),
+        canonicalJobId: jobIdObj,
+        interactionType,
+        feedbackComment,
+      });
+    } catch (err) {
+      if ((err as { code?: number })?.code === 11000) return;
+      throw err;
+    }
 
-      // Dedup trust-affecting assertions (#12 residuals): one flag or
-      // still-hiring verdict per user per job carries the signal;
-      // repeats only re-decay source trust. Clicks/imports are volume
-      // analytics and always log.
-      if (
-        interactionType === "flag_expired" ||
-        interactionType === "flag_spam" ||
-        interactionType === "still_hiring"
-      ) {
-        const existing = await JobInteractionLog.findOne({
-          userId: new mongoose.Types.ObjectId(userId),
-          canonicalJobId: jobIdObj,
-          interactionType,
-        });
-        if (existing) return;
-      }
+    // Handle flagging impacts (AUD-03/AUD-04, audit 2026-12-31).
+    // A single non-admin flag is only a signal in the log: the global
+    // row deactivates (and the source trust decays) once FLAG_QUORUM
+    // distinct users flag the same way, or immediately for an admin.
+    // still_hiring is per-user evidence in the log only — it must
+    // never whitewash the shared ghostRisk for every other user.
+    if (interactionType === "flag_expired" || interactionType === "flag_spam") {
+      const flagCount = await JobInteractionLog.countDocuments({
+        canonicalJobId: jobIdObj,
+        interactionType,
+      });
+      const actor = await User.findById(userId).select("role").lean();
+      const quorumMet = actor?.role === "admin" || flagCount >= FLAG_QUORUM;
+      if (quorumMet) {
+        const job = await CanonicalJob.findById(jobIdObj);
+        const targetState =
+          interactionType === "flag_expired" ? "failed" : "suspicious";
+        const alreadyApplied =
+          job && !job.isActive && job.verificationState === targetState;
+        if (job && !alreadyApplied) {
+          job.verificationState = targetState;
+          job.isActive = false;
+          job.expiredAt = new Date();
+          job.verificationError =
+            feedbackComment ||
+            (interactionType === "flag_expired"
+              ? "Flagged as expired by users"
+              : "Flagged as spam by users");
+          await job.save();
 
-      // Save log entry. The partial unique index (AUD-03) makes a
-      // racing duplicate a 11000 instead of a second counted flag.
-      try {
-        await JobInteractionLog.create({
-          userId: new mongoose.Types.ObjectId(userId),
-          canonicalJobId: jobIdObj,
-          interactionType,
-          feedbackComment,
-        });
-      } catch (err) {
-        if ((err as { code?: number })?.code === 11000) return;
-        throw err;
-      }
-
-      // Handle flagging impacts (AUD-03/AUD-04, audit 2026-12-31).
-      // A single non-admin flag is only a signal in the log: the global
-      // row deactivates (and the source trust decays) once FLAG_QUORUM
-      // distinct users flag the same way, or immediately for an admin.
-      // still_hiring is per-user evidence in the log only — it must
-      // never whitewash the shared ghostRisk for every other user.
-      if (
-        interactionType === "flag_expired" ||
-        interactionType === "flag_spam"
-      ) {
-        const flagCount = await JobInteractionLog.countDocuments({
-          canonicalJobId: jobIdObj,
-          interactionType,
-        });
-        const actor = await User.findById(userId).select("role").lean();
-        const quorumMet = actor?.role === "admin" || flagCount >= FLAG_QUORUM;
-        if (quorumMet) {
-          const job = await CanonicalJob.findById(jobIdObj);
-          const targetState =
-            interactionType === "flag_expired" ? "failed" : "suspicious";
-          const alreadyApplied =
-            job && !job.isActive && job.verificationState === targetState;
-          if (job && !alreadyApplied) {
-            job.verificationState = targetState;
-            job.isActive = false;
-            job.expiredAt = new Date();
-            job.verificationError =
-              feedbackComment ||
-              (interactionType === "flag_expired"
-                ? "Flagged as expired by users"
-                : "Flagged as spam by users");
-            await job.save();
-
-            await CleanupService.decaySourceTrust(
-              job.sourceId,
-              interactionType === "flag_expired" ? 0.05 : 0.1,
-            );
-          }
+          await CleanupService.decaySourceTrust(
+            job.sourceId,
+            interactionType === "flag_expired" ? 0.05 : 0.1,
+          );
         }
       }
-    } catch (err) {
-      console.error("⚠️ AnalyticsService: Failed to log interaction:", err);
     }
   }
 

@@ -93,21 +93,49 @@ export async function createFromExtension(
     return;
   }
 
-  const application = await Application.create({
-    userId,
-    jobId: job._id,
-    status: "applied",
-    previousStatus: [],
-    timelineEvents: [
-      {
-        event: "Application recorded via browser extension",
-        description: `Detected on ${draftBody.platform} at ${draftBody.sourceUrl}`,
-        eventDate: new Date(draftBody.detectedAt),
-        type: "status_change",
-      },
-    ],
-    reminders: [],
-  });
+  // AUD-32: two parallel reports can both miss the findOne above and race
+  // this create. The {userId, jobId} unique index is the arbiter, so an
+  // E11000 is mapped back to the idempotent existing-application result
+  // (re-reading the winner) instead of a 500 -- and, like the findOne
+  // branch, the loser mints no gamification award.
+  let application;
+  try {
+    application = await Application.create({
+      userId,
+      jobId: job._id,
+      status: "applied",
+      previousStatus: [],
+      timelineEvents: [
+        {
+          event: "Application recorded via browser extension",
+          description: `Detected on ${draftBody.platform} at ${draftBody.sourceUrl}`,
+          eventDate: new Date(draftBody.detectedAt),
+          type: "status_change",
+        },
+      ],
+      reminders: [],
+    });
+  } catch (err) {
+    if ((err as { code?: number })?.code === 11000) {
+      const winner = await Application.findOne({
+        userId,
+        jobId: job._id,
+      }).exec();
+      if (winner) {
+        res.json({
+          success: true,
+          data: {
+            jobId: job._id,
+            applicationId: winner._id,
+            jobCreated,
+            applicationCreated: false,
+          },
+        });
+        return;
+      }
+    }
+    throw err;
+  }
 
   // Gamification (#22): an extension-tracked submission is a real
   // "applied" event; duplicate extension reports hit the existing-

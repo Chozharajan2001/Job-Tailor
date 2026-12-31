@@ -149,10 +149,10 @@ describe("Authentication Service integration tests", () => {
         "test-agent",
         "127.0.0.1",
       ),
-    ).rejects.toThrowError(/Please verify your email/);
+    ).rejects.toThrowError(/Invalid email or password/);
   });
 
-  it("should throw EMAIL_NOT_VERIFIED error for unverified users", async () => {
+  it("should throw unified INVALID_CREDENTIALS for unverified users (AUD-35)", async () => {
     const newEmail = "unverified-test2@example.com";
     await authService.registerUser({
       email: newEmail,
@@ -169,7 +169,7 @@ describe("Authentication Service integration tests", () => {
         "127.0.0.1",
       ),
     ).rejects.toMatchObject({
-      code: "EMAIL_NOT_VERIFIED",
+      code: "INVALID_CREDENTIALS",
     });
   });
 });
@@ -236,6 +236,20 @@ describe("Session model (multi-device + rotation)", () => {
       staleToken,
       "reuse-device",
       "10.0.0.3",
+    );
+
+    // Backdate the rotation beyond the reuse grace window (AUD-09) so
+    // this is a genuinely stale token, not a parallel-tab retry.
+    await User.updateOne(
+      { _id: (await User.findOne({ email }).lean())!._id },
+      {
+        $set: {
+          "activeSessions.$[session].prevTokenRotatedAt": new Date(
+            Date.now() - 60_000,
+          ),
+        },
+      },
+      { arrayFilters: [{ "session.sessionId": login.sessionId }] },
     );
 
     // Replaying the stale token must trigger reuse detection

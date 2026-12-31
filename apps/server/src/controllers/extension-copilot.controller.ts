@@ -303,22 +303,47 @@ export async function tailoredResume(
       .select("version")
       .lean()
       .exec();
-    const nextVersion = (latest?.version ?? 0) + 1;
-    resume = await Resume.create({
-      userId,
-      jobId: job._id,
-      version: nextVersion,
-      versionLabel: `${job.companyName}_${job.jobTitle.replace(/\s+/g, "_")}_v${nextVersion}`,
-      tailoredSummary: tailored.tailoredSummary,
-      skills: tailored.skills,
-      experience: tailored.experience,
-      projects: tailored.projects || [],
-      sectionOrder: tailored.sectionOrder,
-      atsScore: tailored.atsScore,
-      status: "generated",
-    });
+    let nextVersion = (latest?.version ?? 0) + 1;
+    // AUD-32: same retry as the web generate path (resume.controller) --
+    // a parallel copilot/web generate can take nextVersion via the unique
+    // {userId, jobId, version} index (E11000), so re-read the max and try
+    // the next number (max 4 attempts). The tailor engine runs once.
+    for (let attempt = 1; attempt <= 4; attempt += 1) {
+      try {
+        resume = await Resume.create({
+          userId,
+          jobId: job._id,
+          version: nextVersion,
+          versionLabel: `${job.companyName}_${job.jobTitle.replace(/\s+/g, "_")}_v${nextVersion}`,
+          tailoredSummary: tailored.tailoredSummary,
+          skills: tailored.skills,
+          experience: tailored.experience,
+          projects: tailored.projects || [],
+          sectionOrder: tailored.sectionOrder,
+          atsScore: tailored.atsScore,
+          status: "generated",
+        });
+        break;
+      } catch (createErr) {
+        if ((createErr as { code?: number })?.code === 11000 && attempt < 4) {
+          const fresh = await Resume.findOne({ userId, jobId: job._id })
+            .sort({ version: -1 })
+            .select("version")
+            .lean()
+            .exec();
+          nextVersion = (fresh?.version ?? nextVersion) + 1;
+          continue;
+        }
+        throw createErr;
+      }
+    }
   }
 
+  if (!resume) {
+    // Unreachable: the loop above either assigns resume and breaks, or
+    // throws the create error (including a final-attempt E11000).
+    throw new Error("tailoredResume: no resume produced");
+  }
   const buffer = await generateResumePdfBuffer(resume);
   if (buffer.length > MAX_PDF_BYTES) {
     res.status(413).json({

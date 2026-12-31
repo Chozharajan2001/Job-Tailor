@@ -34,6 +34,30 @@ export async function createWatch(req: Request, res: Response): Promise<void> {
       data: { watch },
     });
   } catch (error) {
+    // AUD-32: a parallel create raced the findOne pre-check and lost on
+    // the {userId, type, value} unique index. Map E11000 to the same
+    // WATCH_EXISTS result as the sequential duplicate (re-reading the
+    // winner), following the application.controller convention, instead
+    // of surfacing a 500 for an idempotent retry.
+    if ((error as { code?: number })?.code === 11000) {
+      const winner = await Watch.findOne({
+        userId,
+        type,
+        value: value.trim(),
+      })
+        .lean()
+        .exec();
+      if (winner) {
+        res.status(400).json({
+          success: false,
+          error: {
+            code: "WATCH_EXISTS",
+            message: "You are already watching this keyword.",
+          },
+        });
+        return;
+      }
+    }
     console.error("Create watch error:", error);
     res.status(500).json({
       success: false,

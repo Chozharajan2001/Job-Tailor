@@ -98,33 +98,63 @@ export async function downloadDocx(req: Request, res: Response): Promise<void> {
       throw err;
     }
 
-    const nextVersion = (await Resume.countDocuments({ userId })) + 1;
-    const versionLabel = `${resume.versionLabel}_docx_v${nextVersion}`;
+    let nextVersion = (await Resume.countDocuments({ userId })) + 1;
+    const versionLabelFor = (version: number): string =>
+      `${resume.versionLabel}_docx_v${version}`;
 
     let docxUrl: string;
     if (config.cloudinary.cloudName && config.cloudinary.apiKey) {
-      docxUrl = await uploadToCloudinary(tailoredBuffer, versionLabel, "docx");
+      docxUrl = await uploadToCloudinary(
+        tailoredBuffer,
+        versionLabelFor(nextVersion),
+        "docx",
+      );
     } else {
       docxUrl = DOCX_DATA_URL_PREFIX + tailoredBuffer.toString("base64");
     }
 
     const source = resume.toObject();
-    const created = await Resume.create({
-      userId,
-      jobId: resume.jobId,
-      version: nextVersion,
-      versionLabel,
-      templateId: resume.templateId,
-      tailoredSummary: source.tailoredSummary ?? "",
-      skills: source.skills ?? [],
-      experience: source.experience ?? [],
-      projects: source.projects ?? [],
-      sectionOrder: source.sectionOrder ?? [],
-      atsScore: source.atsScore,
-      status: "generated",
-      sourceFormat: "docx",
-      docxUrl,
-    });
+    // AUD-32: count+1 can collide with a parallel version insert on the
+    // unique {userId, jobId, version} index (E11000). Retry with a
+    // recomputed version (never below the current scope max + 1), bounded
+    // at 4 attempts, mirroring the web generate path. The rendered bytes /
+    // docxUrl are computed once above and reused across attempts.
+    let created: unknown = null;
+    for (let attempt = 1; attempt <= 4; attempt += 1) {
+      try {
+        created = await Resume.create({
+          userId,
+          jobId: resume.jobId,
+          version: nextVersion,
+          versionLabel: versionLabelFor(nextVersion),
+          templateId: resume.templateId,
+          tailoredSummary: source.tailoredSummary ?? "",
+          skills: source.skills ?? [],
+          experience: source.experience ?? [],
+          projects: source.projects ?? [],
+          sectionOrder: source.sectionOrder ?? [],
+          atsScore: source.atsScore,
+          status: "generated",
+          sourceFormat: "docx",
+          docxUrl,
+        });
+        break;
+      } catch (createErr) {
+        if ((createErr as { code?: number })?.code === 11000 && attempt < 4) {
+          const fresh = await Resume.findOne(
+            resume.jobId ? { userId, jobId: resume.jobId } : { userId },
+          )
+            .sort({ version: -1 })
+            .select("version")
+            .lean()
+            .exec();
+          const count = await Resume.countDocuments({ userId });
+          nextVersion = Math.max(count + 1, (fresh?.version ?? 0) + 1);
+          continue;
+        }
+        throw createErr;
+      }
+    }
 
     res.json({
       success: true,

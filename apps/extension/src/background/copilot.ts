@@ -1,5 +1,6 @@
 ﻿import type { ApplicationDraft } from "../types.js";
 import { isValidApiBase, normalizeApiBase } from "../utils/api-base.js";
+import { createMutex } from "../utils/mutex.js";
 import {
   makeQueueItem,
   nextQueuedItem,
@@ -139,6 +140,19 @@ async function audit(
 
 const QUEUE_KEY = "copilotQueue";
 
+/**
+ * AUD-32 (audit 2026-12-31): serializes every queue load-modify-save
+ * (updateQueueItem, QUEUE_ADD, QUEUE_CANCEL). The lock is held only
+ * for one load-modify-save and released before any tab/network
+ * await in processQueueItem, so the long-running queue runner and
+ * concurrent bookkeeping handlers can neither lost-update nor
+ * deadlock. Not reentrant: never call it (or updateQueueItem) from
+ * inside a locked callback. Plain loadQueue reads (QUEUE_GET,
+ * QUEUE_START response, runQueue's next-item scan) stay unlocked -
+ * a storage get is an atomic snapshot, not a mutation.
+ */
+const withQueueLock = createMutex();
+
 async function loadQueue(): Promise<QueueItem[]> {
   const data = await chrome.storage.local.get([QUEUE_KEY]);
   const items = data[QUEUE_KEY];
@@ -192,12 +206,17 @@ async function updateQueueItem(
   id: string,
   update: (item: QueueItem) => QueueItem,
 ): Promise<QueueItem | null> {
-  const items = await loadQueue();
-  const index = items.findIndex((i) => i.id === id);
-  if (index < 0) return null;
-  items[index] = update(items[index]);
-  await saveQueue(items);
-  return items[index];
+  // One short locked transaction per update. processQueueItem calls
+  // this sequentially with tab/network awaits in between, each call
+  // acquiring and releasing the lock on its own.
+  return withQueueLock(async () => {
+    const items = await loadQueue();
+    const index = items.findIndex((i) => i.id === id);
+    if (index < 0) return null;
+    items[index] = update(items[index]);
+    await saveQueue(items);
+    return items[index];
+  });
 }
 
 async function processQueueItem(
@@ -425,30 +444,39 @@ export async function handleCopilotMessage(
       if (!/^https?:\/\//i.test(url)) {
         return { ok: false, error: "Enter a valid posting URL." };
       }
-      const items = await loadQueue();
-      items.push(
-        makeQueueItem(
-          url,
-          `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-        ),
-      );
-      await saveQueue(items);
+      const items = await withQueueLock(async () => {
+        const current = await loadQueue();
+        current.push(
+          makeQueueItem(
+            url,
+            `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          ),
+        );
+        await saveQueue(current);
+        return current;
+      });
       return { ok: true, items };
     }
     case "QUEUE_GET": {
       return { ok: true, items: await loadQueue() };
     }
     case "QUEUE_START": {
+      // runQueue never holds the lock across processing: it only
+      // takes it per updateQueueItem call, so this unlocked snapshot
+      // read (and concurrent QUEUE_ADD/CANCEL) still proceed.
       void runQueue(postDraft);
       return { ok: true, items: await loadQueue() };
     }
     case "QUEUE_CANCEL": {
       queueCancelRequested = true;
-      const items = await loadQueue();
-      const updated = items.map((item) =>
-        item.status === "queued" ? transition(item, "cancelled") : item,
-      );
-      await saveQueue(updated);
+      const updated = await withQueueLock(async () => {
+        const items = await loadQueue();
+        const nextItems = items.map((item) =>
+          item.status === "queued" ? transition(item, "cancelled") : item,
+        );
+        await saveQueue(nextItems);
+        return nextItems;
+      });
       return { ok: true, items: updated };
     }
     default:

@@ -1,6 +1,7 @@
 import type { ApplicationDraft } from "../types.js";
 import { handleCopilotMessage } from "./copilot.js";
 import { isValidApiBase, normalizeApiBase } from "../utils/api-base.js";
+import { createMutex } from "../utils/mutex.js";
 import {
   addPendingDraft,
   badgeTextForCount,
@@ -28,6 +29,17 @@ interface PostResult {
   alreadyTracked?: boolean;
   jobId?: string;
 }
+
+/**
+ * AUD-32 (audit 2026-12-31): serializes every pending-draft
+ * load-modify-save. Without it, concurrent DETECTED / confirm /
+ * dismiss handlers interleave their chrome.storage awaits and a
+ * later save overwrites an earlier handler's draft. The lock is
+ * held only inside updateDrafts / the pick in confirmPending -
+ * never across postDraft, tabs.query, or the badge update - and
+ * is not reentrant, so transactions must not nest.
+ */
+const withDraftsLock = createMutex();
 
 chrome.runtime.onInstalled.addListener(() => {
   console.log("JobTailor Auto-Track installed");
@@ -78,10 +90,13 @@ async function handleDetected(
 ): Promise<void> {
   // Per-tab queue (#11 hardening): drafts no longer overwrite each
   // other across tabs, and the badge shows the real pending count.
-  let record = await loadDrafts();
-  record = addPendingDraft(record, draft, tabId);
-  record = await pruneClosedTabs(record);
-  record = await saveDrafts(record);
+  // AUD-32: snapshot open tabs before taking the lock, then run
+  // one short locked load-modify-save transaction.
+  const openTabIds = await openTabIdsOrNull();
+  const record = await updateDrafts((current) => {
+    const added = addPendingDraft(current, draft, tabId);
+    return openTabIds ? prunePendingDrafts(added, openTabIds) : added;
+  });
   await refreshBadge(record);
 
   // "Always add" is opt-in per platform in Options; default is ask-first.
@@ -96,7 +111,11 @@ async function handleDetected(
   if (always) {
     const result = await postDraft(draft);
     if (result.ok) {
-      const next = await saveDrafts(removePendingDraft(record, tabId));
+      // Fresh transaction on the current record: `record` is stale
+      // after the postDraft network await and must not be re-saved.
+      const next = await updateDrafts((current) =>
+        removePendingDraft(current, tabId),
+      );
       await refreshBadge(next);
     }
   }
@@ -106,26 +125,52 @@ async function confirmPending(
   tabId: number | undefined,
   fallbackDraft: ApplicationDraft | undefined,
 ): Promise<PostResult> {
-  const record = await loadDrafts();
-  const entry = pickDraftForTab(record, tabId);
+  // Short locked read for a coherent pick; postDraft below runs
+  // outside the lock so a slow network cannot block other updates.
+  const entry = await withDraftsLock(async () =>
+    pickDraftForTab(await loadDrafts(), tabId),
+  );
   const draft = entry?.draft ?? fallbackDraft;
   if (!draft) {
     return { ok: false, error: "No pending application found to add." };
   }
   const result = await postDraft(draft);
   if (result.ok) {
-    const next = await saveDrafts(removePendingDraft(record, entry?.tabId));
+    // Re-load inside a fresh transaction instead of re-saving the
+    // record read before the postDraft network await.
+    const next = await updateDrafts((current) =>
+      removePendingDraft(current, entry?.tabId),
+    );
     await refreshBadge(next);
   }
   return result;
 }
 
 async function dismissPending(tabId: number | undefined): Promise<void> {
-  const record = await loadDrafts();
-  const next = await saveDrafts(removePendingDraft(record, tabId));
+  const next = await updateDrafts((current) =>
+    removePendingDraft(current, tabId),
+  );
   await refreshBadge(next);
 }
 
+/**
+ * One serialized load-modify-save transaction. Public handlers go
+ * through here (or the short locked pick in confirmPending) so
+ * concurrent messages can never lost-update each other. A mutator
+ * that throws skips the save and propagates to its caller only.
+ */
+async function updateDrafts(
+  mutator: (record: PendingDraftsRecord) => PendingDraftsRecord,
+): Promise<PendingDraftsRecord> {
+  return withDraftsLock(async () => {
+    const record = await loadDrafts();
+    return saveDrafts(mutator(record));
+  });
+}
+
+// loadDrafts/saveDrafts are lock primitives: call them only inside
+// withDraftsLock/updateDrafts, never from a nested locked callback
+// (the mutex is not reentrant and would deadlock on itself).
 async function loadDrafts(): Promise<PendingDraftsRecord> {
   const stored = await chrome.storage.local.get([
     "pendingDrafts",
@@ -147,23 +192,22 @@ async function saveDrafts(
 }
 
 /**
- * Drop drafts whose tab is gone. Uses tabs.query ids only (no "tabs"
- * permission: tab ids are exposed without it; url/title are not read).
- * Any failure to list tabs skips pruning rather than losing drafts.
+ * Open tab ids for pruning, snapshot before the drafts lock is
+ * taken (AUD-32). Uses tabs.query ids only (no "tabs" permission:
+ * tab ids are exposed without it; url/title are not read). Any
+ * failure to list tabs returns null so the caller skips pruning
+ * rather than losing drafts.
  */
-async function pruneClosedTabs(
-  record: PendingDraftsRecord,
-): Promise<PendingDraftsRecord> {
+async function openTabIdsOrNull(): Promise<Set<number> | null> {
   try {
     const tabs = await chrome.tabs.query({});
-    const openIds = new Set(
+    return new Set(
       tabs
         .map((tab) => tab.id)
         .filter((id): id is number => typeof id === "number"),
     );
-    return prunePendingDrafts(record, openIds);
   } catch {
-    return record;
+    return null;
   }
 }
 

@@ -45,6 +45,7 @@ export async function authenticate(
     const decoded = jwt.verify(token, config.jwt.secret) as unknown as {
       userId: string;
       email: string;
+      tv?: number;
     };
 
     // Verify user still exists and is active (default projection —
@@ -57,6 +58,23 @@ export async function authenticate(
         error: {
           code: "AUTH_INVALID_TOKEN",
           message: "User not found or account deactivated.",
+        },
+      });
+      return;
+    }
+
+    // Token version (AUD-36): access tokens carry a `tv` claim minted from
+    // User.tokenVersion at login/refresh. Password change/reset bump the
+    // version, invalidating outstanding access tokens immediately instead
+    // of at JWT expiry. Pre-upgrade tokens have no `tv` and are treated
+    // as version 0 (matching the schema default for pre-existing users).
+    const tokenVersion = typeof decoded.tv === "number" ? decoded.tv : 0;
+    if (tokenVersion !== (user.tokenVersion ?? 0)) {
+      res.status(401).json({
+        success: false,
+        error: {
+          code: "AUTH_INVALID_TOKEN",
+          message: "Access token has been revoked. Please log in again.",
         },
       });
       return;
