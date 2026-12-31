@@ -1,4 +1,4 @@
-﻿import { randomBytes } from "crypto";
+﻿import { createHmac, randomBytes, timingSafeEqual } from "crypto";
 import { google, type gmail_v1 } from "googleapis";
 import { z } from "zod";
 import { config } from "../config/index.js";
@@ -65,9 +65,68 @@ function escapeHtml(s: string): string {
 }
 
 /**
- * Plain-text pitch -> tracked HTML: links are rewritten through the
- * click tracker and a 1x1 open pixel is appended. The visible link
- * text stays the original URL.
+ * Signed click targets (AUD-05): the redirect target travels in the
+ * `url` query param, so it is HMAC-signed over {token, url} under a
+ * purpose-prefixed payload, keyed with the existing JWT secret (the
+ * same secret source the Google OAuth state and digest unsubscribe
+ * tokens already use -- no new env var). A holder of a tracking token
+ * can no longer swap in an arbitrary URL: unsigned, tampered, or
+ * token-mismatched targets fail verification and never redirect.
+ * Only https targets are signed/wrapped; http links stay plain text.
+ * Links in already-sent mail carry no signature and will 404 -- an
+ * accepted consequence of closing the open redirect.
+ */
+const REFERRAL_CLICK_PURPOSE = "referral-click:v1";
+
+/** True only for absolute https URLs with a host and no smuggling chars. */
+export function isHttpsRedirectTarget(url: string): boolean {
+  if (!/^https:\/\//i.test(url)) return false;
+  // Whitespace/control/backslash tricks (parser differentials) are
+  // never legitimate in a pitch link emitted by buildTrackedHtml.
+  // Char-code scan (not a control-char regex) keeps lint green.
+  for (let i = 0; i < url.length; i++) {
+    const code = url.charCodeAt(i);
+    if (code === 0x5c || code <= 0x20 || code === 0x7f) return false;
+  }
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === "https:" && parsed.hostname.length > 0;
+  } catch {
+    return false;
+  }
+}
+
+export function signReferralClickTarget(
+  trackingToken: string,
+  url: string,
+): string {
+  if (!config.jwt.secret) return "";
+  const payload = JSON.stringify([REFERRAL_CLICK_PURPOSE, trackingToken, url]);
+  return createHmac("sha256", config.jwt.secret)
+    .update(payload, "utf8")
+    .digest("base64url");
+}
+
+export function verifyReferralClickSignature(
+  trackingToken: string,
+  url: string,
+  sig: unknown,
+): boolean {
+  if (typeof sig !== "string" || !sig || !config.jwt.secret) return false;
+  const expected = signReferralClickTarget(trackingToken, url);
+  if (!expected) return false;
+  const givenBuf = Buffer.from(sig, "base64url");
+  const expectedBuf = Buffer.from(expected, "base64url");
+  return (
+    givenBuf.length === expectedBuf.length &&
+    timingSafeEqual(givenBuf, expectedBuf)
+  );
+}
+
+/**
+ * Plain-text pitch -> tracked HTML: https links are rewritten through
+ * the click tracker (signed, see above) and a 1x1 open pixel is
+ * appended. The visible link text stays the original URL.
  */
 export function buildTrackedHtml(
   textBody: string,
@@ -75,11 +134,14 @@ export function buildTrackedHtml(
   baseUrl: string = apiBaseUrl(),
 ): string {
   const linkify = (escaped: string): string =>
-    escaped.replace(
-      /https?:\/\/[^\s<]+/g,
-      (url) =>
-        `<a href="${baseUrl}/api/v1/referral-track/click/${trackingToken}?url=${encodeURIComponent(url)}">${url}</a>`,
-    );
+    escaped.replace(/https?:\/\/[^\s<]+/g, (url) => {
+      // https-only (AUD-05): http targets are left as plain text --
+      // never wrapped into a signed redirect the tracker would refuse.
+      if (!isHttpsRedirectTarget(url)) return url;
+      const sig = signReferralClickTarget(trackingToken, url);
+      const signed = sig ? `&sig=${encodeURIComponent(sig)}` : "";
+      return `<a href="${baseUrl}/api/v1/referral-track/click/${trackingToken}?url=${encodeURIComponent(url)}${signed}">${url}</a>`;
+    });
   const paragraphs = textBody
     .split(/\n{2,}/)
     .map((para) => `<p>${linkify(escapeHtml(para)).replace(/\n/g, "<br>")}</p>`)

@@ -1,5 +1,5 @@
 ﻿import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 
 const spies = vi.hoisted(() => ({
   approve: vi.fn(),
@@ -7,6 +7,13 @@ const spies = vi.hoisted(() => ({
   compose: vi.fn(),
   find: vi.fn(),
   approvePending: false,
+  gmailConnected: true,
+  connectUrl: "https://auth.example/connect",
+  toastError: vi.fn(),
+}));
+
+vi.mock("react-hot-toast", () => ({
+  toast: { error: spies.toastError, success: vi.fn() },
 }));
 
 vi.mock("../hooks/useGoogle", () => ({
@@ -14,13 +21,15 @@ vi.mock("../hooks/useGoogle", () => ({
     data: {
       data: {
         configured: true,
-        connected: true,
-        status: "connected",
-        scopes: [
-          "https://www.googleapis.com/auth/gmail.compose",
-          "https://www.googleapis.com/auth/gmail.send",
-          "https://www.googleapis.com/auth/gmail.readonly",
-        ],
+        connected: spies.gmailConnected,
+        status: spies.gmailConnected ? "connected" : "never_connected",
+        scopes: spies.gmailConnected
+          ? [
+              "https://www.googleapis.com/auth/gmail.compose",
+              "https://www.googleapis.com/auth/gmail.send",
+              "https://www.googleapis.com/auth/gmail.readonly",
+            ]
+          : [],
         connectedAt: null,
       },
     },
@@ -111,7 +120,7 @@ vi.mock("../hooks/useJobPilot", () => {
 });
 
 vi.mock("../services/api", () => ({
-  api: { get: vi.fn(async () => ({ data: { url: "https://auth.example" } })) },
+  api: { get: vi.fn(async () => ({ data: { url: spies.connectUrl } })) },
 }));
 
 import JobPilotPage from "../pages/JobPilotPage";
@@ -119,6 +128,9 @@ import JobPilotPage from "../pages/JobPilotPage";
 describe("JobPilotPage (#15)", () => {
   beforeEach(() => {
     spies.approvePending = false;
+    spies.gmailConnected = true;
+    spies.connectUrl = "https://auth.example/connect";
+    spies.toastError.mockReset();
     spies.find.mockReset();
     spies.approve.mockReset();
     spies.compose.mockReset();
@@ -181,6 +193,61 @@ describe("JobPilotPage (#15)", () => {
     expect(
       screen.queryByRole("button", { name: /compose pitch/i }),
     ).not.toBeInTheDocument();
+  });
+
+  it("does not navigate to a non-https Gmail connect URL (AUD-46)", async () => {
+    spies.gmailConnected = false;
+    spies.connectUrl = "javascript:alert(1)";
+    const before = window.location.href;
+    render(<JobPilotPage />);
+    fireEvent.click(screen.getByRole("button", { name: /connect gmail/i }));
+    await waitFor(() =>
+      expect(spies.toastError).toHaveBeenCalledWith(
+        expect.stringContaining("invalid Gmail connection URL"),
+      ),
+    );
+    expect(window.location.href).toBe(before);
+  });
+
+  it("rejects plain-http Gmail connect URLs (AUD-46 https-only OAuth)", async () => {
+    spies.gmailConnected = false;
+    spies.connectUrl = "http://auth.example/connect";
+    const before = window.location.href;
+    render(<JobPilotPage />);
+    fireEvent.click(screen.getByRole("button", { name: /connect gmail/i }));
+    await waitFor(() =>
+      expect(spies.toastError).toHaveBeenCalledWith(
+        expect.stringContaining("invalid Gmail connection URL"),
+      ),
+    );
+    expect(window.location.href).toBe(before);
+  });
+
+  it("navigates to an https Gmail connect URL (AUD-46)", async () => {
+    spies.gmailConnected = false;
+    spies.connectUrl = "https://auth.example/connect?feature=gmail";
+    // jsdom does not perform external navigation; stub location to
+    // observe the assignment the component makes.
+    const originalLocation = window.location;
+    const stubLocation = { href: "http://localhost:3000/" };
+    Object.defineProperty(window, "location", {
+      configurable: true,
+      value: stubLocation,
+    });
+    try {
+      render(<JobPilotPage />);
+      fireEvent.click(screen.getByRole("button", { name: /connect gmail/i }));
+      await waitFor(() =>
+        expect(stubLocation.href).toBe(
+          "https://auth.example/connect?feature=gmail",
+        ),
+      );
+    } finally {
+      Object.defineProperty(window, "location", {
+        configurable: true,
+        value: originalLocation,
+      });
+    }
   });
 
   it("disables Approve while its mutation is pending (AUD-22)", () => {

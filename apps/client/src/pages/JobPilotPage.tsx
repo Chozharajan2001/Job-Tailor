@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { toast } from "react-hot-toast";
 import { api } from "../services/api";
+import { sanitizeUrl } from "../lib/sanitizeUrl";
 import { useGoogleStatus } from "../hooks/useGoogle";
 import {
   useApproveOutreach,
@@ -82,7 +83,14 @@ export default function JobPilotPage() {
       const res = await api.get<{ url: string }>(
         "/google/connect?feature=gmail",
       );
-      window.location.href = res.data.url;
+      const safeUrl = sanitizeUrl(res.data.url, "");
+      if (!safeUrl.startsWith("https://")) {
+        toast.error(
+          "Received an invalid Gmail connection URL from the server.",
+        );
+        return;
+      }
+      window.location.href = safeUrl;
     } catch (err) {
       toast.error(errText(err, "Could not start the Gmail connection."));
     }

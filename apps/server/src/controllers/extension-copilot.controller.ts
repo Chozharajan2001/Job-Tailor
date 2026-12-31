@@ -418,17 +418,52 @@ export const auditEventSchema = z.object({
   details: z.record(z.string(), z.unknown()).optional(),
 });
 
+/**
+ * Keys a client must never set at the top level of an audit record
+ * (AUD-11): they are either server-derived below or would let the
+ * caller forge attribution (another userId/jobId/platform).
+ */
+const AUDIT_RESERVED_DETAIL_KEYS = new Set([
+  "userId",
+  "jobId",
+  "platform",
+  "event",
+  "ip",
+  "userAgent",
+]);
+
+/**
+ * Namespace user-supplied audit details under `details:{...}` with
+ * reserved keys stripped, so extension payloads can never override
+ * the server-derived fields of the stored record.
+ */
+export function sanitizeCopilotAuditDetails(
+  details: Record<string, unknown> | undefined,
+): Record<string, unknown> {
+  if (!details) return {};
+  return Object.fromEntries(
+    Object.entries(details).filter(
+      ([key]) => !AUDIT_RESERVED_DETAIL_KEYS.has(key),
+    ),
+  );
+}
+
 /** POST /api/v1/extension/audit - copilot session events -> audit trail. */
 export async function copilotAudit(req: Request, res: Response): Promise<void> {
   const { event, jobId, platform, details } = req.body as z.infer<
     typeof auditEventSchema
   >;
+  // User data first (namespaced + stripped); every server-derived
+  // field is set AFTER it so it always wins. ip/userAgent come from
+  // the request Express saw, never from the payload.
   auditLogger.log("EXTENSION_COPILOT_EVENT", true, {
+    details: sanitizeCopilotAuditDetails(details),
+    ip: req.ip ?? "unknown",
+    userAgent: req.get("user-agent") ?? "unknown",
     userId: req.user!.userId,
     copilotEvent: event,
     jobId: jobId ?? null,
     platform: platform ?? null,
-    ...(details ?? {}),
   });
   res.json({ success: true, data: { recorded: true } });
 }

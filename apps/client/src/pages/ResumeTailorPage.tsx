@@ -13,6 +13,7 @@ import {
   type ParsabilityInfo,
 } from "../components/ParsabilityBadge";
 import { queryKeys } from "../lib/queryKeys";
+import { sanitizeUrl } from "../lib/sanitizeUrl";
 import {
   TailorReviewPanel,
   type PanelResume,
@@ -163,7 +164,12 @@ export default function ResumeTailorPage() {
         link.click();
         document.body.removeChild(link);
       } else {
-        window.open(url, "_blank");
+        const safeUrl = sanitizeUrl(url, "");
+        if (safeUrl) {
+          window.open(safeUrl, "_blank", "noopener,noreferrer");
+        } else {
+          alert("Failed to generate PDF. Please try again.");
+        }
       }
     },
     onError: (error: any) => {
@@ -188,7 +194,12 @@ export default function ResumeTailorPage() {
         link.click();
         document.body.removeChild(link);
       } else {
-        window.open(url, "_blank");
+        const safeUrl = sanitizeUrl(url, "");
+        if (safeUrl) {
+          window.open(safeUrl, "_blank", "noopener,noreferrer");
+        } else {
+          alert("Failed to generate DOCX. Please try again.");
+        }
       }
     },
     onError: () => {
@@ -394,11 +405,15 @@ export default function ResumeTailorPage() {
                   onClick={() =>
                     exportGoogleMutation.mutate(latestResume._id, {
                       onSuccess: (response) => {
-                        const url = response.data.googleDocUrl;
-                        if (url) window.open(url, "_blank", "noopener");
-                        toast.success(
-                          "Google Doc created - opened in a new tab.",
-                        );
+                        const url = sanitizeUrl(response.data.googleDocUrl, "");
+                        if (url) {
+                          window.open(url, "_blank", "noopener,noreferrer");
+                          toast.success(
+                            "Google Doc created - opened in a new tab.",
+                          );
+                        } else {
+                          toast.error("Could not export to Google Docs.");
+                        }
                       },
                       onError: (err) =>
                         toast.error(
@@ -492,6 +507,7 @@ function ResumeCard({
     resume.tailoredSummary || "",
   );
   const s = resume.atsScore;
+  const googleDocUrl = sanitizeUrl(resume.googleDocUrl, "");
 
   const queryClient = useQueryClient();
   const parsabilityMutation = useMutation({
@@ -531,9 +547,9 @@ function ResumeCard({
               v{resume._id.slice(-4)} ·{" "}
               {new Date(resume.createdAt).toLocaleDateString()}
             </span>
-            {resume.googleDocUrl && (
+            {googleDocUrl && (
               <a
-                href={resume.googleDocUrl}
+                href={googleDocUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={(e) => e.stopPropagation()}

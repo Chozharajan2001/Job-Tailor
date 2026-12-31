@@ -7,6 +7,7 @@ import {
   useGoogleStatus,
   type GoogleStatus,
 } from "../../hooks/useGoogle";
+import { sanitizeUrl } from "../../lib/sanitizeUrl";
 
 /**
  * Google connection preferences (#23) - Settings surface: connect /
@@ -105,7 +106,14 @@ export default function GooglePreferences() {
 
   async function connect() {
     try {
-      window.location.href = await fetchGoogleConnectUrl();
+      const connectUrl = sanitizeUrl(await fetchGoogleConnectUrl(), "");
+      if (!connectUrl.startsWith("https://")) {
+        toast.error(
+          "Received an invalid Google connection URL from the server.",
+        );
+        return;
+      }
+      window.location.href = connectUrl;
     } catch (err) {
       toast.error(
         (err as { message?: string })?.message ||

@@ -98,6 +98,7 @@ import {
   buildTrackedHtml,
   classifyReply,
   classifyReplyFallback,
+  signReferralClickTarget,
   createOutreachDraft,
   fetchInboundThreadMessages,
   GmailNotConnectedError,
@@ -227,7 +228,10 @@ describe("gmail outreach transport (#15)", () => {
     expect(html).not.toContain("<script>alert");
     expect(html).toContain("&lt;script&gt;");
     expect(html).toContain(
-      'href="https://api.example.com/api/v1/referral-track/click/tok123?url=https%3A%2F%2Fexample.com%2Frole%3Fid%3D1"',
+      `href="https://api.example.com/api/v1/referral-track/click/tok123?url=https%3A%2F%2Fexample.com%2Frole%3Fid%3D1&sig=${signReferralClickTarget(
+        "tok123",
+        "https://example.com/role?id=1",
+      )}"`,
     );
     expect(html).toContain(
       '<img src="https://api.example.com/api/v1/referral-track/open/tok123"',

@@ -8,6 +8,7 @@ import {
   getAccessToken,
   getAuthedClient,
   getGoogleStatus,
+  DRIVE_FILE_SCOPE,
   verifyState,
   GoogleDisconnectedError,
   GoogleNotConfiguredError,
@@ -147,7 +148,32 @@ export async function disconnect(req: Request, res: Response): Promise<void> {
 /** GET /api/v1/google/picker-token - short-lived token for the client Picker. */
 export async function pickerToken(req: Request, res: Response): Promise<void> {
   try {
-    const accessToken = await getAccessToken(req.user!.userId);
+    const userId = req.user!.userId;
+    // AUD-33(b): only mint a browser token for a connection that is
+    // actually connected AND granted drive.file. getAccessToken
+    // re-checks status + stored token, but this explicit status/scope
+    // gate keeps the Picker contract honest: not-connected (or a
+    // grant without Drive) answers 409 GOOGLE_DISCONNECTED via
+    // sendGoogleError instead of minting a token the Picker cannot use.
+    //
+    // Residual AUD-33 risk (accepted - see google-connection.service.ts
+    // header): the minted token is a FULL connection access token.
+    // Google grants are all-or-nothing per connection (one refresh
+    // token carrying every consented scope) and access tokens cannot
+    // be down-scoped server-side, so for a Gmail-connected user this
+    // browser token also carries the Gmail scopes until it expires
+    // (~1h) - an app-origin XSS could abuse it against Gmail. No
+    // separate OAuth grant is attempted (per AUD-33 scope note).
+    // Mitigations in place: authenticated, rate-limited route
+    // (google.routes.ts), minted on demand only, short token lifetime.
+    const status = await getGoogleStatus(userId);
+    if (!status.configured) throw new GoogleNotConfiguredError();
+    if (!status.connected || !status.scopes.includes(DRIVE_FILE_SCOPE)) {
+      throw new GoogleDisconnectedError(
+        "Google Drive is not connected. Connect Google Drive to use the file picker.",
+      );
+    }
+    const accessToken = await getAccessToken(userId);
     res.json({ success: true, data: { accessToken } });
   } catch (err) {
     sendGoogleError(res, err);

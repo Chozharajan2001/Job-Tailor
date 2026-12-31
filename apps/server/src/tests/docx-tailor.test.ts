@@ -5,6 +5,12 @@ import {
   parseDocxParagraphs,
   extractDocxText,
   renderTailoredDocx,
+  readDocxDocumentXml,
+  fetchMasterDocx,
+  hasZipMagic,
+  DocxXmlTooLargeError,
+  MAX_DOCX_XML_BYTES,
+  MAX_MASTER_DOCX_BYTES,
 } from "../services/docx-tailor.service.js";
 
 /**
@@ -191,5 +197,75 @@ describe("DOCX tailored render fidelity (#17 spike)", () => {
       projects: [],
     });
     expect(out.equals(master)).toBe(true);
+  });
+});
+
+describe("AUD-12 DOCX size caps + master fetch", () => {
+  async function buildOversizeXmlDocx(): Promise<Buffer> {
+    const zip = new PizZip();
+    zip.file("[Content_Types].xml", CONTENT_TYPES);
+    zip.file(
+      "word/document.xml",
+      "<w:document><w:body><w:p><w:r><w:t>" +
+        "x".repeat(MAX_DOCX_XML_BYTES + 1) +
+        "</w:t></w:r></w:p></w:body></w:document>",
+    );
+    return zip.generate({
+      type: "nodebuffer",
+      compression: "DEFLATE",
+      compressionOptions: { level: 6 },
+    });
+  }
+
+  it("rejects document.xml above the uncompressed cap with a typed error", async () => {
+    const buf = await buildOversizeXmlDocx();
+    // Compressed fixture stays tiny - the cap is on inflated XML, not zip size.
+    expect(buf.length).toBeLessThan(1024 * 1024);
+    expect(() => readDocxDocumentXml(buf)).toThrow(DocxXmlTooLargeError);
+    await expect(
+      renderTailoredDocx(buf, {
+        summary: "anything",
+        skills: [],
+        experience: [],
+        projects: [],
+      }),
+    ).rejects.toThrow(DocxXmlTooLargeError);
+  });
+
+  it("hasZipMagic requires the PK local-file-header signature", async () => {
+    expect(hasZipMagic(await buildFixtureDocx())).toBe(true);
+    expect(hasZipMagic(Buffer.from("PK\u0005\u0006rest"))).toBe(false);
+    expect(hasZipMagic(Buffer.from("not a zip"))).toBe(false);
+    expect(hasZipMagic(Buffer.alloc(0))).toBe(false);
+  });
+
+  it("fetchMasterDocx decodes the production data-URL form under the cap", async () => {
+    const fixture = await buildFixtureDocx();
+    const dataUrl =
+      "data:application/vnd.openxmlformats-officedocument.wordprocessingml.document;base64," +
+      fixture.toString("base64");
+    const fetched = await fetchMasterDocx(dataUrl);
+    expect(fetched.equals(fixture)).toBe(true);
+  });
+
+  it("fetchMasterDocx rejects oversize and non-zip data URLs", async () => {
+    const oversize =
+      "data:application/vnd.openxmlformats-officedocument.wordprocessingml.document;base64," +
+      Buffer.alloc(MAX_MASTER_DOCX_BYTES + 1, 0x50).toString("base64");
+    await expect(fetchMasterDocx(oversize)).rejects.toThrow(/exceeds/);
+
+    const notZip =
+      "data:application/vnd.openxmlformats-officedocument.wordprocessingml.document;base64," +
+      Buffer.from("hello world").toString("base64");
+    await expect(fetchMasterDocx(notZip)).rejects.toThrow(/not a valid DOCX/);
+  });
+
+  it("fetchMasterDocx gives http(s) no weaker treatment: private hosts and other schemes are refused", async () => {
+    await expect(
+      fetchMasterDocx("http://127.0.0.1:9/master.docx"),
+    ).rejects.toThrow(/private\/internal/i);
+    await expect(fetchMasterDocx("file:///etc/passwd")).rejects.toThrow(
+      /not allowed|Invalid URL/i,
+    );
   });
 });

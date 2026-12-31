@@ -9,16 +9,50 @@ import { config } from "../config/index.js";
  * aggregators/dashboards with far weaker guarantees than the database.
  * Exported so the behavior is testable against a throwaway sink.
  */
-export const REDACT_PATHS = [
+/**
+ * Leaf field names that must never reach logs at any nesting depth.
+ * fast-redact's `*` matches exactly ONE path segment (verified against
+ * pino 10), so each leaf needs its bare, `*.`, and `*.*.` forms to
+ * cover the shapes pino-http / application logging actually produce:
+ * `token`, `a.token`, `req.body.token` (AUD-23). The core token fields
+ * also get the `*.*.*.` form (e.g. `err.response.data.token`).
+ */
+const SENSITIVE_LEAF_FIELDS = [
+  "token",
+  "accessToken",
+  "refreshToken",
+  "resetToken",
+  "verificationToken",
+  "password",
+  "passwordHash",
+  "currentPassword",
+  "newPassword",
+  "apiKey",
+  "secret",
+  "authorization",
+] as const;
+
+const DEEP_TOKEN_FIELDS = [
+  "token",
+  "accessToken",
+  "refreshToken",
+  "password",
+] as const;
+
+export const REDACT_PATHS: string[] = [
   "req.headers.authorization",
   "req.headers.cookie",
+  "req.headers.set-cookie",
   "req.headers.x-api-key",
   "req.headers.x-admin-key",
-  "req.body.password",
-  "req.body.currentPassword",
-  "req.body.newPassword",
-  "req.body.refreshToken",
-  "*.passwordHash",
+  // Body token/password fields at every realistic depth (AUD-23):
+  // req.body.* is the `*.*.` form; bare/`*.` cover flat log objects.
+  ...SENSITIVE_LEAF_FIELDS.flatMap((field) => [
+    field,
+    `*.${field}`,
+    `*.*.${field}`,
+  ]),
+  ...DEEP_TOKEN_FIELDS.map((field) => `*.*.*.${field}`),
 ];
 
 /**

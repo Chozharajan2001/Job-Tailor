@@ -1,8 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
 import express from "express";
 import request from "supertest";
-import http from "node:http";
-import type { AddressInfo } from "node:net";
 import PizZip from "pizzip";
 import bcrypt from "bcryptjs";
 import { connectTestDb, disconnectTestDb } from "./helpers/test-db.js";
@@ -10,7 +8,9 @@ import { Resume } from "../models/Resume.model.js";
 import { Profile } from "../models/Profile.model.js";
 import { User } from "../models/User.model.js";
 import {
+  upload,
   uploadResumeDocx,
+  uploadResumePDF,
   docxUpload,
 } from "../controllers/resume.controller.js";
 import { downloadDocx } from "../controllers/resume-docx.controller.js";
@@ -112,6 +112,7 @@ function makeApp(userId: string) {
     docxUpload.single("resume"),
     uploadResumeDocx,
   );
+  app.post("/resumes/upload", upload.single("resume"), uploadResumePDF);
   app.post("/resumes/:id/docx", downloadDocx);
   return app;
 }
@@ -134,7 +135,6 @@ describe("DOCX upload + tailored download (#17)", () => {
   let userId: string;
   let otherUserId: string;
   let fixture: Buffer;
-  let masterServer: http.Server;
   let masterUrl: string;
   const DOCX_MIME =
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
@@ -153,19 +153,15 @@ describe("DOCX upload + tailored download (#17)", () => {
     otherUserId = String((await mkUser("docx-other@test.co"))._id);
 
     fixture = await buildFixtureDocx();
-    masterServer = http.createServer((_req, res) => {
-      res.writeHead(200, { "Content-Type": DOCX_MIME });
-      res.end(fixture);
-    });
-    await new Promise<void>((resolve) =>
-      masterServer.listen(0, "127.0.0.1", resolve),
-    );
-    const port = (masterServer.address() as AddressInfo).port;
-    masterUrl = `http://127.0.0.1:${port}/master.docx`;
+    // AUD-12: master fetch now goes through the pinned safe fetcher
+    // (loopback is correctly blocked there), so the fixture master uses
+    // the production no-Cloudinary form: a base64 data URL.
+    masterUrl =
+      "data:application/vnd.openxmlformats-officedocument.wordprocessingml.document;base64," +
+      fixture.toString("base64");
   });
 
   afterAll(async () => {
-    masterServer.close();
     await disconnectTestDb();
   });
 
@@ -196,6 +192,32 @@ describe("DOCX upload + tailored download (#17)", () => {
 
     expect(res.status).toBe(400);
     expect(res.body.error.code).toBe("INVALID_DOCX");
+  });
+
+  it("accepts a real PDF upload and rejects a non-PDF payload (AUD-12)", async () => {
+    const before = await Resume.countDocuments({ userId });
+    const good = Buffer.from(
+      "%PDF-1.7\n1 0 obj\n<< /Type /Catalog >>\nendobj\n%%EOF\n",
+    );
+    const okRes = await request(makeApp(userId))
+      .post("/resumes/upload")
+      .attach("resume", good, {
+        filename: "cv.pdf",
+        contentType: "application/pdf",
+      });
+    expect(okRes.status).toBe(201);
+    expect(await Resume.countDocuments({ userId })).toBe(before + 1);
+
+    // Mimetype/name say PDF, content does not: rejected before storage.
+    const bad = await request(makeApp(userId))
+      .post("/resumes/upload")
+      .attach("resume", Buffer.from("<html>not a pdf</html>"), {
+        filename: "fake.pdf",
+        contentType: "application/pdf",
+      });
+    expect(bad.status).toBe(400);
+    expect(bad.body.error.code).toBe("INVALID_PDF");
+    expect(await Resume.countDocuments({ userId })).toBe(before + 1);
   });
 
   it("renders a tailored DOCX as a new version; master bytes untouched", async () => {
