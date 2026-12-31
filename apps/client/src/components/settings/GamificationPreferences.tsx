@@ -1,3 +1,4 @@
+import { SkeletonBlock } from "../ui/Loading";
 import { useEffect, useState } from "react";
 import { Trophy } from "lucide-react";
 import { toast } from "react-hot-toast";
@@ -55,7 +56,7 @@ export default function GamificationPreferences() {
         <Trophy className="w-4 h-4" /> Progress &amp; daily goals
       </h2>
       {isLoading ? (
-        <div className="animate-pulse h-16 bg-gray-100 rounded-xl" />
+        <SkeletonBlock className="h-16" />
       ) : (
         <>
           <label className="flex items-center gap-2 text-sm cursor-pointer">

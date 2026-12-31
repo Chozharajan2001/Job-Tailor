@@ -347,7 +347,7 @@ _Usability improvements. Worth doing, worth deferring._
   - Do **not** add a live region to the tracker — it already has one (`role="status"`).
 - [x] Quick ATS preview button on ResumeTailorPage (score before full generation) - DONE: button under Generate reuses the existing `/resumes/quick-ats-check` endpoint, `buildQuickATSRequest`, and `QuickATSCheckModal` from JobsPage - scores without creating a resume version.
 - [x] Job list filter/search bar (text + status + sort) - VERIFIED already shipped: `TrackerFilterBar` (search text, status, work type, sort) over `filterAndSortJobs`, pinned by `job-filters.test.ts` (text/status/work-type/sort cases). Closed by audit, no new UI.
-- [ ] Standardize loading states — skeletons for page load, spinners for API calls, progress for PDF generation
+- [x] Standardize loading states — skeletons for page load, spinners for API calls, progress for PDF generation - DONE 2026-12-30: shared `components/ui/Loading.tsx` (Spinner/SkeletonBlock/CardSkeleton/ListSkeleton/PageSkeleton/InlineLoading) applied to Dashboard/Analytics/Profile/Settings page loads, tracker job list, quality dashboard, and settings preference panels; tailor export buttons (PDF/DOCX/Google) all show spinner + busy label while pending. ProfileUploadModal's animated phase narrative is the documented exception.
 
 ---
 

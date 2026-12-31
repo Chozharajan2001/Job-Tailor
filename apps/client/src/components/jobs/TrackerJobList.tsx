@@ -1,3 +1,4 @@
+import { ListSkeleton } from "../ui/Loading";
 import { statusColor } from "../../pages/jobs/jobs-shared";
 
 interface TrackerJob {
@@ -36,14 +37,11 @@ export function TrackerJobList({
   return (
     <div className="lg:col-span-1 space-y-3 max-h-[calc(100vh-12rem)] overflow-y-auto pr-2">
       {isLoading ? (
-        <div aria-label="Loading jobs" className="space-y-3">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <div
-              key={i}
-              className="animate-pulse border rounded-lg p-4 h-28 bg-gray-100"
-            />
-          ))}
-        </div>
+        <ListSkeleton
+          rows={5}
+          label="Loading jobs"
+          rowClassName="h-28 border bg-gray-100"
+        />
       ) : jobs.length === 0 ? (
         <div className="text-center py-12 border rounded-lg">
           <p className="text-muted-foreground mb-3">No jobs yet</p>

@@ -26,6 +26,7 @@ import {
 import ProfileUploadModal from "../components/ProfileUploadModal";
 import GoogleImportButton from "../components/GoogleImportButton";
 import DateOfBirthField from "../components/profile/DateOfBirthField";
+import { SkeletonBlock } from "../components/ui/Loading";
 
 // ─── Types ────────────────────────────────────────────────────
 interface ISkill {
@@ -357,8 +358,8 @@ export default function ProfilePage() {
   if (isLoading) {
     return (
       <div className="p-8 max-w-5xl mx-auto space-y-6">
-        <div className="animate-pulse h-12 bg-gray-200 rounded-xl mb-4" />
-        <div className="animate-pulse h-64 bg-gray-200 rounded-xl" />
+        <SkeletonBlock className="h-12 mb-4" />
+        <SkeletonBlock className="h-64" />
       </div>
     );
   }

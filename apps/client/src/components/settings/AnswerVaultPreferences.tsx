@@ -1,6 +1,11 @@
-﻿import { useState } from "react";
+import { SkeletonBlock } from "../ui/Loading";
+
+import { useState } from "react";
+
 import { BookOpenCheck, Download, Pencil, Trash2 } from "lucide-react";
+
 import { toast } from "react-hot-toast";
+
 import {
   useAnswerVaultList,
   useCreateAnswer,
@@ -13,68 +18,105 @@ import {
 } from "../../hooks/useAnswerVault";
 
 /**
+
  * Learned Answers Vault preferences (#19) - Settings surface:
+
  * list/add/edit/delete/delete-all/export the answers JobTailor may
+
  * remember. Nothing is saved without an explicit action here (or a
+
  * future explicit "remember this" correction under #14).
+
  */
+
 const SCOPE_LABELS: Record<AnswerScope, string> = {
   global: "All jobs",
+
   company: "One company",
+
   job: "One job",
 };
 
 export function AnswerVaultPreferencesView({
   entries,
+
   onAdd,
+
   onUpdate,
+
   onDelete,
+
   onDeleteAll,
+
   onExport,
 }: {
   entries: AnswerEntry[] | undefined;
+
   onAdd: (input: AnswerInput) => void;
+
   onUpdate: (id: string, input: Partial<AnswerInput>) => void;
+
   onDelete: (id: string) => void;
+
   onDeleteAll: () => void;
+
   onExport?: () => void;
 }) {
   const [question, setQuestion] = useState("");
+
   const [answer, setAnswer] = useState("");
+
   const [scope, setScope] = useState<AnswerScope>("global");
+
   const [scopeId, setScopeId] = useState("");
+
   const [editingId, setEditingId] = useState<string | null>(null);
+
   const [confirmingDeleteAll, setConfirmingDeleteAll] = useState(false);
 
   function resetForm() {
     setQuestion("");
+
     setAnswer("");
+
     setScope("global");
+
     setScopeId("");
+
     setEditingId(null);
   }
 
   function startEdit(entry: AnswerEntry) {
     setEditingId(entry.id);
+
     setQuestion(entry.question);
+
     setAnswer(entry.answer);
+
     setScope(entry.scope);
+
     setScopeId(entry.scopeId ?? "");
   }
 
   function submit() {
     const input: AnswerInput = {
       question: question.trim(),
+
       answer: answer.trim(),
+
       scope,
+
       ...(scope !== "global" ? { scopeId: scopeId.trim() } : {}),
     };
+
     if (!input.question || !input.answer) return;
+
     if (editingId) {
       onUpdate(editingId, input);
     } else {
       onAdd(input);
     }
+
     resetForm();
   }
 
@@ -83,6 +125,7 @@ export function AnswerVaultPreferencesView({
       <h2 className="font-semibold flex items-center gap-2">
         <BookOpenCheck className="w-4 h-4" /> Remembered answers
       </h2>
+
       <p className="text-sm text-muted-foreground">
         Answers you choose to remember, reused when an application asks the same
         thing differently. Sensitive questions (salary, date of birth, IDs, bank
@@ -90,7 +133,7 @@ export function AnswerVaultPreferencesView({
       </p>
 
       {entries === undefined ? (
-        <div className="animate-pulse h-16 bg-gray-100 rounded-xl" />
+        <SkeletonBlock className="h-16" />
       ) : entries.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           No remembered answers yet — add one below.
@@ -104,15 +147,18 @@ export function AnswerVaultPreferencesView({
             >
               <div className="space-y-0.5 min-w-0">
                 <p className="text-sm font-medium">{entry.question}</p>
+
                 <p className="text-sm text-muted-foreground break-words">
                   {entry.answer}
                 </p>
+
                 <p className="text-xs text-muted-foreground">
                   {SCOPE_LABELS[entry.scope]}
                   {entry.scopeId ? ` · ${entry.scopeId}` : ""} · used{" "}
                   {entry.usageCount}x
                 </p>
               </div>
+
               <div className="flex gap-1 shrink-0">
                 <button
                   type="button"
@@ -122,6 +168,7 @@ export function AnswerVaultPreferencesView({
                 >
                   <Pencil className="w-4 h-4" />
                 </button>
+
                 <button
                   type="button"
                   aria-label={`Delete answer: ${entry.question}`}
@@ -144,6 +191,7 @@ export function AnswerVaultPreferencesView({
           aria-label="Saved answer question"
           className="w-full px-3 py-2 border rounded-lg text-sm"
         />
+
         <textarea
           value={answer}
           onChange={(e) => setAnswer(e.target.value)}
@@ -152,6 +200,7 @@ export function AnswerVaultPreferencesView({
           rows={2}
           className="w-full px-3 py-2 border rounded-lg text-sm"
         />
+
         <div className="flex flex-wrap items-center gap-2">
           <select
             aria-label="Answer scope"
@@ -160,9 +209,12 @@ export function AnswerVaultPreferencesView({
             className="px-3 py-2 border rounded-lg text-sm"
           >
             <option value="global">All jobs</option>
+
             <option value="company">One company</option>
+
             <option value="job">One job</option>
           </select>
+
           {scope !== "global" && (
             <input
               value={scopeId}
@@ -172,6 +224,7 @@ export function AnswerVaultPreferencesView({
               className="flex-1 min-w-40 px-3 py-2 border rounded-lg text-sm"
             />
           )}
+
           <button
             type="button"
             onClick={submit}
@@ -180,6 +233,7 @@ export function AnswerVaultPreferencesView({
           >
             {editingId ? "Save changes" : "Remember this answer"}
           </button>
+
           {editingId && (
             <button
               type="button"
@@ -203,6 +257,7 @@ export function AnswerVaultPreferencesView({
               <Download className="w-4 h-4" /> Export JSON
             </button>
           )}
+
           {!confirmingDeleteAll ? (
             <button
               type="button"
@@ -216,16 +271,19 @@ export function AnswerVaultPreferencesView({
               <span className="text-sm text-red-600">
                 Delete all remembered answers? This cannot be undone.
               </span>
+
               <button
                 type="button"
                 onClick={() => {
                   onDeleteAll();
+
                   setConfirmingDeleteAll(false);
                 }}
                 className="px-3 py-1.5 bg-red-600 text-white rounded-lg text-sm font-semibold hover:bg-red-700 cursor-pointer"
               >
                 Yes, delete all
               </button>
+
               <button
                 type="button"
                 onClick={() => setConfirmingDeleteAll(false)}
@@ -243,10 +301,15 @@ export function AnswerVaultPreferencesView({
 
 export default function AnswerVaultPreferences() {
   const { data } = useAnswerVaultList();
+
   const entries = data?.data;
+
   const createMutation = useCreateAnswer();
+
   const updateMutation = useUpdateAnswer();
+
   const deleteMutation = useDeleteAnswer();
+
   const deleteAllMutation = useDeleteAllAnswers();
 
   function onError(err: unknown, fallback: string) {
@@ -255,16 +318,25 @@ export default function AnswerVaultPreferences() {
 
   function exportEntries() {
     if (!entries) return;
+
     const blob = new Blob([JSON.stringify(entries, null, 2)], {
       type: "application/json",
     });
+
     const url = URL.createObjectURL(blob);
+
     const link = document.createElement("a");
+
     link.href = url;
+
     link.download = "jobtailor-remembered-answers.json";
+
     document.body.appendChild(link);
+
     link.click();
+
     document.body.removeChild(link);
+
     URL.revokeObjectURL(url);
   }
 
@@ -274,14 +346,17 @@ export default function AnswerVaultPreferences() {
       onAdd={(input) =>
         createMutation.mutate(input, {
           onSuccess: () => toast.success("Answer remembered."),
+
           onError: (err) => onError(err, "Could not remember that answer."),
         })
       }
       onUpdate={(id, input) =>
         updateMutation.mutate(
           { id, input },
+
           {
             onSuccess: () => toast.success("Answer updated."),
+
             onError: (err) => onError(err, "Could not update that answer."),
           },
         )
@@ -289,12 +364,14 @@ export default function AnswerVaultPreferences() {
       onDelete={(id) =>
         deleteMutation.mutate(id, {
           onSuccess: () => toast.success("Answer deleted."),
+
           onError: (err) => onError(err, "Could not delete that answer."),
         })
       }
       onDeleteAll={() =>
         deleteAllMutation.mutate(undefined, {
           onSuccess: () => toast.success("All remembered answers deleted."),
+
           onError: (err) => onError(err, "Could not delete all answers."),
         })
       }

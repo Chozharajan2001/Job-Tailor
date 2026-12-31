@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "../services/api";
-import { Download, FileText } from "lucide-react";
+import { Download, FileText, Loader2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { useGoogleExport } from "../hooks/useGoogle";
@@ -381,8 +381,14 @@ export default function ResumeTailorPage() {
                   className="sm:w-auto py-3 px-5 bg-white border-2 border-primary text-primary font-semibold rounded-xl hover:bg-primary/5 transition-colors disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2"
                   title="Export a tailored copy of your DOCX master (design preserved)"
                 >
-                  <FileText className="w-4 h-4" />
-                  Export DOCX
+                  {downloadDocxMutation.isPending ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <FileText className="w-4 h-4" />
+                  )}
+                  {downloadDocxMutation.isPending
+                    ? "Exporting..."
+                    : "Export DOCX"}
                 </button>
                 <button
                   onClick={() =>
@@ -405,7 +411,11 @@ export default function ResumeTailorPage() {
                   className="sm:w-auto py-3 px-5 bg-white border-2 border-primary text-primary font-semibold rounded-xl hover:bg-primary/5 transition-colors disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2"
                   title="Create a new Google Doc from this tailored resume (original Doc never changed)"
                 >
-                  <FileText className="w-4 h-4" />
+                  {exportGoogleMutation.isPending ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <FileText className="w-4 h-4" />
+                  )}
                   {exportGoogleMutation.isPending
                     ? "Exporting..."
                     : "Export to Google Docs"}
