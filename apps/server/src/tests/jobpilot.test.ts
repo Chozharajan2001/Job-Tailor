@@ -495,6 +495,44 @@ describe("jobpilot contacts + finder (#15)", () => {
     expect(inboundMsgs[0].classification).toBe("positive");
   });
 
+  it("poll appends multiple fresh replies in order with classification only on the latest (AUD-53)", async () => {
+    const app = makeApp(userA);
+    const draft = await composeDraft(app);
+    await request(app).post(`/referrals/outreach/${draft.id}/approve`);
+    await request(app).post(`/referrals/outreach/${draft.id}/send`);
+
+    mockedGmail.fetchInbound.mockResolvedValue([
+      {
+        gmailMessageId: "in-batch-1",
+        from: "Priya <priya@acme.com>",
+        subject: "Re: referral",
+        body: "Thanks for getting back to me.",
+      },
+      {
+        gmailMessageId: "in-batch-2",
+        from: "Priya <priya@acme.com>",
+        subject: "Re: referral",
+        body: "Thanks for reaching out! Happy to refer you - no resume needed.",
+      },
+    ]);
+    const polled = await request(app).post(
+      `/referrals/outreach/${draft.id}/poll-replies`,
+    );
+    expect(polled.body.data.status).toBe("replied_positive");
+
+    const thread = await OutreachThread.findOne({ outreachId: draft.id })
+      .lean()
+      .exec();
+    const inboundMsgs =
+      thread?.messages.filter((m) => m.direction === "in") ?? [];
+    expect(inboundMsgs.map((m) => m.gmailMessageId)).toEqual([
+      "in-batch-1",
+      "in-batch-2",
+    ]);
+    expect(inboundMsgs[0].classification).toBeUndefined();
+    expect(inboundMsgs[1].classification).toBe("positive");
+  });
+
   it("tracking beacons count opens/clicks once per hit and stay silent on unknown tokens", async () => {
     const app = makeApp(userA);
     const draft = await composeDraft(app);

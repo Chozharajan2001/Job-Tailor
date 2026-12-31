@@ -8,9 +8,26 @@ export async function listAlerts(req: Request, res: Response): Promise<void> {
   const userId = req.user!.userId;
 
   try {
+    // AUD-38: bounded list window (default 500, cap 1000, optional
+    // limit/skip). The client inbox fetch sends no params and renders
+    // unread alerts newest-first; 500 unread is far above realistic
+    // inbox sizes, so today's results are preserved. Shape unchanged.
+    const rawLimit = Number(
+      (req.query as Record<string, unknown> | undefined)?.limit,
+    );
+    const limit =
+      Number.isInteger(rawLimit) && rawLimit > 0
+        ? Math.min(rawLimit, 1000)
+        : 500;
+    const rawSkip = Number(
+      (req.query as Record<string, unknown> | undefined)?.skip,
+    );
+    const skip = Number.isInteger(rawSkip) && rawSkip > 0 ? rawSkip : 0;
     const alerts = await Alert.find({ userId, isRead: false })
       .populate("canonicalJobId")
       .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
       .lean()
       .exec();
 

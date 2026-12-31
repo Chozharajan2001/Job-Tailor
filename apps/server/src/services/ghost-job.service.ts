@@ -114,21 +114,28 @@ export function scoreGhostSignals(
  * daily stale-cleanup sweep after the link check, never from a request.
  */
 export async function applyGhostScoring(): Promise<{ evaluated: number }> {
-  const jobs = await CanonicalJob.find({ isActive: true }).select(
-    "companyName jobTitle location employmentType postedDate firstSeenAt lastSeenAt descriptionHashChanges userGhostVerdict description",
-  );
-
-  const grouped = await CanonicalJob.aggregate<{
-    _id: { c: string; t: string; l: string };
-    n: number;
-  }>([
-    { $match: { isActive: true } },
-    {
-      $group: {
-        _id: { c: "$companyName", t: "$jobTitle", l: "$location" },
-        n: { $sum: 1 },
+  // AUD-53: the listing scan and the same-role aggregation are
+  // independent reads of the same snapshot predicate, so they run in
+  // parallel. Residual: the find is still all-active-listings in one
+  // query (chunking by limit/skip would be unsafe here because the
+  // bulkWrite below mutates rows between pages, shifting offsets);
+  // the write side is batched instead (select intentionally unchanged).
+  const [jobs, grouped] = await Promise.all([
+    CanonicalJob.find({ isActive: true }).select(
+      "companyName jobTitle location employmentType postedDate firstSeenAt lastSeenAt descriptionHashChanges userGhostVerdict description",
+    ),
+    CanonicalJob.aggregate<{
+      _id: { c: string; t: string; l: string };
+      n: number;
+    }>([
+      { $match: { isActive: true } },
+      {
+        $group: {
+          _id: { c: "$companyName", t: "$jobTitle", l: "$location" },
+          n: { $sum: 1 },
+        },
       },
-    },
+    ]),
   ]);
   const counts = new Map<string, number>();
   for (const row of grouped) {
@@ -136,7 +143,22 @@ export async function applyGhostScoring(): Promise<{ evaluated: number }> {
   }
 
   const now = new Date();
-  let evaluated = 0;
+  // AUD-53: collect the verdict writes and flush them as ONE
+  // bulkWrite instead of an awaited save() per listing. Only the
+  // three ghost fields the per-job save wrote are set; _id filters
+  // make each op target exactly its own listing.
+  const updates: Array<{
+    updateOne: {
+      filter: { _id: (typeof jobs)[number]["_id"] };
+      update: {
+        $set: {
+          ghostRisk: number;
+          ghostReasons: string[];
+          ghostEvaluatedAt: Date;
+        };
+      };
+    };
+  }> = [];
   for (const job of jobs) {
     const verdict = scoreGhostSignals(job, {
       sameRoleCount:
@@ -150,12 +172,22 @@ export async function applyGhostScoring(): Promise<{ evaluated: number }> {
     ) {
       continue; // already scored this cycle with the same answer
     }
-    job.ghostRisk = verdict.risk;
-    job.ghostReasons = verdict.reasons;
-    job.ghostEvaluatedAt = now;
-    await job.save();
-    evaluated++;
+    updates.push({
+      updateOne: {
+        filter: { _id: job._id },
+        update: {
+          $set: {
+            ghostRisk: verdict.risk,
+            ghostReasons: verdict.reasons,
+            ghostEvaluatedAt: now,
+          },
+        },
+      },
+    });
+  }
+  if (updates.length > 0) {
+    await CanonicalJob.bulkWrite(updates);
   }
 
-  return { evaluated };
+  return { evaluated: updates.length };
 }

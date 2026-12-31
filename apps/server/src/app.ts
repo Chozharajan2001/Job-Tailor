@@ -60,6 +60,13 @@ const limiter = rateLimit({
 app.use("/api/", limiter);
 
 // ─── Body Parsing ──────────────────────────────────────────────────
+// AUD-38 (evaluated, kept): the global 10mb limit stays. Full resume
+// content legitimately travels as JSON (PUT /resumes/:id and profile
+// saves from the client editor), so lowering the global cap risks
+// breaking resume saves, and Express body-parsers cannot be narrowed
+// per-route after the global parser has consumed the body without a
+// path-conditional parser split. Per-field Zod caps in the route
+// schemas bound the expensive fields instead.
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 app.use(cookieParser());

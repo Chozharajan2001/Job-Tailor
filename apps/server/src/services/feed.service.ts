@@ -2,6 +2,27 @@ import { CanonicalJob } from "../models/CanonicalJob.model.js";
 import { Profile } from "../models/Profile.model.js";
 import { Watch } from "../models/Watch.model.js";
 import { Job } from "../models/Job.model.js";
+import { escapeRegex } from "../utils/skill-matcher.js";
+
+/**
+ * Upper bound on documents pulled into memory for feed scoring
+ * (AUD-24). Mirrors SearchService SCORING_CANDIDATE_CAP: candidates are
+ * taken newest-first (lastSeenAt desc) so scoring stays O(cap) instead
+ * of O(collection) while fresh jobs (the useful ones) are always
+ * included. For corpora at or below the cap, scoring, response shape
+ * and in-memory pagination of the RESULT are unchanged.
+ */
+const FEED_CANDIDATE_CAP = 500;
+/**
+ * Fields the feed response actually carries to consumers (client feed
+ * list/detail/import payload and the email digest): every scoring
+ * input plus those display fields. Heavy/unused stored fields
+ * (rawHtmlSnapshot, verification bookkeeping, hashes) stay in Mongo.
+ */
+const FEED_JOB_SELECT =
+  "jobTitle companyName description location workType employmentType salaryRange " +
+  "sourceName sourceUrl applyUrl postedDate structuredJD firstSeenAt lastSeenAt createdAt " +
+  "ghostRisk ghostReasons userGhostVerdict sourceId";
 
 export class FeedService {
   /**
@@ -11,9 +32,12 @@ export class FeedService {
   static async getPersonalizedFeed(userId: string, page = 1, limit = 20) {
     // 1. Fetch user's profile, active watches, and tracker jobs
     const [profile, watches, userJobs] = await Promise.all([
-      Profile.findOne({ userId }).lean().exec(),
-      Watch.find({ userId, isEnabled: true }).lean().exec(),
-      Job.find({ userId }).lean().exec(),
+      Profile.findOne({ userId }).select("skills").lean().exec(),
+      Watch.find({ userId, isEnabled: true })
+        .select("type value")
+        .lean()
+        .exec(),
+      Job.find({ userId }).select("jobLink jobTitle companyName").lean().exec(),
     ]);
 
     const userSkills = profile?.skills
@@ -27,6 +51,17 @@ export class FeedService {
     const titleWatches = watches
       .filter((w) => w.type === "title")
       .map((w) => w.value.toLowerCase().trim());
+
+    // Precompile skill/watch regexes ONCE per request (AUD-24): the job
+    // loop below reuses these instead of recompiling per job. No /g flag,
+    // so RegExp.test() carries no lastIndex state between jobs.
+    const skillMatchers = userSkills.map((skill) => ({
+      skill,
+      regex: new RegExp(`\\b${escapeRegex(skill)}\\b`, "i"),
+    }));
+    const titleWatchRegexes = titleWatches.map(
+      (title) => new RegExp(`\\b${escapeRegex(title)}\\b`, "i"),
+    );
 
     // 2. Map imported jobs to exclude
     const importedUrls = new Set<string>();
@@ -43,12 +78,19 @@ export class FeedService {
       }
     }
 
-    // 3. Fetch active canonical jobs
+    // 3. Fetch a bounded, newest-first candidate set (AUD-24, mirroring
+    // SearchService): DB-side sort + limit + field select, and populate
+    // only the source field scoring reads (trustScore). Response
+    // consumers use the canonical job's own `sourceName`, never other
+    // SourceRegistry fields on the populated `sourceId`.
     const activeJobs = await CanonicalJob.find({
       isActive: true,
       verificationState: { $nin: ["failed", "suspicious"] },
     })
-      .populate("sourceId")
+      .select(FEED_JOB_SELECT)
+      .populate({ path: "sourceId", select: "trustScore" })
+      .sort({ lastSeenAt: -1 })
+      .limit(FEED_CANDIDATE_CAP)
       .lean()
       .exec();
 
@@ -91,9 +133,7 @@ export class FeedService {
           }
         }
         // Title Watches (regex matching using word boundary)
-        for (const title of titleWatches) {
-          const escaped = title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-          const regex = new RegExp(`\\b${escaped}\\b`, "i");
+        for (const regex of titleWatchRegexes) {
           if (regex.test(titleLower)) {
             score += 150;
             watchMatched = true;
@@ -102,11 +142,8 @@ export class FeedService {
 
         // B. Profile Skills Boost (consistent with SearchService ranking)
         let skillsMatchedCount = 0;
-        if (userSkills.length > 0) {
-          for (const skill of userSkills) {
-            const escapedSkill = skill.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-            const skillRegex = new RegExp(`\\b${escapedSkill}\\b`, "i");
-
+        if (skillMatchers.length > 0) {
+          for (const { skill, regex: skillRegex } of skillMatchers) {
             const inTitle = skillRegex.test(titleLower);
             const inDesc = skillRegex.test(descLower);
             const inRequiredSkills = job.structuredJD?.requiredSkills?.some(

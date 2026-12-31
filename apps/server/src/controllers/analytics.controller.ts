@@ -194,8 +194,24 @@ export async function getResumePerformance(
   res: Response,
 ): Promise<void> {
   const userId = req.user!.userId;
+  // AUD-38: bounded list window (default 500, cap 1000, optional
+  // limit/skip). Response shape unchanged; newest first replaces the
+  // previously unspecified order and matches the {userId, createdAt}
+  // index (and the overview endpoint's recent-resumes ordering).
+  const rawLimit = Number(
+    (req.query as Record<string, unknown> | undefined)?.limit,
+  );
+  const limit =
+    Number.isInteger(rawLimit) && rawLimit > 0 ? Math.min(rawLimit, 1000) : 500;
+  const rawSkip = Number(
+    (req.query as Record<string, unknown> | undefined)?.skip,
+  );
+  const skip = Number.isInteger(rawSkip) && rawSkip > 0 ? rawSkip : 0;
   const resumes = await Resume.find({ userId })
     .populate("jobId", "companyName jobTitle status")
+    .sort({ createdAt: -1 })
+    .skip(skip)
+    .limit(limit)
     .lean()
     .exec();
 
@@ -248,23 +264,29 @@ export async function getSkillGapReport(
 ): Promise<void> {
   const userId = req.user!.userId;
 
-  // Get all user's jobs that have been parsed
-  const jobsWithParsedJD = await Job.find({
-    userId,
-    parsedJD: { $ne: null },
-  })
-    .select("parsedJD companyName jobTitle")
-    .lean<IJob[]>()
-    .exec();
-
-  // Get all generated resumes with ATS scores
-  const resumesWithScores = await Resume.find({
-    userId,
-    "atsScore.overallScore": { $gt: 0 },
-  })
-    .select("atsScore versionLabel jobId")
-    .lean<IResume[]>()
-    .exec();
+  // AUD-53: the two reads are independent - fetch them in parallel
+  // instead of jobs-then-resumes sequentially.
+  const [jobsWithParsedJD, resumesWithScores] = await Promise.all([
+    Job.find({
+      userId,
+      parsedJD: { $ne: null },
+    })
+      .select("parsedJD companyName jobTitle")
+      .lean<IJob[]>()
+      .exec(),
+    Resume.find({
+      userId,
+      "atsScore.overallScore": { $gt: 0 },
+    })
+      .select("atsScore versionLabel jobId")
+      .lean<IResume[]>()
+      .exec(),
+  ]);
+  // AUD-53: keyed lookup replaces the O(jobs) .find() inside the
+  // per-skill loop below (was O(resumes x skills x jobs)).
+  const parsedJobById = new Map(
+    jobsWithParsedJD.map((j) => [j._id.toString(), j] as const),
+  );
 
   // Aggregate required skills from all JDs
   const allRequiredSkills: Record<
@@ -300,9 +322,7 @@ export async function getSkillGapReport(
       aggregateMissing[ms.skill].frequency++;
       aggregateMissing[ms.skill].suggestions.add(ms.suggestion);
       if (ms.required && resume.jobId) {
-        const job = jobsWithParsedJD.find(
-          (j) => j._id.toString() === resume.jobId!.toString(),
-        );
+        const job = parsedJobById.get(resume.jobId!.toString());
         if (job) aggregateMissing[ms.skill].requiredBy.push(job.companyName);
       }
     });

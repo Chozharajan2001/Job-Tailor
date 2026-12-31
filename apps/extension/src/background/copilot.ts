@@ -1,4 +1,4 @@
-﻿import type { ApplicationDraft } from "../types.js";
+import type { ApplicationDraft } from "../types.js";
 import { isValidApiBase, normalizeApiBase } from "../utils/api-base.js";
 import { createMutex } from "../utils/mutex.js";
 import {
@@ -6,6 +6,7 @@ import {
   nextQueuedItem,
   transition,
   type QueueItem,
+  type QueueItemStatus,
 } from "../utils/copilot-queue.js";
 
 /**
@@ -163,6 +164,47 @@ async function saveQueue(items: QueueItem[]): Promise<void> {
   await chrome.storage.local.set({ [QUEUE_KEY]: items });
 }
 
+/** AUD-17: visible failure for items stranded mid-flight when the
+ * MV3 worker restarts (in-memory queueRunning is lost, persisted
+ * items in opening/filling/attaching/advancing would otherwise be
+ * stuck forever: nextQueuedItem only picks "queued"). Reconciliation
+ * marks them failed instead of silently auto-requeueing, so there
+ * are no surprise retry loops; the user re-queues explicitly. */
+export const QUEUE_ITEM_INTERRUPTED_ERROR =
+  "Interrupted (extension restarted) \u2014 re-queue to retry";
+
+const INTERRUPTED_STATUSES: readonly QueueItemStatus[] = [
+  "opening",
+  "filling",
+  "attaching",
+  "advancing",
+];
+
+/**
+ * Runs inside the queue mutex (AUD-32): one load-modify-save
+ * transaction, so a concurrent QUEUE_ADD / QUEUE_CANCEL cannot be
+ * lost-updated against reconciliation. Only call at a fresh
+ * runQueue start, never while this worker is already processing
+ * an item (that item legitimately sits in a working status).
+ */
+export async function reconcileInterruptedQueueItems(): Promise<QueueItem[]> {
+  return withQueueLock(async () => {
+    const items = await loadQueue();
+    let changed = false;
+    const reconciled = items.map((item) => {
+      if (INTERRUPTED_STATUSES.includes(item.status)) {
+        changed = true;
+        return transition(item, "failed", {
+          error: QUEUE_ITEM_INTERRUPTED_ERROR,
+        });
+      }
+      return item;
+    });
+    if (changed) await saveQueue(reconciled);
+    return reconciled;
+  });
+}
+
 let queueRunning = false;
 let queueCancelRequested = false;
 let cachedProfile: unknown = null;
@@ -171,23 +213,73 @@ function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-function waitForTabComplete(tabId: number, timeoutMs = 30_000): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => {
+/**
+ * AUD-17: poll-first tab-load wait. The tab is created BEFORE this
+ * is called, so a fast load can complete before the onUpdated
+ * listener is ever attached and a listener-only wait would hang
+ * until the 30s timeout (false failure). Poll chrome.tabs.get
+ * first / right after attaching the listener (which stays as the
+ * fallback for the normal loading case); a tabs.get throw means
+ * the tab was closed mid-load and rejects with a clear error.
+ */
+export async function waitForTabComplete(
+  tabId: number,
+  timeoutMs = 30_000,
+): Promise<void> {
+  const closedError = (err: unknown): Error =>
+    new Error(
+      "Posting tab was closed before it finished loading: " +
+        (err instanceof Error ? err.message : String(err)),
+    );
+  const pollComplete = async (): Promise<boolean> => {
+    const tab = await chrome.tabs.get(tabId);
+    return tab.status === "complete";
+  };
+  if (typeof chrome.tabs.get === "function") {
+    try {
+      if (await pollComplete()) return;
+    } catch (err) {
+      throw closedError(err);
+    }
+  }
+  return new Promise<void>((resolve, reject) => {
+    let settled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const finish = (): void => {
+      settled = true;
+      if (timer !== undefined) clearTimeout(timer);
       chrome.tabs.onUpdated.removeListener(listener);
-      reject(new Error("Timed out waiting for the posting page to load."));
-    }, timeoutMs);
+    };
     const listener = (
       updatedTabId: number,
       info: { status?: string },
     ): void => {
-      if (updatedTabId === tabId && info.status === "complete") {
-        clearTimeout(timer);
-        chrome.tabs.onUpdated.removeListener(listener);
+      if (updatedTabId === tabId && info.status === "complete" && !settled) {
+        finish();
         resolve();
       }
     };
+    timer = setTimeout(() => {
+      if (settled) return;
+      finish();
+      reject(new Error("Timed out waiting for the posting page to load."));
+    }, timeoutMs);
     chrome.tabs.onUpdated.addListener(listener);
+    if (typeof chrome.tabs.get === "function") {
+      void (async (): Promise<void> => {
+        try {
+          if ((await pollComplete()) && !settled) {
+            finish();
+            resolve();
+          }
+        } catch (err) {
+          if (!settled) {
+            finish();
+            reject(closedError(err));
+          }
+        }
+      })();
+    }
   });
 }
 
@@ -217,6 +309,66 @@ async function updateQueueItem(
     await saveQueue(items);
     return items[index];
   });
+}
+
+/**
+ * AUD-17: advance loop with refill per step. Before each
+ * COPILOT_NEXT, re-send COPILOT_FILL with the cached profile: the
+ * content handler fills only empty fields by default, so fields
+ * appearing on later steps get populated without overwriting
+ * earlier entries. The FILL response shape
+ * ({ ok, filled, skipped, openQuestions, unfilledLearnable })
+ * carries no hasSubmit flag, so the Batch A (AUD-01) break stays
+ * driven by the NEXT response: after advancing, a submit control
+ * on the new step (hasSubmit / stoppedBeforeSubmit) means stop
+ * for the human. Returns true when cancellation was requested
+ * (the caller then returns without marking the item stopped).
+ */
+export interface AdvanceWithRefillDeps {
+  sendToTabFn?: (
+    tabId: number,
+    message: Record<string, unknown>,
+  ) => Promise<Record<string, unknown>>;
+  isCancelled?: () => Promise<boolean>;
+  assertEnabled?: () => Promise<void>;
+  auditFn?: (
+    event: string,
+    extra?: { jobId?: string; details?: Record<string, unknown> },
+  ) => Promise<void>;
+  delayFn?: (ms: number) => Promise<void>;
+  maxSteps?: number;
+}
+
+export async function advanceWithRefill(
+  tabId: number,
+  jobId: string | undefined,
+  profile: unknown,
+  deps: AdvanceWithRefillDeps = {},
+): Promise<boolean> {
+  const send = deps.sendToTabFn ?? sendToTab;
+  const isCancelled = deps.isCancelled ?? (async (): Promise<boolean> => false);
+  const assertEnabled = deps.assertEnabled ?? assertCopilotEnabled;
+  const doAudit = deps.auditFn ?? audit;
+  const wait = deps.delayFn ?? delay;
+  const maxSteps = deps.maxSteps ?? 6;
+  for (let step = 0; step < maxSteps; step += 1) {
+    if (await isCancelled()) return true;
+    await assertEnabled();
+    const fill = await send(tabId, { type: "COPILOT_FILL", profile });
+    if (!fill.ok) throw new Error(String(fill.error ?? "Fill failed."));
+    const next = await send(tabId, { type: "COPILOT_NEXT" });
+    if (next.advanced) {
+      await doAudit("next_click", { jobId, details: { step: step + 1 } });
+      // AUD-01: a submit control visible on the new step means this
+      // is the final/review step - stop here for the human, do not
+      // keep clicking Next into it.
+      if (next.hasSubmit || next.stoppedBeforeSubmit) break;
+      await wait(1400);
+      continue;
+    }
+    break;
+  }
+  return false;
 }
 
 async function processQueueItem(
@@ -288,6 +440,11 @@ async function processQueueItem(
   await audit("fill_completed", { jobId });
 
   await assertCopilotEnabled();
+  // AUD-17: attach stays single-shot here, after the first fill and
+  // before the advance loop. File inputs usually live on the first
+  // step, and re-attaching per step could re-attach the same file
+  // for no benefit; the per-step refill in advanceWithRefill is
+  // text fields only.
   await updateQueueItem(id, (cur) => transition(cur, "attaching"));
   if (jobId) {
     const pdf = await apiJson("POST", "/extension/tailored-resume", { jobId });
@@ -310,21 +467,10 @@ async function processQueueItem(
   }
 
   await updateQueueItem(id, (cur) => transition(cur, "advancing"));
-  for (let step = 0; step < 6; step += 1) {
-    if (await checkCancelled()) return;
-    await assertCopilotEnabled();
-    const next = await sendToTab(tabId, { type: "COPILOT_NEXT" });
-    if (next.advanced) {
-      await audit("next_click", { jobId, details: { step: step + 1 } });
-      // AUD-01: a submit control visible on the new step means this is
-      // the final/review step — stop here for the human, do not keep
-      // clicking Next into it.
-      if (next.hasSubmit || next.stoppedBeforeSubmit) break;
-      await delay(1400);
-      continue;
-    }
-    break;
-  }
+  const cancelled = await advanceWithRefill(tabId, jobId, cachedProfile, {
+    isCancelled: checkCancelled,
+  });
+  if (cancelled) return;
 
   await updateQueueItem(id, (cur) => transition(cur, "stopped"));
   await audit("stopped_before_submit", { jobId });
@@ -336,6 +482,11 @@ async function runQueue(postDraft: PostDraftFn): Promise<void> {
   queueRunning = true;
   queueCancelRequested = false;
   try {
+    // AUD-17: a fresh start means any persisted item still in a
+    // working status was stranded by a previous worker lifetime;
+    // fail it visibly (inside the queue mutex) instead of leaving
+    // it stuck where nextQueuedItem would never pick it again.
+    await reconcileInterruptedQueueItems();
     for (;;) {
       const items = await loadQueue();
       const next = nextQueuedItem(items);

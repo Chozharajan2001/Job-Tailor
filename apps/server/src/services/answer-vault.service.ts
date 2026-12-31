@@ -262,9 +262,35 @@ export interface LeanAnswerEntry {
   updatedAt: Date;
 }
 
-export async function listAnswers(userId: string): Promise<LeanAnswerEntry[]> {
+export interface ListAnswersOptions {
+  limit?: number;
+  skip?: number;
+}
+
+// AUD-38: bounded list window (default 500, hard cap 1000). The
+// settings UI lists the whole vault, but a personal vault beyond a
+// few hundred entries is unrealistic, so the bounded default
+// preserves today's results while capping response size for
+// pathological histories. Callers may page with limit/skip.
+const ANSWERS_DEFAULT_LIMIT = 500;
+const ANSWERS_MAX_LIMIT = 1000;
+
+export async function listAnswers(
+  userId: string,
+  options: ListAnswersOptions = {},
+): Promise<LeanAnswerEntry[]> {
+  const limit =
+    Number.isInteger(options.limit) && (options.limit as number) > 0
+      ? Math.min(options.limit as number, ANSWERS_MAX_LIMIT)
+      : ANSWERS_DEFAULT_LIMIT;
+  const skip =
+    Number.isInteger(options.skip) && (options.skip as number) > 0
+      ? (options.skip as number)
+      : 0;
   const entries = await AnswerVault.find({ userId })
     .sort({ updatedAt: -1 })
+    .skip(skip)
+    .limit(limit)
     .lean()
     .exec();
   return entries as unknown as LeanAnswerEntry[];

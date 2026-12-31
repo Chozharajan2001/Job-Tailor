@@ -4,6 +4,8 @@ import {
 } from "../models/SourceRegistry.model.js";
 import { CanonicalJob } from "../models/CanonicalJob.model.js";
 import { IngestionService } from "./ingestion.service.js";
+import { DeduplicationService } from "./deduplication.service.js";
+import type { CanonicalJobInput } from "./source-connectors/types.js";
 import { CleanupService } from "./cleanup.service.js";
 import { getConnector } from "./source-connectors/index.js";
 import { runWithConcurrency } from "./source-poller.util.js";
@@ -57,12 +59,76 @@ export async function pollSource(sourceId: string): Promise<PollResult> {
     let duplicates = 0;
     let failed = 0;
 
+    // AUD-25b: resolve created/duplicate counting for the whole poll with
+    // ONE batched query instead of a CanonicalJob.findOne per posting
+    // (ingestJob still re-dedupes authoritatively inside the pipeline).
+    // Keys are built exactly as ingestion builds them: ingestion trims
+    // companyName/jobTitle and falls back to location "remote" when the
+    // trimmed location is empty, then generateDedupeKey lowercases and
+    // strips non-alphanumerics -- the trim/fallback below mirrors that,
+    // and generateDedupeKey itself is the shared implementation.
+    interface PreparedPosting {
+      raw: (typeof raws)[number];
+      input: CanonicalJobInput;
+      dedupeKey: string | null;
+    }
+    const prepared: PreparedPosting[] = [];
     for (const raw of raws) {
       try {
         const input = connector.toCanonicalJob(raw, src.name);
-        const existing = await CanonicalJob.findOne({
-          applyUrl: input.sourceUrl,
-        });
+        const dedupeKey =
+          typeof input.companyName === "string" &&
+          typeof input.title === "string"
+            ? DeduplicationService.generateDedupeKey(
+                input.companyName.trim(),
+                input.title.trim(),
+                input.location?.trim() || "remote",
+              )
+            : null;
+        prepared.push({ raw, input, dedupeKey });
+      } catch (err) {
+        failed++;
+        logger.warn(
+          { sourceId, url: raw.url, err },
+          "connector posting rejected by ingestion; it was dropped",
+        );
+      }
+    }
+
+    const knownKeys = new Set<string>();
+    const knownUrls = new Set<string>();
+    if (prepared.length > 0) {
+      const keys = prepared
+        .map((posting) => posting.dedupeKey)
+        .filter((key): key is string => key !== null);
+      const urls = prepared
+        .map((posting) => posting.input.sourceUrl)
+        .filter((url): url is string => typeof url === "string" && url !== "");
+      if (keys.length > 0 || urls.length > 0) {
+        const existingJobs = await CanonicalJob.find({
+          $or: [
+            { dedupeKey: { $in: keys } },
+            { applyUrl: { $in: urls } },
+            { sourceUrl: { $in: urls } },
+          ],
+        })
+          .select("dedupeKey applyUrl sourceUrl")
+          .lean()
+          .exec();
+        for (const existing of existingJobs) {
+          if (existing.dedupeKey) knownKeys.add(existing.dedupeKey);
+          if (existing.applyUrl) knownUrls.add(existing.applyUrl);
+          if (existing.sourceUrl) knownUrls.add(existing.sourceUrl);
+        }
+      }
+    }
+
+    for (const { raw, input, dedupeKey } of prepared) {
+      try {
+        const url = input.sourceUrl;
+        const isDuplicate =
+          (dedupeKey !== null && knownKeys.has(dedupeKey)) ||
+          (typeof url === "string" && knownUrls.has(url));
         await IngestionService.ingestJob({
           sourceType: "api_connector",
           sourceName: src.name,
@@ -77,7 +143,14 @@ export async function pollSource(sourceId: string): Promise<PollResult> {
           postedDate: input.publishedAt,
           salaryRange: input.salaryRange,
         });
-        if (existing) duplicates++;
+        // Record successful ingests so a repeated posting later in the
+        // SAME poll counts as a duplicate (the old per-job findOne saw
+        // the row the earlier iteration had just created). Failed
+        // ingests are not recorded, so a later copy is retried/counted
+        // exactly as before.
+        if (dedupeKey !== null) knownKeys.add(dedupeKey);
+        if (typeof url === "string" && url !== "") knownUrls.add(url);
+        if (isDuplicate) duplicates++;
         else created++;
       } catch (err) {
         failed++;

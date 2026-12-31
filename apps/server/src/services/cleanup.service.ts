@@ -1,3 +1,4 @@
+import type { Types } from "mongoose";
 import { CanonicalJob } from "../models/CanonicalJob.model.js";
 import { SourceRegistry } from "../models/SourceRegistry.model.js";
 import { safeFetchText } from "../utils/url-guard.js";
@@ -91,6 +92,31 @@ export class CleanupService {
       ],
     }).exec();
 
+    // AUD-53: trust adjustments are accumulated per source during the
+    // (necessarily sequential, rate-courteous) link-check loop and
+    // applied ONCE per source at the end, instead of a findById+save
+    // per job re-fetching the same source repeatedly. We record the
+    // ordered signed amounts (not a net delta): replaying them in
+    // order through the same clamp+round-to-4dp each step replicates
+    // decaySourceTrust/boostSourceTrust exactly, whereas netting
+    // first would change the result when intermediate steps saturate
+    // at 0 or 1 (e.g. 0.99 +0.01 +0.01 -0.05 sequential = 0.95, but
+    // net -0.03 applied once = 0.96).
+    const trustDeltasBySource = new Map<
+      string,
+      { sourceId: Types.ObjectId; deltas: number[] }
+    >();
+    const recordTrustDelta = (
+      sourceId: Types.ObjectId | undefined,
+      delta: number,
+    ): void => {
+      if (!sourceId) return; // decay/boost helpers no-op on falsy ids
+      const key = String(sourceId);
+      const entry = trustDeltasBySource.get(key) ?? { sourceId, deltas: [] };
+      entry.deltas.push(delta);
+      trustDeltasBySource.set(key, entry);
+    };
+
     if (activeJobsToCheck.length > 0) {
       for (const job of activeJobsToCheck) {
         const urlStr = job.applyUrl || job.sourceUrl;
@@ -154,8 +180,8 @@ export class CleanupService {
             await job.save();
             deactivatedCount++;
 
-            // Decay trust score by 0.05
-            await this.decaySourceTrust(job.sourceId, 0.05);
+            // Decay trust score by 0.05 (applied once per source below)
+            recordTrustDelta(job.sourceId, -0.05);
           } else {
             // Link is verified successfully
             job.verificationState = "verified";
@@ -164,8 +190,8 @@ export class CleanupService {
             job.verificationError = undefined;
             await job.save();
 
-            // Boost trust score by 0.01 (trust recovery)
-            await this.boostSourceTrust(job.sourceId, 0.01);
+            // Boost trust score by 0.01 (trust recovery; applied below)
+            recordTrustDelta(job.sourceId, 0.01);
           }
         } catch (err: any) {
           console.warn(
@@ -185,11 +211,42 @@ export class CleanupService {
             await job.save();
 
             // Decay trust score by 0.02 due to persistent network errors
-            await this.decaySourceTrust(job.sourceId, 0.02);
+            // (applied once per source below)
+            recordTrustDelta(job.sourceId, -0.02);
           } else {
             await job.save();
           }
         }
+      }
+    }
+
+    // AUD-53: apply the accumulated trust deltas once per source.
+    // Replay each source's deltas in encounter order, clamping and
+    // rounding to 4dp after every step exactly as
+    // decaySourceTrust/boostSourceTrust did per call, then save once.
+    // Per-source failures are logged and swallowed, matching the
+    // helpers' contract (a trust hiccup never fails the sweep).
+    for (const { sourceId, deltas } of trustDeltasBySource.values()) {
+      try {
+        const source = await SourceRegistry.findById(sourceId);
+        if (!source) continue;
+        let score = source.trustScore;
+        for (const delta of deltas) {
+          score =
+            delta < 0
+              ? parseFloat(Math.max(0, score + delta).toFixed(4))
+              : parseFloat(Math.min(1.0, score + delta).toFixed(4));
+        }
+        source.trustScore = score;
+        await source.save();
+        console.log(
+          `TrustUpdate: Source "${source.name}" trust score after ${deltas.length} link-check adjustment(s) is ${source.trustScore}`,
+        );
+      } catch (err) {
+        console.error(
+          `TrustUpdate: Failed to apply trust adjustments for source ${String(sourceId)}:`,
+          err,
+        );
       }
     }
 
