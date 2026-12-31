@@ -1,5 +1,5 @@
 ﻿import { detectCapturePlatform, detectPlatform } from "../platform-registry.js";
-import type { PlatformConfig } from "../types.js";
+import type { ApplicationDraft, PlatformConfig } from "../types.js";
 import {
   advanceStep,
   attachPdfToFileInput,
@@ -68,33 +68,95 @@ function resolveField(
 let lastFilled: FilledRecord[] = [];
 let lastUnfilled: Array<{ index: number; label: string; kind: string }> = [];
 
+/**
+ * AUD-42 (audit 2026-12-31): total sendMessage attempts for one
+ * detected application before giving up. Retries happen on the
+ * check() path (later mutations, SPA navigation, or the single
+ * scheduled retry below for static confirmation pages).
+ */
+const MAX_DETECTED_DISPATCH_ATTEMPTS = 3;
+
 async function init(config: PlatformConfig): Promise<void> {
   if (!(await isPlatformEnabled(config.id))) return;
 
+  // AUD-42: `sent` is set - and the observer disconnected - only
+  // after chrome.runtime.sendMessage settles successfully. A failed
+  // dispatch keeps the (once-extracted) draft pending for a bounded
+  // retry instead of silently losing it, and logs the failure.
+  // `sending` guards against concurrent duplicate dispatches while
+  // a mutation burst re-enters check().
   let sent = false;
-
-  function check(): void {
-    if (sent) return;
-    const ctx = { url: location.href, document };
-    if (!config.detector.isApplicationSubmitted(ctx)) return;
-    try {
-      const draft = config.extractor.extract(ctx);
-      sent = true;
-      observer.disconnect();
-      chrome.runtime.sendMessage({ type: "DETECTED", draft }).catch(() => {
-        /* extension reloaded — user refreshes the page */
-      });
-    } catch (err) {
-      console.warn("JobTailor extract failed:", err);
-    }
-  }
+  let sending = false;
+  let attempts = 0;
+  let pendingDraft: ApplicationDraft | null = null;
+  let retryTimer: ReturnType<typeof setTimeout> | null = null;
 
   const observer = new MutationObserver(() => check());
+
+  function markSent(): void {
+    sent = true;
+    if (retryTimer !== null) {
+      clearTimeout(retryTimer);
+      retryTimer = null;
+    }
+    observer.disconnect();
+  }
+
+  function check(): void {
+    if (sent || sending || attempts >= MAX_DETECTED_DISPATCH_ATTEMPTS) {
+      return;
+    }
+    const ctx = { url: location.href, document };
+    if (!config.detector.isApplicationSubmitted(ctx)) return;
+    sending = true;
+    void (async (): Promise<void> => {
+      try {
+        attempts += 1;
+        pendingDraft ??= config.extractor.extract(ctx);
+        await chrome.runtime.sendMessage({
+          type: "DETECTED",
+          draft: pendingDraft,
+        });
+        // Successful dispatch: only now mark sent and stop watching.
+        markSent();
+      } catch (err) {
+        // The background worker handles DETECTED fire-and-forget and
+        // never calls sendResponse, so Chrome may reject with
+        // "The message port closed before a response was received"
+        // even though the draft was delivered. That is a successful
+        // dispatch, not a failure - retrying it would re-post the
+        // same draft on Always-add platforms.
+        if (err instanceof Error && /message port closed/i.test(err.message)) {
+          markSent();
+          return;
+        }
+        console.warn(
+          `JobTailor detected-application dispatch failed (attempt ${attempts}/${MAX_DETECTED_DISPATCH_ATTEMPTS}):`,
+          err,
+        );
+        if (attempts >= MAX_DETECTED_DISPATCH_ATTEMPTS) {
+          console.warn(
+            "JobTailor giving up on this detected application; refresh the page to retry.",
+          );
+        } else if (retryTimer === null) {
+          // A static confirmation page may produce no further
+          // mutations for check() to retry on.
+          retryTimer = setTimeout(() => {
+            retryTimer = null;
+            check();
+          }, 250 * attempts);
+        }
+      } finally {
+        sending = false;
+      }
+    })();
+  }
+
   observer.observe(document.documentElement, {
     childList: true,
     subtree: true,
   });
-  // Workday and Ashby are SPAs — submit is a client-side navigation.
+  // Workday and Ashby are SPAs - submit is a client-side navigation.
   window.addEventListener("popstate", check);
   window.addEventListener("hashchange", check);
   check(); // already on a thank-you page (e.g. mid-page reload)

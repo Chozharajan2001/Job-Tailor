@@ -9,11 +9,16 @@ export interface DashboardOverviewLike {
  * no progress yet: no applications, an all-zero pipeline funnel, and no
  * ATS score recorded. Established users (any progress) never see the
  * 3-step card.
+ *
+ * Missing data (undefined/null) is unknown, not empty: it means the
+ * overview has not loaded or failed to load, and callers must handle
+ * that state (loading/error) separately - never render it as a
+ * brand-new account (AUD-20).
  */
 export function isDashboardEmpty(
   d: DashboardOverviewLike | undefined | null,
 ): boolean {
-  if (!d) return true;
+  if (!d) return false;
   const funnelTotal = Object.values(d.pipelineFunnel ?? {}).reduce(
     (sum, count) => sum + (Number(count) || 0),
     0,

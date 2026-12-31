@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "../services/api";
 import { queryKeys } from "../lib/queryKeys";
@@ -39,39 +39,43 @@ export default function CreateApplicationModal({
   );
   const [status, setStatus] = useState("applied");
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState(false);
 
-  // Fetch jobs and resumes on mount
-  useEffect(() => {
-    async function fetchData() {
-      try {
-        const [jobsRes, resumesRes] = await Promise.all([
-          api.get<{ jobs: IJob[] }>("/jobs?limit=100"),
-          api.get<{ resumes: IResume[] }>("/resumes"),
-        ]);
-        setJobs(jobsRes.data.jobs || []);
-        setResumes(resumesRes.data.resumes || []);
+  // Fetch jobs and resumes on mount. A failure is an error state, never
+  // the "No jobs found" empty state (AUD-20).
+  const fetchData = useCallback(async () => {
+    setLoading(true);
+    setFetchError(false);
+    try {
+      const [jobsRes, resumesRes] = await Promise.all([
+        api.get<{ jobs: IJob[] }>("/jobs?limit=100"),
+        api.get<{ resumes: IResume[] }>("/resumes"),
+      ]);
+      setJobs(jobsRes.data.jobs || []);
+      setResumes(resumesRes.data.resumes || []);
 
-        // Try pre-populating with latest reusable resume if none is preselected
-        if (!preselectedResumeId) {
-          try {
-            const reuseRes = await api.get<{ resume: IResume }>(
-              "/resumes/reuse",
-            );
-            if (reuseRes.success && reuseRes.data?.resume) {
-              setSelectedResumeId(reuseRes.data.resume._id);
-            }
-          } catch (err) {
-            // No recent resume found, ignore 404
+      // Try pre-populating with latest reusable resume if none is preselected
+      if (!preselectedResumeId) {
+        try {
+          const reuseRes = await api.get<{ resume: IResume }>("/resumes/reuse");
+          if (reuseRes.success && reuseRes.data?.resume) {
+            setSelectedResumeId(reuseRes.data.resume._id);
           }
+        } catch (err) {
+          // No recent resume found, ignore 404
         }
-      } catch (error) {
-        console.error("Failed to fetch data:", error);
-      } finally {
-        setLoading(false);
       }
+    } catch (error) {
+      console.error("Failed to fetch data:", error);
+      setFetchError(true);
+    } finally {
+      setLoading(false);
     }
-    fetchData();
   }, [preselectedResumeId]);
+
+  useEffect(() => {
+    void fetchData();
+  }, [fetchData]);
 
   // ─── Create Application Mutation ────────────────────────────
   const createAppMutation = useMutation({
@@ -139,6 +143,33 @@ export default function CreateApplicationModal({
       {loading ? (
         <div className="p-8 flex justify-center">
           <div className="animate-spin w-8 h-8 border-3 border-primary border-t-transparent rounded-full" />
+        </div>
+      ) : fetchError ? (
+        <div className="p-6 space-y-4" role="alert">
+          <div className="p-4 bg-red-50 border border-red-200 rounded-lg text-sm">
+            <p className="text-red-800 font-medium">
+              Couldn't load your jobs and resumes
+            </p>
+            <p className="text-red-700 mt-1">
+              Something went wrong while loading them. Please try again.
+            </p>
+          </div>
+          <div className="flex justify-end gap-3 pt-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2 text-sm text-muted-foreground hover:text-foreground cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={() => void fetchData()}
+              className="px-6 py-2.5 bg-green-600 text-white text-sm rounded-lg hover:bg-green-700 cursor-pointer"
+            >
+              Retry
+            </button>
+          </div>
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="p-6 space-y-4">

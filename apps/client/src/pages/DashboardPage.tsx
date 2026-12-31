@@ -16,7 +16,12 @@ import GamificationPanel from "../components/gamification/GamificationPanel";
 
 export default function DashboardPage() {
   const navigate = useNavigate();
-  const { data: dashboard, isLoading } = useAnalyticsOverview();
+  const {
+    data: dashboard,
+    isLoading,
+    isError,
+    refetch,
+  } = useAnalyticsOverview();
 
   const d = dashboard?.data;
 
@@ -24,6 +29,33 @@ export default function DashboardPage() {
     return (
       <div className="p-8">
         <PageSkeleton />
+      </div>
+    );
+  }
+
+  if (isError && dashboard === undefined) {
+    return (
+      <div className="p-8 max-w-7xl mx-auto">
+        <div
+          className="bg-white rounded-xl border p-8 shadow-sm text-center"
+          role="alert"
+        >
+          <AlertCircle className="w-8 h-8 mx-auto mb-3 text-red-500" />
+          <h2 className="text-xl font-semibold mb-2">
+            Couldn't load dashboard
+          </h2>
+          <p className="text-muted-foreground">
+            Something went wrong while loading your overview. Please try again -
+            your applications have not been changed.
+          </p>
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            className="mt-4 px-4 py-2 bg-primary text-white text-sm rounded-lg hover:bg-primary/90 cursor-pointer"
+          >
+            Retry
+          </button>
+        </div>
       </div>
     );
   }

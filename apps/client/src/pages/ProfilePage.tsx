@@ -165,7 +165,12 @@ export default function ProfilePage() {
   }
 
   // ─── Fetch Profile ─────────────────────────────────────────
-  const { data: profileRes, isLoading } = useQuery({
+  const {
+    data: profileRes,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: queryKeys.profile.current(),
     queryFn: () => api.get<{ profile: IProfile }>("/profile"),
   });
@@ -360,6 +365,32 @@ export default function ProfilePage() {
       <div className="p-8 max-w-5xl mx-auto space-y-6">
         <SkeletonBlock className="h-12 mb-4" />
         <SkeletonBlock className="h-64" />
+      </div>
+    );
+  }
+
+  if (isError && profileRes === undefined) {
+    return (
+      <div className="p-8 max-w-5xl mx-auto space-y-6">
+        <div
+          className="bg-white rounded-xl border p-8 shadow-sm text-center"
+          role="alert"
+        >
+          <h2 className="text-xl font-semibold mb-2">
+            Couldn't load your profile
+          </h2>
+          <p className="text-muted-foreground">
+            Something went wrong while loading your profile. Please try again -
+            your saved profile has not been changed.
+          </p>
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            className="mt-4 px-4 py-2 bg-primary text-white text-sm rounded-lg hover:bg-primary/90 cursor-pointer"
+          >
+            Retry
+          </button>
+        </div>
       </div>
     );
   }

@@ -2,19 +2,26 @@ import type { Detector, PageContext } from "../types.js";
 import { hasHeadingMatching } from "../utils/text.js";
 
 /**
- * Ashby applications confirm at /applications/success/<id> (and the
- * legacy /job-posting pages redirect there after submit). The
- * body-copy fallback is heading-scoped (#11 hardening): posting
- * pages always have main/h1/form chrome, so the previous
- * any-of-those-present check reduced to a bare body copy match.
+ * Ashby application-submission confirmation (AUD-44).
+ *
+ * A heading matching CONFIRMATION_COPY is a standalone structural
+ * signal. The /applications/success/ URL is corroboration only: it
+ * never fires on its own, it only allows a generic confirmation
+ * heading (e.g. "Thank you!") to count. Heading-scoped (#11
+ * hardening): posting pages always have main/h1/form chrome, so a
+ * bare body-copy or URL-only check false-fires on posting pages.
  */
 const CONFIRMATION_COPY =
-  /application (?:submitted|received|complete)|thank you for applying/i;
+  /application (?:submitted|received|complete|confirmed)|thank you for applying|thanks for applying|successfully submitted/i;
+const GENERIC_CONFIRMATION_HEADING =
+  /thank|success|submitted|received|complete|confirmed/i;
+const SUCCESS_URL = /\/applications\/success\//i;
 
 export const ashbyDetector: Detector = {
   id: "ashby",
   isApplicationSubmitted(ctx: PageContext): boolean {
-    if (/\/applications\/success\//i.test(ctx.url)) return true;
-    return hasHeadingMatching(ctx.document, CONFIRMATION_COPY);
+    if (hasHeadingMatching(ctx.document, CONFIRMATION_COPY)) return true;
+    if (!SUCCESS_URL.test(ctx.url)) return false;
+    return hasHeadingMatching(ctx.document, GENERIC_CONFIRMATION_HEADING);
   },
 };

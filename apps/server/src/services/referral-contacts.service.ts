@@ -93,14 +93,21 @@ export function parseLinkedInConnectionsCsv(text: string): ParsedContactRow[] {
   const rows = parseCsvRows(text);
   if (rows.length === 0) return [];
   const header = rows[0].map((h) => h.trim().toLowerCase());
-  const columnMap = header
-    .map((h) => HEADER_ALIASES[h])
-    .filter((v): v is keyof ParsedContactRow => Boolean(v));
+  // AUD-10: keep each mapped header's original column index.
+  // Filtering unmapped headers away first (and then indexing rows
+  // by the compacted position) shifts every column after an
+  // unmapped header (e.g. Notes / Connected On) onto the wrong
+  // field - notes would import as the email address.
+  const columnMap: Array<{ key: keyof ParsedContactRow; index: number }> = [];
+  header.forEach((h, index) => {
+    const key = HEADER_ALIASES[h];
+    if (key) columnMap.push({ key, index });
+  });
   const contacts: ParsedContactRow[] = [];
   for (const row of rows.slice(1)) {
     const contact: ParsedContactRow = { firstName: "" };
-    columnMap.forEach((key, idx) => {
-      const value = (row[idx] ?? "").trim();
+    columnMap.forEach(({ key, index }) => {
+      const value = (row[index] ?? "").trim();
       if (value) (contact as unknown as Record<string, string>)[key] = value;
     });
     if (!contact.firstName && !contact.email && !contact.linkedinUrl) continue;

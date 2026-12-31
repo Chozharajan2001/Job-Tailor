@@ -111,6 +111,27 @@ export async function verifyEmailHandler(
 }
 
 /**
+ * Rotate a verification token (service) and actually email it,
+ * mirroring the register flow: build the /verify-email?token= URL
+ * from config and hand it to sendVerificationEmail. Unknown or
+ * already-verified addresses resolve null in the service, so this
+ * is a no-op for them and the handler still answers with the same
+ * generic success message (no account enumeration).
+ */
+async function dispatchResendVerificationEmail(email: string): Promise<void> {
+  const result = await resendVerificationEmail(email);
+  if (!result) {
+    return;
+  }
+  const verificationUrl = `${config.email.frontendUrl}/verify-email?token=${result.verificationToken}`;
+  await sendVerificationEmail(
+    result.email,
+    verificationUrl,
+    result.verificationExpires,
+  );
+}
+
+/**
  * POST /api/v1/auth/resend-verification
  * Resend email verification link
  */
@@ -128,7 +149,7 @@ export async function resendVerification(
     return;
   }
 
-  await resendVerificationEmail(email);
+  await dispatchResendVerificationEmail(email);
 
   res.json({
     success: true,
@@ -416,7 +437,7 @@ export async function resendVerificationHandler(
     return;
   }
 
-  await resendVerificationEmail(email);
+  await dispatchResendVerificationEmail(email);
 
   res.json({
     success: true,
