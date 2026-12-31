@@ -19,6 +19,7 @@ import {
   DragEndEvent,
 } from "@dnd-kit/core";
 import { queryKeys } from "../lib/queryKeys";
+import { sanitizeUrl } from "../lib/sanitizeUrl";
 
 // ─── Types ────────────────────────────────────────────────────
 interface IApplication {
@@ -117,7 +118,12 @@ export default function TrackerPage() {
         link.click();
         document.body.removeChild(link);
       } else {
-        window.open(url, "_blank");
+        const safeUrl = sanitizeUrl(url, "");
+        if (safeUrl) {
+          window.open(safeUrl, "_blank", "noopener,noreferrer");
+        } else {
+          alert("Failed to generate PDF. Please try again.");
+        }
       }
     },
     onError: (error: any) => {

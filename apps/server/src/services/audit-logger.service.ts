@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { config } from "../config/index.js";
+import { logger } from "../utils/logger.js";
 import { AuditLog } from "../models/AuditLog.model.js";
 
 export type AuditEventType =
@@ -44,12 +44,6 @@ export interface AuditLogEntry {
 }
 
 class AuditLogger {
-  private isProduction: boolean;
-
-  constructor() {
-    this.isProduction = config.nodeEnv === "production";
-  }
-
   /**
    * Log a security audit event
    */
@@ -70,20 +64,19 @@ class AuditLogger {
     // must never break the auth flow)
     this.persist(entry);
 
-    if (this.isProduction) {
-      // In production, send to structured logging service (e.g., Datadog, Logstash, CloudWatch)
-      // For now, output JSON to stdout for log aggregation
-      console.log(JSON.stringify(entry));
-    } else {
-      // In development, pretty print with colors
-      const status = success ? "\x1b[32m✓\x1b[0m" : "\x1b[31m✗\x1b[0m";
-      const color = success ? "\x1b[32m" : "\x1b[31m";
-      const reset = "\x1b[0m";
-      console.log(
-        `${color}[AUDIT]${reset} ${entry.timestamp} ${status} ${eventType}`,
-        JSON.stringify(data, null, 2),
-      );
-    }
+    // Structured output through Pino (AUD-11): JSON in production for
+    // log aggregation, pretty in development -- and always through the
+    // redacting logger, never console.log, so audit lines get the same
+    // redaction guarantees as every other log line.
+    logger.info(
+      {
+        timestamp: entry.timestamp,
+        eventType: entry.eventType,
+        success: entry.success,
+        data: entry.data,
+      },
+      "audit event",
+    );
   }
 
   /**
@@ -96,8 +89,8 @@ class AuditLogger {
       eventType: entry.eventType,
       success: entry.success,
       data: entry.data,
-    }).catch((err) =>
-      console.error("⚠️  AuditLogger: failed to persist entry:", err),
+    }).catch((err: unknown) =>
+      logger.error({ err }, "AuditLogger: failed to persist entry"),
     );
   }
 

@@ -202,10 +202,14 @@ async function startServer(): Promise<void> {
   await connectDatabase();
 
   server = app.listen(config.port, () => {
-    console.log(`\n🚀 JobTailor Server running:`);
-    console.log(`   Mode   : ${config.nodeEnv}`);
-    console.log(`   URL    : http://localhost:${config.port}`);
-    console.log(`   Health : http://localhost:${config.port}/health\n`);
+    logger.info(
+      {
+        mode: config.nodeEnv,
+        port: config.port,
+        url: `http://localhost:${config.port}`,
+      },
+      "JobTailor server listening",
+    );
   });
 
   // Scheduled background maintenance (stale-job deactivation & link checks)
@@ -222,13 +226,13 @@ async function shutdown(signal: string): Promise<void> {
   if (shuttingDown) return;
   shuttingDown = true;
 
-  console.log(`\n🛑 ${signal} received — shutting down gracefully...`);
+  logger.info({ signal }, "Shutdown signal received, shutting down gracefully");
   try {
     await closePdfBrowser();
     server?.close();
     await disconnectDatabase();
   } catch (err) {
-    console.error("Error during shutdown:", err);
+    logger.error({ err }, "Error during shutdown");
   } finally {
     process.exit(0);
   }

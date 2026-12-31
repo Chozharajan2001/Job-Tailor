@@ -3,6 +3,10 @@ import {
   recordClick,
   recordOpen,
 } from "../services/referral-outreach.service.js";
+import {
+  isHttpsRedirectTarget,
+  verifyReferralClickSignature,
+} from "../services/gmail-outreach.service.js";
 
 /**
  * Public tracking beacons (#15). Mounted WITHOUT auth (mail clients
@@ -24,17 +28,35 @@ export async function trackOpen(req: Request, res: Response): Promise<void> {
     .send(PIXEL_GIF);
 }
 
+function sendTrackingNotFound(res: Response): void {
+  res.status(404).json({
+    success: false,
+    error: {
+      code: "TRACKING_NOT_FOUND",
+      message: "Tracking link not found.",
+    },
+  });
+}
+
 export async function trackClick(req: Request, res: Response): Promise<void> {
+  const token = String(req.params.token);
   const target = typeof req.query.url === "string" ? req.query.url : "";
-  const recorded = await recordClick(String(req.params.token));
-  if (!recorded || !/^https?:\/\//i.test(target)) {
-    res.status(404).json({
-      success: false,
-      error: {
-        code: "TRACKING_NOT_FOUND",
-        message: "Tracking link not found.",
-      },
-    });
+  const sig = typeof req.query.sig === "string" ? req.query.sig : "";
+  // AUD-05: a bare ?url= is an open redirect for any token holder.
+  // The target must be https AND carry a valid purpose-prefixed HMAC
+  // over {token, url} (see gmail-outreach.service.ts). Unsigned,
+  // tampered, or mismatched links get the same 404 as an unknown
+  // token -- and record no click.
+  if (
+    !isHttpsRedirectTarget(target) ||
+    !verifyReferralClickSignature(token, target, sig)
+  ) {
+    sendTrackingNotFound(res);
+    return;
+  }
+  const recorded = await recordClick(token);
+  if (!recorded) {
+    sendTrackingNotFound(res);
     return;
   }
   res.redirect(302, target);

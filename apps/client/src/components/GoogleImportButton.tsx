@@ -8,6 +8,7 @@ import {
   useGoogleStatus,
 } from "../hooks/useGoogle";
 import { pickGoogleDoc } from "../lib/googlePicker";
+import { sanitizeUrl } from "../lib/sanitizeUrl";
 
 /**
  * "Import from Google Docs" button (#23) for the Master Profile page.
@@ -39,7 +40,14 @@ export default function GoogleImportButton() {
     try {
       setBusy(true);
       if (!status?.connected) {
-        window.location.href = await fetchGoogleConnectUrl();
+        const connectUrl = sanitizeUrl(await fetchGoogleConnectUrl(), "");
+        if (!connectUrl.startsWith("https://")) {
+          toast.error(
+            "Received an invalid Google connection URL from the server.",
+          );
+          return;
+        }
+        window.location.href = connectUrl;
         return;
       }
       const accessToken = await fetchGooglePickerToken();

@@ -511,8 +511,11 @@ describe("jobpilot contacts + finder (#15)", () => {
     const unknown = await request(app).get("/referral-track/open/nope-token");
     expect(unknown.status).toBe(200);
 
+    const clickTarget = "https://example.com/role";
     const click = await request(app).get(
-      `/referral-track/click/${token}?url=${encodeURIComponent("https://example.com/role")}`,
+      `/referral-track/click/${token}?url=${encodeURIComponent(clickTarget)}&sig=${encodeURIComponent(
+        gmailService.signReferralClickTarget(token, clickTarget),
+      )}`,
     );
     expect(click.status).toBe(302);
     expect(click.headers.location).toBe("https://example.com/role");

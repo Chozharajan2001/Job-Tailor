@@ -294,6 +294,34 @@ describe("google controller (#23)", () => {
     expect(gone.body.error.code).toBe("GOOGLE_DISCONNECTED");
   });
 
+  it("AUD-33 picker guard: disconnected status answers 409 and never mints a token", async () => {
+    mocked.getGoogleStatus.mockResolvedValue({
+      configured: true,
+      connected: false,
+      status: "disconnected",
+      scopes: [],
+      connectedAt: null,
+    });
+    const res = await request(makeApp(userA)).get("/google/picker-token");
+    expect(res.status).toBe(409);
+    expect(res.body.error.code).toBe("GOOGLE_DISCONNECTED");
+    expect(mocked.getAccessToken).not.toHaveBeenCalled();
+  });
+
+  it("AUD-33 picker guard: connected without drive.file scope answers 409 and never mints", async () => {
+    mocked.getGoogleStatus.mockResolvedValue({
+      configured: true,
+      connected: true,
+      status: "connected",
+      scopes: ["https://www.googleapis.com/auth/gmail.send"],
+      connectedAt: new Date(),
+    });
+    const res = await request(makeApp(userA)).get("/google/picker-token");
+    expect(res.status).toBe(409);
+    expect(res.body.error.code).toBe("GOOGLE_DISCONNECTED");
+    expect(mocked.getAccessToken).not.toHaveBeenCalled();
+  });
+
   it("import populates the profile via the parse path and stores a DOCX master", async () => {
     const res = await request(makeApp(userA))
       .post("/google/import")

@@ -18,6 +18,7 @@ import { parseResumeText } from "../services/resume-parser.service.js";
 import { upsertProfileFromParsed } from "../services/profile.service.js";
 import {
   extractDocxText,
+  hasZipMagic,
   readDocxDocumentXml,
 } from "../services/docx-tailor.service.js";
 import multer from "multer";
@@ -80,6 +81,11 @@ export const docxUpload = multer({
   fileFilter: docxFileFilter,
   limits: { fileSize: 10 * 1024 * 1024 }, // 10MB limit
 });
+
+/** AUD-12: content sniff - a PDF must actually start with the %PDF- header. */
+function hasPdfMagic(buffer: Buffer): boolean {
+  return buffer.length >= 5 && buffer.toString("latin1", 0, 5) === "%PDF-";
+}
 
 /**
  * POST /api/v1/resumes/generate — Generate tailored resume for a job.
@@ -369,6 +375,27 @@ export async function uploadResumePDF(
 
     // Read the temp file buffer and upload to Cloudinary
     const buffer = fs.readFileSync(req.file.path);
+
+    // AUD-12: the multer fileFilter only sees the client-supplied
+    // mimetype; verify the content really is a PDF before storing it.
+    if (!hasPdfMagic(buffer)) {
+      if (fs.existsSync(req.file.path)) {
+        try {
+          fs.unlinkSync(req.file.path);
+        } catch (e) {
+          // ignore
+        }
+      }
+      res.status(400).json({
+        success: false,
+        error: {
+          code: "INVALID_PDF",
+          message: "File content does not match a PDF document.",
+        },
+      });
+      return;
+    }
+
     const pdfUrl = await uploadToCloudinary(buffer, versionLabel);
 
     // Clean up the local temp file saved by multer
@@ -896,6 +923,20 @@ export async function uploadResumeDocx(
 
   try {
     const buffer = fs.readFileSync(req.file.path);
+
+    // AUD-12: name+mimetype are client-supplied; require the ZIP local
+    // file header signature before parsing or storing the bytes.
+    if (!hasZipMagic(buffer)) {
+      cleanup();
+      res.status(400).json({
+        success: false,
+        error: {
+          code: "INVALID_DOCX",
+          message: "File content does not match a DOCX document.",
+        },
+      });
+      return;
+    }
 
     let xml: string;
     try {

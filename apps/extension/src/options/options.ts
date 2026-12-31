@@ -11,7 +11,12 @@
  * installs kept them in sync, so load prefers local with a sync fallback
  * and save migrates (writes local, clears the sync copies).
  */
-import { isValidApiBase, normalizeApiBase } from "../utils/api-base.js";
+import {
+  apiBaseOrigin,
+  hasApiBaseOriginChanged,
+  isValidApiBase,
+  normalizeApiBase,
+} from "../utils/api-base.js";
 
 const PLATFORMS = ["greenhouse", "lever", "ashby", "workday"] as const;
 type PlatformId = (typeof PLATFORMS)[number];
@@ -19,6 +24,17 @@ type PlatformId = (typeof PLATFORMS)[number];
 const apiBaseEl = document.getElementById("apiBase") as HTMLInputElement | null;
 const apiKeyEl = document.getElementById("apiKey") as HTMLInputElement | null;
 const msgEl = document.getElementById("msg");
+
+/** AUD-45: origin currently stored; updated on load and on save. */
+let savedApiBase = "";
+
+function confirmOriginChange(nextRaw: string): boolean {
+  if (!hasApiBaseOriginChanged(savedApiBase, nextRaw)) return true;
+  const origin = apiBaseOrigin(nextRaw) ?? nextRaw;
+  return window.confirm(
+    `Send your API key to this server?\n\n${origin}\n\nOnly confirm if this is your JobTailor server. Changing the server URL sends your key to the new origin.`,
+  );
+}
 
 void load();
 
@@ -29,11 +45,18 @@ document.getElementById("save")?.addEventListener("click", () => {
     flash("Server URL must be https, or http only on localhost", false);
     return;
   }
+  if (apiBase && !confirmOriginChange(apiBase)) {
+    flash("Cancelled - server URL unchanged", false);
+    return;
+  }
   void chrome.storage.local
     .set({ apiBase, apiKey })
     .then(() => chrome.storage.sync.remove(["apiBase", "apiKey"]))
     .then(
-      () => flash("Saved", true),
+      () => {
+        savedApiBase = apiBase;
+        flash("Saved", true);
+      },
       () => flash("Saved", true),
     );
 });
@@ -67,6 +90,7 @@ async function load(): Promise<void> {
           "copilotEnabled",
         ]);
   const data = { ...synced, ...local };
+  savedApiBase = typeof data.apiBase === "string" ? data.apiBase : "";
   if (apiBaseEl) apiBaseEl.value = (data.apiBase as string) ?? "";
   if (apiKeyEl) apiKeyEl.value = (data.apiKey as string) ?? "";
 
@@ -141,6 +165,10 @@ async function testConnection(): Promise<void> {
     return flash("Enter both URL and API key first", false);
   if (!isValidApiBase(apiBase))
     return flash("Server URL must be https, or http only on localhost", false);
+  // The probe sends x-api-key to the entered origin even before saving,
+  // so an origin change needs the same confirmation as on save.
+  if (!confirmOriginChange(apiBase))
+    return flash("Cancelled - server URL unchanged", false);
   try {
     const res = await fetch(
       `${normalizeApiBase(apiBase)}/applications/from-extension`,

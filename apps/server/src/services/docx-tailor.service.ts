@@ -30,6 +30,7 @@
  */
 import PizZip from "pizzip";
 import { XMLParser, XMLBuilder } from "fast-xml-parser";
+import { safeFetchBytes } from "../utils/url-guard.js";
 
 export type DocxSection =
   | "summary"
@@ -224,13 +225,64 @@ function setParagraphText(pNode: XmlNode, newText: string): boolean {
   return true;
 }
 
-export function readDocxDocumentXml(buffer: Buffer): string {
-  const zip = new PizZip(buffer);
+/**
+ * AUD-12: uncompressed word/document.xml ceiling. The upload path already
+ * caps the compressed DOCX at 10MB (multer, controller), and a resume's
+ * document.xml is text/structure only - typically well under 1MB - so 10MB
+ * uncompressed is generous headroom while still stopping a zip bomb from
+ * materializing hundreds of MB of XML via part.asText().
+ */
+export const MAX_DOCX_XML_BYTES = 10 * 1024 * 1024;
+
+/** AUD-12: ceiling for a fetched master DOCX, compressed or decompressed. */
+export const MAX_MASTER_DOCX_BYTES = 10 * 1024 * 1024;
+
+export class DocxXmlTooLargeError extends Error {
+  readonly byteLength: number;
+  constructor(byteLength: number) {
+    super(
+      `DOCX document.xml exceeds the ${MAX_DOCX_XML_BYTES / (1024 * 1024)}MB limit.`,
+    );
+    this.name = "DocxXmlTooLargeError";
+    this.byteLength = byteLength;
+  }
+}
+
+/** Local-file-header signature every real ZIP/DOCX starts with (PK\u0003\u0004). */
+export function hasZipMagic(buffer: Buffer): boolean {
+  return (
+    buffer.length >= 4 &&
+    buffer[0] === 0x50 && // P
+    buffer[1] === 0x4b && // K
+    buffer[2] === 0x03 &&
+    buffer[3] === 0x04
+  );
+}
+
+function documentXmlFromZip(zip: PizZip): string {
   const part = zip.files["word/document.xml"];
   if (!part) {
     throw new Error("Invalid DOCX: missing word/document.xml");
   }
-  return part.asText();
+  // Pre-check the declared uncompressed size so an honest zip bomb is
+  // rejected before asText() inflates it; the post-check below also catches
+  // a header that understates the real size.
+  const declared = (
+    part as unknown as { _data?: { uncompressedSize?: unknown } }
+  )._data?.uncompressedSize;
+  if (typeof declared === "number" && declared > MAX_DOCX_XML_BYTES) {
+    throw new DocxXmlTooLargeError(declared);
+  }
+  const xml = part.asText();
+  const byteLength = Buffer.byteLength(xml, "utf-8");
+  if (byteLength > MAX_DOCX_XML_BYTES) {
+    throw new DocxXmlTooLargeError(byteLength);
+  }
+  return xml;
+}
+
+export function readDocxDocumentXml(buffer: Buffer): string {
+  return documentXmlFromZip(new PizZip(buffer));
 }
 
 export function parseDocxParagraphs(xml: string): DocxParagraphInfo[] {
@@ -271,11 +323,7 @@ export async function renderTailoredDocx(
   sections: StructuredSections,
 ): Promise<Buffer> {
   const zip = new PizZip(masterBuffer);
-  const docPart = zip.files["word/document.xml"];
-  if (!docPart) {
-    throw new Error("Invalid DOCX: missing word/document.xml");
-  }
-  const xml = docPart.asText();
+  const xml = documentXmlFromZip(zip);
   const tree = parser.parse(xml) as XmlNode[];
   const paragraphs = collectParagraphs(tree);
   const replacements = new Map<number, string>();
@@ -371,19 +419,59 @@ export async function renderTailoredDocx(
 }
 
 /**
+ * Decode a base64 `data:` master DOCX in-process. The no-Cloudinary
+ * fallback stores masters exactly this way
+ * (data:application/vnd.openxmlformats-...docx;base64,...), so no network
+ * fetch is involved; the decoded-size cap is checked from the payload
+ * length before decoding allocates the buffer.
+ */
+function decodeDataUriDocx(url: string): Buffer {
+  const comma = url.indexOf(",");
+  if (comma === -1) {
+    throw new Error("Master DOCX data URL is malformed.");
+  }
+  const header = url.slice(0, comma).toLowerCase();
+  if (!header.endsWith(";base64")) {
+    throw new Error("Master DOCX data URL must be base64-encoded.");
+  }
+  const payload = url.slice(comma + 1);
+  // 4 base64 chars encode 3 bytes; reject oversize payloads pre-decode
+  // (allow up to 3 bytes of padding slack, rechecked exactly below).
+  if (Math.floor((payload.length * 3) / 4) > MAX_MASTER_DOCX_BYTES + 3) {
+    throw new Error(
+      `Master DOCX exceeds the ${MAX_MASTER_DOCX_BYTES / (1024 * 1024)}MB limit.`,
+    );
+  }
+  return Buffer.from(payload, "base64");
+}
+
+/**
  * Fetch our own stored master DOCX. URLs reaching here come from rows
  * this server wrote at upload time (docxUrl is excluded from the
- * client update allowlist), so the fetch is server-trusted; timeout
- * and a hard size cap still apply.
+ * client update allowlist): either a Cloudinary secure_url (http/https)
+ * or a base64 data URL from the no-Cloudinary fallback. Both forms are
+ * handled explicitly and neither gets weaker treatment than before:
+ * http(s) goes through the pinned-DNS safe fetcher with wire and
+ * decoded byte caps enforced while streaming, data: URLs are decoded
+ * in-process under the same cap, and every other scheme is rejected.
  */
 export async function fetchMasterDocx(url: string): Promise<Buffer> {
-  const res = await fetch(url, { signal: AbortSignal.timeout(15_000) });
-  if (!res.ok) {
-    throw new Error(`Master DOCX fetch failed: HTTP ${res.status}`);
+  const buffer = url.startsWith("data:")
+    ? decodeDataUriDocx(url)
+    : (
+        await safeFetchBytes(url, {
+          maxBytes: MAX_MASTER_DOCX_BYTES,
+          maxDecodedBytes: MAX_MASTER_DOCX_BYTES,
+          timeoutMs: 15_000,
+        })
+      ).body;
+  if (buffer.length > MAX_MASTER_DOCX_BYTES) {
+    throw new Error(
+      `Master DOCX exceeds the ${MAX_MASTER_DOCX_BYTES / (1024 * 1024)}MB limit.`,
+    );
   }
-  const buffer = Buffer.from(await res.arrayBuffer());
-  if (buffer.length > 10 * 1024 * 1024) {
-    throw new Error("Master DOCX exceeds the 10MB limit.");
+  if (!hasZipMagic(buffer)) {
+    throw new Error("Master DOCX is not a valid DOCX (zip) file.");
   }
   return buffer;
 }

@@ -3,6 +3,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { FileText } from "lucide-react";
 import { api } from "../../services/api";
 import { queryKeys } from "../../lib/queryKeys";
+import { toast } from "react-hot-toast";
+import { sanitizeUrl } from "../../lib/sanitizeUrl";
 import {
   coverLetterPath,
   coverLetterPdfPath,
@@ -66,7 +68,12 @@ export default function CoverLetterSection({
         link.click();
         document.body.removeChild(link);
       } else {
-        window.open(url, "_blank");
+        const safeUrl = sanitizeUrl(url, "");
+        if (safeUrl) {
+          window.open(safeUrl, "_blank", "noopener,noreferrer");
+        } else {
+          toast.error("Failed to generate PDF. Please try again.");
+        }
       }
     },
   });

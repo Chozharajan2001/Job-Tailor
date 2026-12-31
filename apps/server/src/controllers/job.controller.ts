@@ -12,6 +12,35 @@ import { logger } from "../utils/logger.js";
 export async function createJob(req: Request, res: Response): Promise<void> {
   const userId = req.user!.userId;
 
+  // AUD-31: an attached resume must belong to the caller, exactly as
+  // attachResumeToJob already enforces. A missing/unowned/malformed
+  // id rejects the create with the same 404 RESUME_NOT_FOUND shape
+  // attach uses -- the job is not created and no foreign ref persists.
+  const requestedAttachedResumeId: unknown = req.body.attachedResumeId;
+  let attachedResumeId: IJob["attachedResumeId"];
+  if (requestedAttachedResumeId) {
+    const resume =
+      typeof requestedAttachedResumeId === "string"
+        ? await Resume.findOne({
+            _id: requestedAttachedResumeId,
+            userId,
+          })
+            .exec()
+            .catch(() => null)
+        : null;
+    if (!resume) {
+      res.status(404).json({
+        success: false,
+        error: {
+          code: "RESUME_NOT_FOUND",
+          message: "Resume not found or access denied.",
+        },
+      });
+      return;
+    }
+    attachedResumeId = resume._id;
+  }
+
   const job = await Job.create({
     userId,
     companyName: req.body.companyName,
@@ -23,7 +52,7 @@ export async function createJob(req: Request, res: Response): Promise<void> {
     salaryRange: req.body.salaryRange,
     postedDate: req.body.postedDate,
     jdRawText: req.body.jdRawText,
-    attachedResumeId: req.body.attachedResumeId || null, // Support job-specific resume attachment
+    attachedResumeId, // owner-verified above when supplied
     status: "saved",
   });
 

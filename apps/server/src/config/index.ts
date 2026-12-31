@@ -101,12 +101,12 @@ export function validateConfig(): void {
   // Fail fast in every environment — never run with weak or missing JWT secrets
   if (!config.jwt.secret || config.jwt.secret.length < 32) {
     throw new Error(
-      "JWT_SECRET is required (min 32 chars). Generate one with: node -e \"console.log(require('crypto').randomBytes(64).toString('hex'))\"",
+      "JWT_SECRET is required (min 32 chars). Generate one with: node -e \"process.stdout.write(require('crypto').randomBytes(64).toString('hex'))\"",
     );
   }
   if (!config.jwt.refreshSecret || config.jwt.refreshSecret.length < 32) {
     throw new Error(
-      "JWT_REFRESH_SECRET is required (min 32 chars). Generate one with: node -e \"console.log(require('crypto').randomBytes(64).toString('hex'))\"",
+      "JWT_REFRESH_SECRET is required (min 32 chars). Generate one with: node -e \"process.stdout.write(require('crypto').randomBytes(64).toString('hex'))\"",
     );
   }
   if (config.jwt.secret === config.jwt.refreshSecret) {
@@ -114,11 +114,24 @@ export function validateConfig(): void {
       "JWT_SECRET and JWT_REFRESH_SECRET must be different values",
     );
   }
+  // AUD-40: BCRYPT_ROUNDS feeds bcrypt.hash cost directly. Unbounded
+  // values are a footgun both ways (1 = trivially crackable hashes,
+  // NaN/negative/huge = boot-time crash or login-path DoS), so reject
+  // anything outside a sane integer range at boot in every environment.
+  if (
+    !Number.isInteger(config.bcryptRounds) ||
+    config.bcryptRounds < 4 ||
+    config.bcryptRounds > 15
+  ) {
+    throw new Error(
+      `BCRYPT_ROUNDS must be an integer between 4 and 15 (got "${String(config.bcryptRounds)}"). Default is 12.`,
+    );
+  }
   // A short admin key is brute-forceable over the network. Leaving it unset is
   // still valid — the admin routes then answer 503 instead of running unguarded.
   if (config.sourcePollAdminKey && config.sourcePollAdminKey.length < 32) {
     throw new Error(
-      "SOURCE_POLL_ADMIN_KEY must be at least 32 chars when set. Generate one with: node -e \"console.log(require('crypto').randomBytes(32).toString('hex'))\"",
+      "SOURCE_POLL_ADMIN_KEY must be at least 32 chars when set. Generate one with: node -e \"process.stdout.write(require('crypto').randomBytes(32).toString('hex'))\"",
     );
   }
   // A malformed Google encryption key would silently break token storage;
@@ -129,7 +142,7 @@ export function validateConfig(): void {
     decodeGoogleEncryptionKey(config.google.tokenEncryptionKey) === null
   ) {
     throw new Error(
-      "GOOGLE_TOKEN_ENCRYPTION_KEY must decode to exactly 32 bytes (64 hex chars or base64). Generate one with: node -e \"console.log(require('crypto').randomBytes(32).toString('hex'))\"",
+      "GOOGLE_TOKEN_ENCRYPTION_KEY must decode to exactly 32 bytes (64 hex chars or base64). Generate one with: node -e \"process.stdout.write(require('crypto').randomBytes(32).toString('hex'))\"",
     );
   }
   // An unrecognised REGISTRATION_MODE would otherwise fail closed in silence
@@ -139,12 +152,100 @@ export function validateConfig(): void {
     );
   }
   if (config.nodeEnv === "production") {
+    // AUD-40: a missing CORS_ORIGIN silently falls back to
+    // http://localhost:5173, and a missing PUBLIC_API_URL makes
+    // gmail-outreach fall back to http://localhost tracking links in
+    // production mail. Fail loudly at boot instead.
+    const corsOrigins = Array.isArray(config.corsOrigin)
+      ? config.corsOrigin
+      : [config.corsOrigin];
+    if (
+      corsOrigins.length === 0 ||
+      corsOrigins.some((o) => typeof o !== "string" || !o.trim())
+    ) {
+      throw new Error(
+        "CORS_ORIGIN is required in production (comma-separated https origins, e.g. https://app.example.com)",
+      );
+    }
+    for (const rawOrigin of corsOrigins) {
+      const origin = rawOrigin.trim();
+      if (origin === "*") {
+        throw new Error(
+          'CORS_ORIGIN must list explicit https origins in production (wildcard "*" is not allowed)',
+        );
+      }
+      let parsedOrigin: URL;
+      try {
+        parsedOrigin = new URL(origin);
+      } catch {
+        throw new Error(
+          `CORS_ORIGIN entry "${origin}" is not a valid URL. Set CORS_ORIGIN to explicit https origins in production.`,
+        );
+      }
+      if (
+        parsedOrigin.protocol !== "https:" ||
+        !parsedOrigin.hostname ||
+        parsedOrigin.username ||
+        parsedOrigin.password ||
+        parsedOrigin.search ||
+        parsedOrigin.hash ||
+        (parsedOrigin.pathname !== "/" && parsedOrigin.pathname !== "")
+      ) {
+        throw new Error(
+          `CORS_ORIGIN entry "${origin}" must be an https origin (scheme + host, no path) in production.`,
+        );
+      }
+      if (
+        ["localhost", "127.0.0.1", "::1", "[::1]"].includes(
+          parsedOrigin.hostname,
+        )
+      ) {
+        throw new Error(
+          `CORS_ORIGIN entry "${origin}" must not be localhost in production.`,
+        );
+      }
+    }
+    if (!config.publicApiUrl) {
+      throw new Error(
+        "PUBLIC_API_URL is required in production (public https origin of this API, used for mail tracking links; without it they fall back to localhost).",
+      );
+    }
+    let parsedPublicUrl: URL;
+    try {
+      parsedPublicUrl = new URL(config.publicApiUrl);
+    } catch {
+      throw new Error(
+        `PUBLIC_API_URL "${config.publicApiUrl}" is not a valid URL. Set it to the public https origin of this API in production.`,
+      );
+    }
+    if (parsedPublicUrl.protocol !== "https:" || !parsedPublicUrl.hostname) {
+      throw new Error(
+        `PUBLIC_API_URL "${config.publicApiUrl}" must be an https URL in production.`,
+      );
+    }
     const hasOpenAI = !!config.openaiApiKey;
     const hasGemini = !!config.geminiApiKey;
     const hasNvidia = !!config.nvidiaNimApiKey && !!config.nvidiaNimBaseUrl;
     if (!hasOpenAI && !hasGemini && !hasNvidia) {
       throw new Error(
         "At least one AI provider (OpenAI, Gemini, or NVIDIA NIM) must be fully configured in production",
+      );
+    }
+  } else if (config.publicApiUrl) {
+    let parsedPublicUrl: URL | null = null;
+    try {
+      parsedPublicUrl = new URL(config.publicApiUrl);
+    } catch {
+      parsedPublicUrl = null;
+    }
+    if (
+      !parsedPublicUrl ||
+      (parsedPublicUrl.protocol !== "http:" &&
+        parsedPublicUrl.protocol !== "https:") ||
+      !parsedPublicUrl.hostname
+    ) {
+      throw new Error(
+        `PUBLIC_API_URL must be a valid http(s) URL (got "${config.publicApiUrl}")`,
       );
     }
   }
