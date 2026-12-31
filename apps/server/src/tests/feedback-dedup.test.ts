@@ -22,6 +22,7 @@ process.env.NODE_ENV = "test";
 
 const userA = new mongoose.Types.ObjectId().toString();
 const userB = new mongoose.Types.ObjectId().toString();
+const userC = new mongoose.Types.ObjectId().toString();
 
 let sourceId: string;
 let jobId: string;
@@ -73,7 +74,8 @@ afterAll(async () => {
 });
 
 describe("AnalyticsService.logInteraction dedup (#12)", () => {
-  it("counts a repeat flag_spam from the same user once (no re-decay)", async () => {
+  // AUD-03 (audit 2026-12-31): sub-quorum flags are log-only signals.
+  it("counts a repeat flag_spam from the same user once, with no decay below quorum", async () => {
     await AnalyticsService.logInteraction(userA, jobId, "flag_spam");
     await AnalyticsService.logInteraction(userA, jobId, "flag_spam");
 
@@ -82,19 +84,34 @@ describe("AnalyticsService.logInteraction dedup (#12)", () => {
       interactionType: "flag_spam",
     }).lean();
     expect(rows).toHaveLength(1);
-    expect(await trustScore()).toBeCloseTo(0.4, 4);
+    expect(await trustScore()).toBeCloseTo(0.5, 4);
+    const job = await CanonicalJob.findById(jobId).lean();
+    expect(job?.isActive).toBe(true);
   });
 
-  it("a second user flagging the same job still counts separately", async () => {
+  it("needs the 3-user quorum before deactivating and decaying once", async () => {
     await AnalyticsService.logInteraction(userA, jobId, "flag_spam");
     await AnalyticsService.logInteraction(userB, jobId, "flag_spam");
 
-    const rows = await JobInteractionLog.find({
+    let rows = await JobInteractionLog.find({
       canonicalJobId: jobId,
       interactionType: "flag_spam",
     }).lean();
     expect(rows).toHaveLength(2);
-    expect(await trustScore()).toBeCloseTo(0.3, 4);
+    expect(await trustScore()).toBeCloseTo(0.5, 4);
+    expect((await CanonicalJob.findById(jobId).lean())?.isActive).toBe(true);
+
+    await AnalyticsService.logInteraction(userC, jobId, "flag_spam");
+
+    rows = await JobInteractionLog.find({
+      canonicalJobId: jobId,
+      interactionType: "flag_spam",
+    }).lean();
+    expect(rows).toHaveLength(3);
+    expect(await trustScore()).toBeCloseTo(0.4, 4);
+    const job = await CanonicalJob.findById(jobId).lean();
+    expect(job?.isActive).toBe(false);
+    expect(job?.verificationState).toBe("suspicious");
   });
 
   it("dedups still_hiring repeats but always logs clicks", async () => {

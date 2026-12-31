@@ -39,12 +39,26 @@ describe("per-tab pending drafts (#11 hardening)", () => {
     expect(pickDraftForTab(record, 22)?.draft).toEqual(b);
   });
 
-  it("falls back to the most recent draft for unknown tabs", () => {
+  it("never falls back to another tab's draft for unknown tabs (AUD-16)", () => {
     let record: PendingDraftsRecord = {};
     record = addPendingDraft(record, a, 11);
     record = addPendingDraft(record, b, 22);
-    expect(pickDraftForTab(record, 99)?.draft).toEqual(b);
+    expect(pickDraftForTab(record, 99)).toBeUndefined();
+    // No tabId at all keeps the legacy most-recent compat path.
     expect(pickDraftForTab(record)?.draft).toEqual(b);
+    // The legacy entry is the only fallback for a concrete tab.
+    const withLegacy = mergeLegacyPendingDraft(record, c);
+    expect(pickDraftForTab(withLegacy, 99)?.draft).toEqual(c);
+  });
+
+  it("removing with an unknown concrete tabId deletes nothing (AUD-16)", () => {
+    let record: PendingDraftsRecord = {};
+    record = addPendingDraft(record, a, 11);
+    record = addPendingDraft(record, b, 22);
+    const next = removePendingDraft(record, 99);
+    expect(pendingDraftCount(next)).toBe(2);
+    expect(pickDraftForTab(next, 11)?.draft).toEqual(a);
+    expect(pickDraftForTab(next, 22)?.draft).toEqual(b);
   });
 
   it("removing one tab's draft leaves the others intact", () => {

@@ -21,7 +21,7 @@ describe("still_hiring feedback", () => {
     await JobInteractionLog.deleteMany({});
   });
 
-  it("pins the verdict and clears the risk", async () => {
+  it("records a per-user verdict without whitewashing the shared ghost risk (AUD-04)", async () => {
     const job = await CanonicalJob.create({
       sourceName: "Acme (Greenhouse)",
       companyName: "Acme",
@@ -45,9 +45,9 @@ describe("still_hiring feedback", () => {
     );
 
     const after = await CanonicalJob.findById(job._id).lean();
-    expect(after?.userGhostVerdict).toBe("real");
-    expect(after?.ghostRisk).toBe(0);
-    expect(after?.ghostReasons).toEqual(["you marked this as still hiring"]);
+    expect(after?.userGhostVerdict).toBeUndefined();
+    expect(after?.ghostRisk).toBe(0.95);
+    expect(after?.ghostReasons).toEqual(["listed 400 days"]);
     expect(after?.isActive).toBe(true);
 
     const logs = await JobInteractionLog.find({ canonicalJobId: job._id });

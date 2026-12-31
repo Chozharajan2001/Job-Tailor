@@ -140,6 +140,9 @@ export interface SkipReportEntry {
 export interface OpenQuestionEntry {
   index: number;
   label: string;
+  /** Fingerprint captured at plan time (AUD-14): second-stage fills
+   * re-resolve the field by descriptor, never by raw index alone. */
+  descriptor: FieldDescriptor;
 }
 
 /**
@@ -210,7 +213,11 @@ export function fillFromProfile(
     if (learnable) {
       unfilledLearnable.push({ index, label: field.label, kind });
       if (field.descriptor.tag === "textarea" || kind === "dateOfBirth") {
-        openQuestions.push({ index, label: field.label });
+        openQuestions.push({
+          index,
+          label: field.label,
+          descriptor: field.descriptor,
+        });
       }
     }
     void valueForKind(kind, profile);
@@ -223,17 +230,28 @@ export function fillFromProfile(
 
 export type ButtonAction = "next" | "submit" | "other";
 
-const SUBMIT_TEXT =
-  /^(submit|send application|submit application|apply|finish|complete application|send)\b/i;
+// AUD-01 (audit 2026-12-31): fail closed. Signals are checked
+// SEPARATELY (aria-label, visible text, value) — concatenating them
+// once let "Next step" + "Submit Application" classify as next. Any
+// submit token anywhere in any signal wins over a next signal.
+const SUBMIT_TOKEN =
+  /\b(submit|send application|submit application|apply(?: now)?|finish|complete application|send)\b/i;
 const NEXT_TEXT = /^(next|continue|proceed|review)\b/i;
 
+function buttonSignals(el: HTMLElement): string[] {
+  const value =
+    el instanceof HTMLInputElement ? (el.getAttribute("value") ?? "") : "";
+  return [el.getAttribute("aria-label") ?? "", el.textContent ?? "", value]
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
 export function classifyButton(el: HTMLElement): ButtonAction {
-  const text =
-    `${el.getAttribute("aria-label") ?? ""} ${el.textContent ?? ""}`.trim();
   const type = (el as HTMLButtonElement).type;
   if (type === "submit") return "submit";
-  if (SUBMIT_TEXT.test(text)) return "submit";
-  if (NEXT_TEXT.test(text)) return "next";
+  const signals = buttonSignals(el);
+  if (signals.some((s) => SUBMIT_TOKEN.test(s))) return "submit";
+  if (signals.some((s) => NEXT_TEXT.test(s))) return "next";
   return "other";
 }
 
@@ -266,17 +284,23 @@ export function findNextButton(doc: Document): HTMLElement | null {
   return buttons.find((b) => classifyButton(b) === "next") ?? null;
 }
 
-/** Click Next if one exists; otherwise report why the copilot stops. */
+/** Click Next if one exists; otherwise report why the copilot stops.
+ * AUD-01: when a submit control is visible on the current step the
+ * copilot refuses to advance at all — a "Next/Continue" button on a
+ * final/review step may be wired straight to submission. */
 export function advanceStep(doc: Document): {
   advanced: boolean;
   stoppedBeforeSubmit: boolean;
 } {
+  if (hasSubmitButton(doc)) {
+    return { advanced: false, stoppedBeforeSubmit: true };
+  }
   const next = findNextButton(doc);
   if (next) {
     next.click();
     return { advanced: true, stoppedBeforeSubmit: false };
   }
-  return { advanced: false, stoppedBeforeSubmit: hasSubmitButton(doc) };
+  return { advanced: false, stoppedBeforeSubmit: false };
 }
 
 // --- Resume attach -------------------------------------------------------------

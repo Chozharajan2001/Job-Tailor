@@ -18,11 +18,42 @@ interface CopilotBgResponse {
 interface FillReport {
   filled?: Array<{ label: string; kind: string; value: string }>;
   skipped?: Array<{ label: string; kind: string; reason: string }>;
-  openQuestions?: Array<{ index: number; label: string }>;
+  openQuestions?: Array<{
+    index: number;
+    label: string;
+    descriptor?: unknown;
+  }>;
 }
 
 const root = document.getElementById("root");
-let lastCapturedJobId: string | null = null;
+
+// AUD-15 (audit 2026-12-31): the captured posting is bound to the tab
+// (and URL) it was captured from. Attach/answer/learn only use its
+// jobId while that same tab is active — a stale capture from another
+// tab must never attach its resume to the current application.
+interface CapturedPosting {
+  jobId: string;
+  tabId: number | undefined;
+  url: string;
+}
+let captured: CapturedPosting | null = null;
+
+async function capturedJobIdForActiveTab(): Promise<string | undefined> {
+  if (!captured) return undefined;
+  const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+  const active = tabs[0];
+  if (!active || active.id !== captured.tabId) return undefined;
+  return captured.jobId;
+}
+
+try {
+  chrome.tabs?.onActivated?.addListener(({ tabId }) => {
+    if (captured && captured.tabId !== tabId) captured = null;
+  });
+} catch {
+  // Tab events unavailable in this context — the active-tab check in
+  // capturedJobIdForActiveTab still guards every use.
+}
 
 void render();
 
@@ -192,6 +223,12 @@ async function render(): Promise<void> {
     setStatus: (t: string, c?: string) => void,
   ): Promise<void> {
     try {
+      const tabs = await chrome.tabs.query({
+        active: true,
+        currentWindow: true,
+      });
+      const captureTabId = tabs[0]?.id;
+      const captureUrl = tabs[0]?.url ?? "";
       const capture = await toTab({ type: "COPILOT_CAPTURE" });
       if (!capture.ok || !capture.draft) {
         setStatus("Could not read a posting on this page.", "err");
@@ -202,7 +239,9 @@ async function render(): Promise<void> {
         draft: capture.draft,
       });
       if (res.ok) {
-        lastCapturedJobId = res.jobId ?? lastCapturedJobId;
+        if (res.jobId) {
+          captured = { jobId: res.jobId, tabId: captureTabId, url: captureUrl };
+        }
         setStatus(
           res.alreadyTracked
             ? "Posting already saved."
@@ -234,22 +273,33 @@ async function render(): Promise<void> {
         setStatus("Fill failed on this page.", "err");
         return;
       }
-      const answers: Array<{ index: number; answer: string }> = [];
+      const answers: Array<{
+        index: number;
+        answer: string;
+        label: string;
+        descriptor?: unknown;
+      }> = [];
+      const answerJobId = await capturedJobIdForActiveTab();
       for (const q of fill.openQuestions ?? []) {
         const answerRes = await toBackground({
           type: "COPILOT_ANSWER",
           question: q.label,
-          jobId: lastCapturedJobId ?? undefined,
+          jobId: answerJobId,
         });
         const data = answerRes.data as
           | { answer?: string; source?: string }
           | undefined;
         if (answerRes.ok && data?.answer) {
-          answers.push({ index: q.index, answer: data.answer });
+          answers.push({
+            index: q.index,
+            answer: data.answer,
+            label: q.label,
+            descriptor: q.descriptor,
+          });
           await toBackground({
             type: "COPILOT_AUDIT",
             event: "answer_used",
-            jobId: lastCapturedJobId ?? undefined,
+            jobId: answerJobId,
             details: { label: q.label, source: data.source ?? "unknown" },
           });
         }
@@ -298,16 +348,24 @@ async function render(): Promise<void> {
     setStatus: (t: string, c?: string) => void,
   ): Promise<void> {
     try {
-      if (!lastCapturedJobId) {
+      if (!captured) {
         setStatus(
           "Save the posting first so we know which job to tailor for.",
           "err",
         );
         return;
       }
+      const attachJobId = await capturedJobIdForActiveTab();
+      if (!attachJobId) {
+        setStatus(
+          "The saved posting belongs to a different tab. Switch back to that tab, or save the posting on this tab first.",
+          "err",
+        );
+        return;
+      }
       const pdf = await toBackground({
         type: "COPILOT_TAILORED_PDF",
-        jobId: lastCapturedJobId,
+        jobId: attachJobId,
       });
       if (!pdf.ok) {
         setStatus(pdf.error ?? "Could not fetch the tailored resume.", "err");
@@ -329,7 +387,7 @@ async function render(): Promise<void> {
         await toBackground({
           type: "COPILOT_AUDIT",
           event: "resume_attached",
-          jobId: lastCapturedJobId,
+          jobId: attachJobId,
           details: { filename: data.filename ?? null },
         });
       }
@@ -357,12 +415,15 @@ async function render(): Promise<void> {
         const row = el("div", `${edit.label}: ${edit.value}`);
         row.append(
           button("Remember", () => {
-            void toBackground({
-              type: "COPILOT_LEARN",
-              question: edit.question,
-              answer: edit.value,
-              jobId: lastCapturedJobId ?? undefined,
-            }).then((learnRes) => {
+            void (async () => {
+              const learnJobId = await capturedJobIdForActiveTab();
+              return toBackground({
+                type: "COPILOT_LEARN",
+                question: edit.question,
+                answer: edit.value,
+                jobId: learnJobId,
+              });
+            })().then((learnRes) => {
               setStatus(
                 learnRes.ok
                   ? "Remembered — JobTailor will reuse it next time."

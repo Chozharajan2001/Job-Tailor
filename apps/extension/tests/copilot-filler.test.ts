@@ -107,6 +107,15 @@ describe("copilot filler (#14)", () => {
       .getElementById("submitBtn")
       ?.addEventListener("click", submitClicked);
 
+    // AUD-01: while a submit control is visible on the step, the
+    // copilot refuses to advance at all.
+    const blocked = advanceStep(document);
+    expect(blocked.advanced).toBe(false);
+    expect(blocked.stoppedBeforeSubmit).toBe(true);
+    expect(nextClicked).not.toHaveBeenCalled();
+    expect(submitClicked).not.toHaveBeenCalled();
+
+    document.getElementById("submitBtn")?.remove();
     const first = advanceStep(document);
     expect(first.advanced).toBe(true);
     expect(nextClicked).toHaveBeenCalledTimes(1);
@@ -115,8 +124,23 @@ describe("copilot filler (#14)", () => {
     document.getElementById("nextBtn")?.remove();
     const second = advanceStep(document);
     expect(second.advanced).toBe(false);
-    expect(second.stoppedBeforeSubmit).toBe(true);
     expect(submitClicked).not.toHaveBeenCalled();
+  });
+
+  it("classifies a dual-signal button as submit (AUD-01 crafted DOM)", () => {
+    const crafted = document.createElement("button");
+    crafted.type = "button";
+    crafted.setAttribute("aria-label", "Next step");
+    crafted.textContent = "Submit Application";
+    document.body.append(crafted);
+    expect(classifyButton(crafted)).toBe("submit");
+
+    const ariaOnly = document.createElement("button");
+    ariaOnly.type = "button";
+    ariaOnly.setAttribute("aria-label", "Submit application");
+    ariaOnly.textContent = "Continue";
+    document.body.append(ariaOnly);
+    expect(classifyButton(ariaOnly)).toBe("submit");
   });
 
   it("attachPdfToFileInput assigns the tailored PDF to the file input", () => {

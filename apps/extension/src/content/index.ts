@@ -8,7 +8,12 @@ import {
   fillFromProfile,
   hasSubmitButton,
 } from "../autofill/filler.js";
-import { classifyField, type AutofillProfileLike } from "../autofill/mapper.js";
+import {
+  classifyField,
+  type AutofillProfileLike,
+  type FieldDescriptor,
+} from "../autofill/mapper.js";
+import type { CollectedField } from "../autofill/filler.js";
 
 /**
  * Content script entry.
@@ -37,6 +42,28 @@ interface FilledRecord {
   label: string;
   value: string;
   index: number;
+  descriptor?: FieldDescriptor;
+}
+
+/** AUD-14 (audit 2026-12-31): re-resolve a field by its descriptor
+ * fingerprint (label+name+id+tag+type) captured at plan time, so an
+ * SPA re-render between plan and fill cannot redirect an answer into
+ * whatever field now occupies the old index. Falls back to the index
+ * only when no fingerprint was supplied (legacy callers). */
+function resolveField(
+  fields: CollectedField[],
+  descriptor: FieldDescriptor | undefined,
+  index: number,
+): CollectedField | undefined {
+  if (!descriptor) return fields[index];
+  return fields.find(
+    (f) =>
+      f.descriptor.label === descriptor.label &&
+      f.descriptor.name === descriptor.name &&
+      f.descriptor.id === descriptor.id &&
+      f.descriptor.tag === descriptor.tag &&
+      f.descriptor.type === descriptor.type,
+  );
 }
 let lastFilled: FilledRecord[] = [];
 let lastUnfilled: Array<{ index: number; label: string; kind: string }> = [];
@@ -86,14 +113,25 @@ interface CopilotMessage {
   type: string;
   profile?: AutofillProfileLike;
   overwrite?: boolean;
-  answers?: Array<{ index: number; answer: string }>;
+  answers?: Array<{
+    index: number;
+    answer: string;
+    label?: string;
+    descriptor?: FieldDescriptor;
+  }>;
   filename?: string;
   contentBase64?: string;
 }
 
 function registerCopilotHandlers(config: PlatformConfig | null): void {
   chrome.runtime.onMessage.addListener(
-    (msg: CopilotMessage, _sender, sendResponse) => {
+    (msg: CopilotMessage, sender, sendResponse) => {
+      // AUD-14 defence-in-depth: only this extension's own pages /
+      // worker may drive the copilot handlers.
+      if (sender.id && sender.id !== chrome.runtime.id) {
+        sendResponse({ ok: false, error: "Untrusted sender." });
+        return;
+      }
       void (async () => {
         try {
           switch (msg.type) {
@@ -101,15 +139,19 @@ function registerCopilotHandlers(config: PlatformConfig | null): void {
               const report = fillFromProfile(document, msg.profile ?? {}, {
                 overwrite: msg.overwrite ?? false,
               });
-              lastFilled = report.filled.map((f) => ({
-                label: f.label,
-                value: f.value,
-                index: report.fields.findIndex(
+              lastFilled = report.filled.map((f) => {
+                const found = report.fields.find(
                   (c) =>
                     (c.element as HTMLInputElement).value === f.value &&
                     c.label === f.label,
-                ),
-              }));
+                );
+                return {
+                  label: f.label,
+                  value: f.value,
+                  index: found ? report.fields.indexOf(found) : -1,
+                  descriptor: found?.descriptor,
+                };
+              });
               lastUnfilled = report.unfilledLearnable.map((u) => ({
                 index: u.index,
                 label: u.label,
@@ -128,16 +170,25 @@ function registerCopilotHandlers(config: PlatformConfig | null): void {
               const fields = collectFields(document);
               let filledCount = 0;
               for (const entry of msg.answers ?? []) {
-                const target = fields[entry.index];
-                if (target) {
-                  fillElement(target.element, entry.answer);
-                  filledCount += 1;
-                  lastFilled.push({
-                    label: target.label,
-                    value: entry.answer,
-                    index: entry.index,
-                  });
+                const target = resolveField(
+                  fields,
+                  entry.descriptor,
+                  entry.index,
+                );
+                if (!target) continue;
+                // Never fill a sensitive-class field from a remembered
+                // answer, whatever the plan-time classification said.
+                if (classifyField(target.descriptor) === "sensitive") {
+                  continue;
                 }
+                fillElement(target.element, entry.answer);
+                filledCount += 1;
+                lastFilled.push({
+                  label: target.label,
+                  value: entry.answer,
+                  index: fields.indexOf(target),
+                  descriptor: target.descriptor,
+                });
               }
               sendResponse({ ok: true, filledCount });
               return;
@@ -176,7 +227,11 @@ function registerCopilotHandlers(config: PlatformConfig | null): void {
               };
               // (a) corrections to fields the copilot filled
               for (const record of lastFilled) {
-                const field = fields[record.index];
+                const field = resolveField(
+                  fields,
+                  record.descriptor,
+                  record.index,
+                );
                 if (!field) continue;
                 const current = (field.element as HTMLInputElement).value ?? "";
                 if (current !== record.value && current.trim() !== "") {
