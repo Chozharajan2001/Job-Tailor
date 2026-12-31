@@ -1,13 +1,13 @@
-import nodemailer from "nodemailer";
+import { createTransport, type Transporter } from "nodemailer";
 import { config } from "../config/index.js";
 
-let transporter: nodemailer.Transporter | null = null;
+let transporter: Transporter | null = null;
 
 /**
  * Create and cache Nodemailer transporter.
  * Returns null if SMTP is not configured.
  */
-function getTransporter(): nodemailer.Transporter | null {
+function getTransporter(): Transporter | null {
   if (transporter) return transporter;
 
   const { host, port, secure, user, pass } = config.email;
@@ -16,7 +16,7 @@ function getTransporter(): nodemailer.Transporter | null {
     return null;
   }
 
-  transporter = nodemailer.createTransport({
+  transporter = createTransport({
     host,
     port,
     secure, // true for 465, false for 587/25
