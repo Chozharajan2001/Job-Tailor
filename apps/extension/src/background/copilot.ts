@@ -110,6 +110,15 @@ async function copilotEnabled(): Promise<boolean> {
   return data.copilotEnabled !== false;
 }
 
+const COPILOT_DISABLED_ERROR =
+  "Copilot autofill is disabled in extension Settings.";
+
+/** AUD-13 (audit 2026-12-31): throw when the user turned the copilot
+ * off (checked at queue start, before filling, and per advance). */
+async function assertCopilotEnabled(): Promise<void> {
+  if (!(await copilotEnabled())) throw new Error(COPILOT_DISABLED_ERROR);
+}
+
 async function audit(
   event: string,
   extra: {
@@ -209,6 +218,7 @@ async function processQueueItem(
   };
 
   if (await checkCancelled()) return;
+  await assertCopilotEnabled();
   await updateQueueItem(id, (cur) => transition(cur, "opening"));
   await audit("queue_started", { details: { url: item.url } });
 
@@ -249,6 +259,7 @@ async function processQueueItem(
     }
     cachedProfile = profileRes.data;
   }
+  await assertCopilotEnabled();
   await audit("fill_started", { jobId });
   const fillRes = await sendToTab(tabId, {
     type: "COPILOT_FILL",
@@ -257,6 +268,7 @@ async function processQueueItem(
   if (!fillRes.ok) throw new Error(String(fillRes.error ?? "Fill failed."));
   await audit("fill_completed", { jobId });
 
+  await assertCopilotEnabled();
   await updateQueueItem(id, (cur) => transition(cur, "attaching"));
   if (jobId) {
     const pdf = await apiJson("POST", "/extension/tailored-resume", { jobId });
@@ -281,9 +293,14 @@ async function processQueueItem(
   await updateQueueItem(id, (cur) => transition(cur, "advancing"));
   for (let step = 0; step < 6; step += 1) {
     if (await checkCancelled()) return;
+    await assertCopilotEnabled();
     const next = await sendToTab(tabId, { type: "COPILOT_NEXT" });
     if (next.advanced) {
       await audit("next_click", { jobId, details: { step: step + 1 } });
+      // AUD-01: a submit control visible on the new step means this is
+      // the final/review step — stop here for the human, do not keep
+      // clicking Next into it.
+      if (next.hasSubmit || next.stoppedBeforeSubmit) break;
       await delay(1400);
       continue;
     }
@@ -329,10 +346,23 @@ async function runQueue(postDraft: PostDraftFn): Promise<void> {
 
 // --- Message entry point --------------------------------------------------------
 
+// AUD-13: message types that perform autofill automation. Manual
+// capture-save and queue bookkeeping stay available while disabled.
+const COPILOT_GATED_TYPES = new Set([
+  "COPILOT_GET_PROFILE",
+  "COPILOT_ANSWER",
+  "COPILOT_TAILORED_PDF",
+  "COPILOT_LEARN",
+  "QUEUE_START",
+]);
+
 export async function handleCopilotMessage(
   msg: CopilotMessage,
   postDraft: PostDraftFn,
 ): Promise<CopilotResponse> {
+  if (COPILOT_GATED_TYPES.has(msg.type) && !(await copilotEnabled())) {
+    return { ok: false, error: COPILOT_DISABLED_ERROR };
+  }
   switch (msg.type) {
     case "COPILOT_GET_PROFILE": {
       if (!(await copilotEnabled())) {

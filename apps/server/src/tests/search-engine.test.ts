@@ -805,6 +805,21 @@ describe("Advanced Job Search Engine (Sprint 2) Integration Suite", () => {
       });
       expect(spamLogs.length).toBe(1);
 
+      // AUD-03: a single non-admin flag is a signal only; the global
+      // row deactivates at the 3-distinct-user quorum.
+      expect((await CanonicalJob.findById(job._id))?.isActive).toBe(true);
+
+      await AnalyticsService.logInteraction(
+        new mongoose.Types.ObjectId().toString(),
+        job._id.toString(),
+        "flag_spam",
+      );
+      await AnalyticsService.logInteraction(
+        new mongoose.Types.ObjectId().toString(),
+        job._id.toString(),
+        "flag_spam",
+      );
+
       const updatedJob = await CanonicalJob.findById(job._id);
       expect(updatedJob?.verificationState).toBe("suspicious");
       expect(updatedJob?.isActive).toBe(false);

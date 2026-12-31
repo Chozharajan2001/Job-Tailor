@@ -39,6 +39,10 @@ chrome.runtime.onMessage.addListener(
     sender,
     sendResponse: (r: PostResult) => void,
   ) => {
+    // AUD-14 defence-in-depth: ignore messages from any other
+    // extension/context than our own (MV3 isolation already blocks
+    // web pages without externally_connectable).
+    if (sender.id && sender.id !== chrome.runtime.id) return false;
     if (msg?.type === "DETECTED" && msg.draft) {
       void handleDetected(msg.draft, sender.tab?.id ?? null);
       return false;

@@ -4,6 +4,10 @@ import { JobInteractionLog } from "../models/JobInteractionLog.model.js";
 import { CanonicalJob } from "../models/CanonicalJob.model.js";
 import { SourceRegistry } from "../models/SourceRegistry.model.js";
 import { CleanupService } from "./cleanup.service.js";
+import { User } from "../models/User.model.js";
+
+/** Distinct non-admin users whose same-type flag deactivates a job (AUD-03). */
+export const FLAG_QUORUM = 3;
 
 export class AnalyticsService {
   /**
@@ -65,57 +69,59 @@ export class AnalyticsService {
         if (existing) return;
       }
 
-      // Save log entry
-      await JobInteractionLog.create({
-        userId: new mongoose.Types.ObjectId(userId),
-        canonicalJobId: jobIdObj,
-        interactionType,
-        feedbackComment,
-      });
+      // Save log entry. The partial unique index (AUD-03) makes a
+      // racing duplicate a 11000 instead of a second counted flag.
+      try {
+        await JobInteractionLog.create({
+          userId: new mongoose.Types.ObjectId(userId),
+          canonicalJobId: jobIdObj,
+          interactionType,
+          feedbackComment,
+        });
+      } catch (err) {
+        if ((err as { code?: number })?.code === 11000) return;
+        throw err;
+      }
 
-      // Handle flagging impacts
+      // Handle flagging impacts (AUD-03/AUD-04, audit 2026-12-31).
+      // A single non-admin flag is only a signal in the log: the global
+      // row deactivates (and the source trust decays) once FLAG_QUORUM
+      // distinct users flag the same way, or immediately for an admin.
+      // still_hiring is per-user evidence in the log only — it must
+      // never whitewash the shared ghostRisk for every other user.
       if (
         interactionType === "flag_expired" ||
         interactionType === "flag_spam"
       ) {
-        const job = await CanonicalJob.findById(jobIdObj);
-        if (job) {
-          if (interactionType === "flag_expired") {
-            job.verificationState = "failed";
+        const flagCount = await JobInteractionLog.countDocuments({
+          canonicalJobId: jobIdObj,
+          interactionType,
+        });
+        const actor = await User.findById(userId).select("role").lean();
+        const quorumMet = actor?.role === "admin" || flagCount >= FLAG_QUORUM;
+        if (quorumMet) {
+          const job = await CanonicalJob.findById(jobIdObj);
+          const targetState =
+            interactionType === "flag_expired" ? "failed" : "suspicious";
+          const alreadyApplied =
+            job && !job.isActive && job.verificationState === targetState;
+          if (job && !alreadyApplied) {
+            job.verificationState = targetState;
             job.isActive = false;
             job.expiredAt = new Date();
             job.verificationError =
-              feedbackComment || "Flagged as expired by user";
+              feedbackComment ||
+              (interactionType === "flag_expired"
+                ? "Flagged as expired by users"
+                : "Flagged as spam by users");
             await job.save();
 
-            // Decay trust by 0.05
-            await CleanupService.decaySourceTrust(job.sourceId, 0.05);
-          } else {
-            // flag_spam
-            job.verificationState = "suspicious";
-            job.isActive = false; // Exclude from search/feed
-            job.expiredAt = new Date();
-            job.verificationError =
-              feedbackComment || "Flagged as spam by user";
-            await job.save();
-
-            // Decay trust by 0.10
-            await CleanupService.decaySourceTrust(job.sourceId, 0.1);
+            await CleanupService.decaySourceTrust(
+              job.sourceId,
+              interactionType === "flag_expired" ? 0.05 : 0.1,
+            );
           }
         }
-      }
-
-      if (interactionType === "still_hiring") {
-        // Deliberately narrower than flag_expired, which sets isActive=false:
-        // a user dispute pins the verdict, it never hides or resurrects a row.
-        await CanonicalJob.findByIdAndUpdate(jobIdObj, {
-          $set: {
-            userGhostVerdict: "real",
-            ghostRisk: 0,
-            ghostReasons: ["you marked this as still hiring"],
-            ghostEvaluatedAt: new Date(),
-          },
-        });
       }
     } catch (err) {
       console.error("⚠️ AnalyticsService: Failed to log interaction:", err);

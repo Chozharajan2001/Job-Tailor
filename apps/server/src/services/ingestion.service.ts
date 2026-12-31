@@ -161,20 +161,30 @@ export class IngestionService {
       descriptionHash,
     );
 
+    // AUD-02 (audit 2026-12-31): only trusted connector ingestion may
+    // mutate canonical text or reactivate a row. Paste/URL ingestion is
+    // user-influenced input matched by company+title+location keys, so
+    // letting it overwrite description (or resurrect a flagged job)
+    // would let any authenticated user rewrite the global corpus.
+    const trustedRefresh = input.sourceType === "api_connector";
+
     if (duplicate) {
-      // 6. Re-activate / update existing canonical job. Text is refreshed on
-      // re-sighting: without this the stored body freezes at first sight, so
-      // content drift is invisible and salary can never corroborate a listing.
-      if (duplicate.descriptionHash !== descriptionHash) {
+      // 6. Re-activate / update existing canonical job (trusted only).
+      // Text is refreshed on re-sighting: without this the stored body
+      // freezes at first sight, so content drift is invisible and
+      // salary can never corroborate a listing.
+      if (trustedRefresh && duplicate.descriptionHash !== descriptionHash) {
         duplicate.description = description;
         duplicate.descriptionHash = descriptionHash;
         duplicate.descriptionHashChanges =
           (duplicate.descriptionHashChanges ?? 0) + 1;
       }
       duplicate.lastSeenAt = new Date();
-      duplicate.isActive = true;
-      if (input.rawHtmlSnapshot) {
-        duplicate.rawHtmlSnapshot = input.rawHtmlSnapshot;
+      if (trustedRefresh) {
+        duplicate.isActive = true;
+        if (input.rawHtmlSnapshot) {
+          duplicate.rawHtmlSnapshot = input.rawHtmlSnapshot;
+        }
       }
       await duplicate.save();
       return duplicate;
@@ -228,7 +238,18 @@ export class IngestionService {
         const winner = await CanonicalJob.findOne({ dedupeKey });
         if (winner) {
           winner.lastSeenAt = new Date();
-          winner.isActive = true;
+          if (trustedRefresh) {
+            winner.isActive = true;
+            if (winner.descriptionHash !== descriptionHash) {
+              winner.description = description;
+              winner.descriptionHash = descriptionHash;
+              winner.descriptionHashChanges =
+                (winner.descriptionHashChanges ?? 0) + 1;
+            }
+            if (input.rawHtmlSnapshot) {
+              winner.rawHtmlSnapshot = input.rawHtmlSnapshot;
+            }
+          }
           await winner.save();
           return winner;
         }

@@ -49,28 +49,37 @@ export function mostRecentKey(record: PendingDraftsRecord): string | undefined {
 }
 
 /**
- * Remove one draft: the named tab's entry when tabId is given,
- * otherwise the most recent entry (legacy popup compat).
+ * Remove one draft. AUD-16 (audit 2026-12-31): with a concrete tabId
+ * only that tab's exact entry is removed (never another tab's draft
+ * via most-recent fallback). With no tabId (legacy popup compat) the
+ * legacy entry goes first, else the most recent.
  */
 export function removePendingDraft(
   record: PendingDraftsRecord,
   tabId?: number | null,
 ): PendingDraftsRecord {
   const next = { ...record };
-  const key =
-    tabId != null && next[keyFor(tabId)] ? keyFor(tabId) : mostRecentKey(next);
+  if (tabId != null) {
+    delete next[keyFor(tabId)];
+    return next;
+  }
+  const key = next[LEGACY_KEY] ? LEGACY_KEY : mostRecentKey(next);
   if (key) delete next[key];
   return next;
 }
 
-/** The draft for a tab, falling back to the most recent overall. */
+/**
+ * The draft for a tab (AUD-16): exact tab entry, else the legacy
+ * entry (tabId null). Never another tab's draft. With no tabId at
+ * all (caller could not determine one), fall back to most recent
+ * for legacy popup compat.
+ */
 export function pickDraftForTab(
   record: PendingDraftsRecord,
   tabId?: number | null,
 ): PendingDraftEntry | undefined {
   if (tabId != null) {
-    const exact = record[keyFor(tabId)];
-    if (exact) return exact;
+    return record[keyFor(tabId)] ?? record[LEGACY_KEY];
   }
   const key = mostRecentKey(record);
   return key ? record[key] : undefined;
