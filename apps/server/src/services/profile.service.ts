@@ -295,37 +295,45 @@ export async function uploadAndPopulateProfile(
   userId: string,
   file: Express.Multer.File,
 ): Promise<IProfile> {
-  const dataBuffer = fs.readFileSync(file.path);
-  const parser = new PDFParse({ data: dataBuffer });
-  const textResult = await parser.getText();
-  const rawText = textResult.text;
+  // AUD-29: the multer temp file and the pdf.js parser must be
+  // released on every path - success, empty text, extraction
+  // failure, AI-parse failure, and profile-write failure alike.
+  // Cleanup lives here (service level) so the controller never has
+  // to know about temp files, and cleanup errors must never mask
+  // the real result/error, hence the swallowed rejections.
+  let parser: PDFParse | undefined;
+  try {
+    const dataBuffer = fs.readFileSync(file.path);
+    parser = new PDFParse({ data: dataBuffer });
+    const textResult = await parser.getText();
+    const rawText = textResult.text;
 
-  if (!rawText || !rawText.trim()) {
-    throw new ApiError(
-      400,
-      "PDF_EMPTY",
-      "Could not extract text from the PDF file. Ensure the PDF is not a scanned image.",
-    );
+    if (!rawText || !rawText.trim()) {
+      throw new ApiError(
+        400,
+        "PDF_EMPTY",
+        "Could not extract text from the PDF file. Ensure the PDF is not a scanned image.",
+      );
+    }
+    const parsedData = await parseResumeText(rawText);
+
+    const profile = await upsertProfileFromParsed(userId, parsedData);
+
+    if (!profile) {
+      throw new ApiError(
+        500,
+        "PROFILE_UPDATE_FAILED",
+        "Failed to update profile.",
+      );
+    }
+
+    return profile;
+  } finally {
+    if (parser) {
+      await parser.destroy().catch(() => {});
+    }
+    await fs.promises.unlink(file.path).catch(() => {});
   }
-  // console.log(192, rawText);
-  const parsedData = await parseResumeText(rawText);
-
-  const profile = await upsertProfileFromParsed(userId, parsedData);
-
-  // Clean up temp file asynchronously
-  fs.unlink(file.path, (err) => {
-    if (err) console.error("Error deleting temp file:", err);
-  });
-
-  if (!profile) {
-    throw new ApiError(
-      500,
-      "PROFILE_UPDATE_FAILED",
-      "Failed to update profile.",
-    );
-  }
-
-  return profile;
 }
 
 // ─── Education CRUD ───────────────────────────────────────────

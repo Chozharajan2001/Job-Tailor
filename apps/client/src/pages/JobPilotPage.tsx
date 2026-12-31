@@ -108,6 +108,10 @@ export default function JobPilotPage() {
   const [selectedJobId, setSelectedJobId] = useState("");
   const findReferrals = useFindReferrals();
   const [matches, setMatches] = useState<ReferralMatch[]>([]);
+  // Matches are bound to the job they were found for (AUD-22): changing
+  // the selected job clears them so a pitch is never composed for the
+  // new job against a contact matched for the old one.
+  const [matchesForJobId, setMatchesForJobId] = useState<string | null>(null);
 
   const outreachQuery = useOutreachList();
   const outreachList = outreachQuery.data?.data ?? [];
@@ -123,6 +127,7 @@ export default function JobPilotPage() {
   );
   const detailQuery = useOutreachDetail(selectedOutreachId);
   const detail = detailQuery.data?.data;
+  const visibleMatches = matchesForJobId === selectedJobId ? matches : [];
 
   return (
     <div className="p-8 max-w-5xl mx-auto space-y-6">
@@ -334,7 +339,11 @@ export default function JobPilotPage() {
           <select
             aria-label="Job for referral search"
             value={selectedJobId}
-            onChange={(e) => setSelectedJobId(e.target.value)}
+            onChange={(e) => {
+              setSelectedJobId(e.target.value);
+              setMatches([]);
+              setMatchesForJobId(null);
+            }}
             className="flex-1 min-w-56 px-3 py-2 border rounded-lg text-sm"
           >
             <option value="">Choose a job…</option>
@@ -347,21 +356,25 @@ export default function JobPilotPage() {
           <button
             type="button"
             disabled={!selectedJobId || findReferrals.isPending}
-            onClick={() =>
-              findReferrals.mutate(selectedJobId, {
-                onSuccess: (res) => setMatches(res.data),
+            onClick={() => {
+              const jobId = selectedJobId;
+              findReferrals.mutate(jobId, {
+                onSuccess: (res) => {
+                  setMatches(res.data);
+                  setMatchesForJobId(jobId);
+                },
                 onError: (err) =>
                   toast.error(errText(err, "Referral search failed.")),
-              })
-            }
+              });
+            }}
             className="px-4 py-2 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-primary/90 disabled:opacity-50 cursor-pointer"
           >
             Find people
           </button>
         </div>
-        {matches.length > 0 && (
+        {visibleMatches.length > 0 && (
           <ul className="space-y-2">
-            {matches.map((m) => (
+            {visibleMatches.map((m) => (
               <li
                 key={m.contact.id}
                 className="border rounded-lg p-3 flex items-start justify-between gap-3"
@@ -379,7 +392,9 @@ export default function JobPilotPage() {
                 </div>
                 <button
                   type="button"
-                  disabled={compose.isPending}
+                  disabled={
+                    compose.isPending || matchesForJobId !== selectedJobId
+                  }
                   onClick={() =>
                     compose.mutate(
                       { jobId: selectedJobId, contactId: m.contact.id },
@@ -437,6 +452,7 @@ export default function JobPilotPage() {
                   {o.status === "draft" && (
                     <button
                       type="button"
+                      disabled={approve.isPending}
                       onClick={() =>
                         approve.mutate(o.id, {
                           onSuccess: () =>
@@ -447,7 +463,7 @@ export default function JobPilotPage() {
                             toast.error(errText(err, "Could not approve.")),
                         })
                       }
-                      className="flex items-center gap-1 px-3 py-1.5 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-primary/90 cursor-pointer"
+                      className="flex items-center gap-1 px-3 py-1.5 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                     >
                       <Check className="w-4 h-4" /> Approve pitch
                     </button>
@@ -455,6 +471,7 @@ export default function JobPilotPage() {
                   {o.status === "approved" && (
                     <button
                       type="button"
+                      disabled={send.isPending}
                       onClick={() =>
                         send.mutate(o.id, {
                           onSuccess: () => toast.success("Outreach sent."),
@@ -464,7 +481,7 @@ export default function JobPilotPage() {
                             ),
                         })
                       }
-                      className="flex items-center gap-1 px-3 py-1.5 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-primary/90 cursor-pointer"
+                      className="flex items-center gap-1 px-3 py-1.5 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                     >
                       <Send className="w-4 h-4" /> Send
                     </button>
@@ -474,6 +491,7 @@ export default function JobPilotPage() {
                     o.status === "replied_question") && (
                     <button
                       type="button"
+                      disabled={poll.isPending}
                       onClick={() =>
                         poll.mutate(o.id, {
                           onSuccess: () =>
@@ -484,7 +502,7 @@ export default function JobPilotPage() {
                             ),
                         })
                       }
-                      className="flex items-center gap-1 px-3 py-1.5 border rounded-lg text-sm hover:bg-gray-50 cursor-pointer"
+                      className="flex items-center gap-1 px-3 py-1.5 border rounded-lg text-sm hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                     >
                       <MessageSquareReply className="w-4 h-4" /> Check replies
                     </button>
@@ -494,6 +512,7 @@ export default function JobPilotPage() {
                     o.status === "replied_question") && (
                     <button
                       type="button"
+                      disabled={createFollowUp.isPending}
                       onClick={() =>
                         createFollowUp.mutate(o.id, {
                           onSuccess: () =>
@@ -506,7 +525,7 @@ export default function JobPilotPage() {
                             ),
                         })
                       }
-                      className="flex items-center gap-1 px-3 py-1.5 border rounded-lg text-sm hover:bg-gray-50 cursor-pointer"
+                      className="flex items-center gap-1 px-3 py-1.5 border rounded-lg text-sm hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                     >
                       <Clock className="w-4 h-4" /> Draft follow-up
                     </button>
@@ -514,6 +533,7 @@ export default function JobPilotPage() {
                   {o.status === "follow_up_due" && (
                     <button
                       type="button"
+                      disabled={sendFollowUp.isPending}
                       onClick={() =>
                         sendFollowUp.mutate(o.id, {
                           onSuccess: () => toast.success("Follow-up sent."),
@@ -523,7 +543,7 @@ export default function JobPilotPage() {
                             ),
                         })
                       }
-                      className="flex items-center gap-1 px-3 py-1.5 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-primary/90 cursor-pointer"
+                      className="flex items-center gap-1 px-3 py-1.5 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                     >
                       <Send className="w-4 h-4" /> Send follow-up
                     </button>
@@ -531,6 +551,7 @@ export default function JobPilotPage() {
                   {o.status !== "closed" && (
                     <button
                       type="button"
+                      disabled={closeOutreach.isPending}
                       onClick={() =>
                         closeOutreach.mutate(o.id, {
                           onSuccess: () => toast.success("Outreach closed."),
@@ -540,7 +561,7 @@ export default function JobPilotPage() {
                             ),
                         })
                       }
-                      className="flex items-center gap-1 px-3 py-1.5 border rounded-lg text-sm text-muted-foreground hover:bg-gray-50 cursor-pointer"
+                      className="flex items-center gap-1 px-3 py-1.5 border rounded-lg text-sm text-muted-foreground hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                     >
                       <X className="w-4 h-4" /> Close
                     </button>

@@ -47,18 +47,30 @@ export const useAuthStore = create<AuthState>()(
 
         // Lazily import to avoid a circular dependency (api -> authStore)
         const { api } = await import("../services/api");
-        const restored = await api.trySilentRefresh();
+        const result = await api.trySilentRefreshDetailed();
 
-        if (restored) {
+        if (result.status === "restored") {
           set({
             isAuthenticated: true,
             isLoading: false,
             sessionExpired: false,
           });
-        } else {
-          // Cookie expired or invalid — fully reset and clear any stale caches
+        } else if (result.status === "rejected") {
+          // Cookie expired or invalid - fully reset and clear any stale caches
           set({
             user: null,
+            accessToken: null,
+            isAuthenticated: false,
+            isLoading: false,
+            sessionExpired: false,
+          });
+        } else {
+          // Unavailable (network failure, 5xx, ...): the server gave no
+          // verdict and the cookie may still be valid. Keep the persisted
+          // user instead of wiping the session on a flaky reload; the next
+          // load retries the silent refresh. Only authentication is
+          // deferred - there is no usable access token right now.
+          set({
             accessToken: null,
             isAuthenticated: false,
             isLoading: false,

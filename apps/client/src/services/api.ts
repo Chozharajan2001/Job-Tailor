@@ -28,6 +28,53 @@ export class ApiError extends Error {
   }
 }
 
+const NETWORK_ERROR_MESSAGE =
+  "Network error \u2014 please check your connection and try again.";
+
+/**
+ * Why a silent refresh failed. "rejected" means the server refused the
+ * refresh cookie (401/403, or a malformed success payload) and the session
+ * really is over. "unavailable" means the server gave no verdict (network
+ * failure, 5xx, ...): the cookie may still be valid, so callers must not
+ * treat it as a logout or wipe the persisted user.
+ */
+export type SilentRefreshFailureKind = "rejected" | "unavailable";
+
+export type SilentRefreshResult =
+  | { status: "restored"; accessToken: string }
+  | { status: SilentRefreshFailureKind; httpStatus?: number };
+
+export class SilentRefreshError extends Error {
+  readonly kind: SilentRefreshFailureKind;
+  readonly status?: number;
+
+  constructor(
+    kind: SilentRefreshFailureKind,
+    message: string,
+    status?: number,
+  ) {
+    super(message);
+    this.name = "SilentRefreshError";
+    this.kind = kind;
+    this.status = status;
+  }
+}
+
+/**
+ * Decode a base64url JWT segment. Plain atob() only understands standard
+ * base64 and throws on the '-'/'_' alphabet JWTs use, so map the alphabet
+ * back and re-pad to a multiple of 4 before decoding.
+ */
+export function decodeBase64UrlPayload<T>(segment: string): T | null {
+  try {
+    const base64 = segment.replace(/-/g, "+").replace(/_/g, "/");
+    const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, "=");
+    return JSON.parse(atob(padded)) as T;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Typed API client for JobTailor backend.
  * Auto-injects JWT tokens, handles errors consistently.
@@ -80,44 +127,88 @@ class ApiClient {
   }
 
   /**
-   * Public silent refresh — used on app boot to restore a session from the
-   * HttpOnly refresh cookie. Returns true when a fresh access token was set.
+   * Public silent refresh -- used on app boot to restore a session from the
+   * HttpOnly refresh cookie. Returns a typed result so a network failure
+   * (cookie may still be valid) is distinguishable from a rejected cookie
+   * (401/403): see SilentRefreshResult.
+   */
+  async trySilentRefreshDetailed(): Promise<SilentRefreshResult> {
+    try {
+      const accessToken = await this.getRefreshMutex();
+      return { status: "restored", accessToken };
+    } catch (err) {
+      if (err instanceof SilentRefreshError) {
+        return err.status !== undefined
+          ? { status: err.kind, httpStatus: err.status }
+          : { status: err.kind };
+      }
+      return { status: "unavailable" };
+    }
+  }
+
+  /**
+   * Boolean convenience wrapper kept for existing callers. New code that
+   * must react to *why* a refresh failed should use the detailed result.
    */
   async trySilentRefresh(): Promise<boolean> {
-    try {
-      await this.getRefreshMutex();
-      return true;
-    } catch {
-      return false;
-    }
+    return (await this.trySilentRefreshDetailed()).status === "restored";
   }
 
   /**
    * Perform silent token refresh using HttpOnly refresh cookie
    */
   private async performSilentRefresh(): Promise<string> {
-    const refreshRes = await fetch(`${this.baseUrl}/auth/refresh`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "include",
-    });
-
-    if (!refreshRes.ok) {
-      // Refresh failed - trigger session expiry
-      useAuthStore.getState().setSessionExpired(true);
-      throw new Error("Token refresh failed");
+    let refreshRes: Response;
+    try {
+      refreshRes = await fetch(`${this.baseUrl}/auth/refresh`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+      });
+    } catch {
+      // Network failure: no verdict from the server, the cookie may still
+      // be valid. Never expire the session on this path.
+      throw new SilentRefreshError(
+        "unavailable",
+        "Token refresh network error",
+      );
     }
 
-    const refreshData = await refreshRes.json().catch(() => null);
-    const newAccessToken = refreshData?.data?.accessToken;
+    if (!refreshRes.ok) {
+      if (refreshRes.status === 401 || refreshRes.status === 403) {
+        // Refresh cookie rejected - the session really is over.
+        useAuthStore.getState().setSessionExpired(true);
+        throw new SilentRefreshError(
+          "rejected",
+          "Token refresh failed",
+          refreshRes.status,
+        );
+      }
+      // 5xx / 429 / ...: transient server trouble, not a session verdict.
+      throw new SilentRefreshError(
+        "unavailable",
+        "Token refresh failed",
+        refreshRes.status,
+      );
+    }
+
+    const refreshData: unknown = await refreshRes.json().catch(() => null);
+    const newAccessToken = (
+      refreshData as { data?: { accessToken?: unknown } } | null
+    )?.data?.accessToken;
 
     if (typeof newAccessToken !== "string" || newAccessToken.length === 0) {
       useAuthStore.getState().setSessionExpired(true);
-      throw new Error("Token refresh returned an invalid payload");
+      throw new SilentRefreshError(
+        "rejected",
+        "Token refresh returned an invalid payload",
+      );
     }
 
-    // Save new token to Zustand store (memory only)
+    // Save new token to Zustand store (memory only), then arm the
+    // proactive timer for this exact token once.
     this.setToken(newAccessToken);
+    this.scheduleProactiveRefresh(newAccessToken);
 
     return newAccessToken;
   }
@@ -127,40 +218,56 @@ class ApiClient {
    * For 15min token, refresh at 12min
    */
   private proactiveRefreshTimer: ReturnType<typeof setTimeout> | null = null;
+  private scheduledRefreshForToken: string | null = null;
 
   private scheduleProactiveRefresh(token: string): void {
-    // Clear existing timer
+    // Arm once per token. Re-arming on every request would keep deferring
+    // the refresh for active users and it would never fire.
+    if (
+      token === this.scheduledRefreshForToken &&
+      this.proactiveRefreshTimer !== null
+    ) {
+      return;
+    }
+
     if (this.proactiveRefreshTimer) {
       clearTimeout(this.proactiveRefreshTimer);
     }
+    this.proactiveRefreshTimer = null;
+    this.scheduledRefreshForToken = null;
 
     try {
-      // Decode JWT to get expiry
       const parts = token.split(".");
       if (parts.length !== 3) return;
 
       const payloadPart = parts[1];
       if (!payloadPart) return;
 
-      const payload = JSON.parse(atob(payloadPart));
-      if (typeof payload.exp !== "number") return;
+      const payload = decodeBase64UrlPayload<{ exp?: unknown }>(payloadPart);
+      if (!payload || typeof payload.exp !== "number") return;
 
-      const expiry = payload.exp * 1000; // Convert to milliseconds
-      const now = Date.now();
-      const lifetime = expiry - now;
+      const expiry = payload.exp * 1000;
+      const lifetime = expiry - Date.now();
 
       // Refresh at 80% of lifetime (e.g., 12min for 15min token)
       const refreshAt = lifetime * 0.8;
 
       if (refreshAt > 0 && refreshAt < lifetime) {
+        this.scheduledRefreshForToken = token;
         this.proactiveRefreshTimer = setTimeout(() => {
+          this.proactiveRefreshTimer = null;
+          if (this.scheduledRefreshForToken === token) {
+            this.scheduledRefreshForToken = null;
+          }
           this.getRefreshMutex().catch(() => {
-            // Silent refresh failed - session expired modal will handle
+            // A rejected refresh already flagged session-expired inside
+            // performSilentRefresh; an unavailable one leaves the session
+            // intact for the next request/boot attempt.
           });
         }, refreshAt);
       }
     } catch {
-      // Ignore decode errors
+      // Ignore decode errors (decodeBase64UrlPayload already returns null).
     }
   }
 
@@ -205,11 +312,7 @@ class ApiClient {
         credentials: "include",
       });
     } catch {
-      throw new ApiError(
-        0,
-        null,
-        "Network error — please check your connection and try again.",
-      );
+      throw new ApiError(0, null, NETWORK_ERROR_MESSAGE);
     }
 
     // Handle errors
@@ -221,34 +324,52 @@ class ApiClient {
         !endpoint.includes("/auth/register") &&
         !endpoint.includes("/auth/refresh")
       ) {
+        let newAccessToken: string | null = null;
         try {
           // Use mutex to prevent multiple concurrent refreshes
-          const newAccessToken = await this.getRefreshMutex();
+          newAccessToken = await this.getRefreshMutex();
+        } catch (refreshErr) {
+          // Only a rejected refresh ends the session. An unavailable
+          // refresh (network/5xx) proves nothing about the cookie, so it
+          // must not raise the session-expired modal; fall through to the
+          // original 401 error below.
+          const refreshUnavailable =
+            refreshErr instanceof SilentRefreshError &&
+            refreshErr.kind === "unavailable";
+          if (!refreshUnavailable) {
+            useAuthStore.getState().setSessionExpired(true);
+          }
+        }
 
-          // Retry original request with new token
+        if (newAccessToken !== null) {
+          // Retry outside the refresh try/catch: a retry failure (403/404/
+          // 5xx/network) is the real error for this request and must
+          // propagate as-is, not be conflated with a refresh failure.
           headers["Authorization"] = `Bearer ${newAccessToken}`;
-          const retryResponse = await fetch(url, {
-            ...fetchOptions,
-            headers,
-            credentials: "include",
-          });
+          let retryResponse: Response;
+          try {
+            retryResponse = await fetch(url, {
+              ...fetchOptions,
+              headers,
+              credentials: "include",
+            });
+          } catch {
+            throw new ApiError(0, null, NETWORK_ERROR_MESSAGE);
+          }
 
           if (retryResponse.ok) {
             return retryResponse.json();
           }
 
-          const errorBody = await retryResponse
+          const retryErrorBody = await retryResponse
             .json()
             .catch(() => ({ error: { message: "Request failed" } }));
           throw new ApiError(
             retryResponse.status,
-            errorBody,
-            errorBody.error?.message || `API Error: ${retryResponse.status}`,
+            retryErrorBody,
+            retryErrorBody.error?.message ||
+              `API Error: ${retryResponse.status}`,
           );
-        } catch (refreshErr) {
-          console.error("Silent refresh failed:", refreshErr);
-          // Trigger session expiration popup modal
-          useAuthStore.getState().setSessionExpired(true);
         }
       }
 

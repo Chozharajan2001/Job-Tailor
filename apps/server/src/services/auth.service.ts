@@ -314,18 +314,28 @@ export async function verifyEmail(token: string): Promise<void> {
 }
 
 /**
- * Resend email verification
+ * Resend email verification. Rotates the stored token hash and
+ * returns the plaintext token + expiry for the caller to email
+ * (mirroring registerUser); null for unknown/verified emails.
  */
-export async function resendVerificationEmail(email: string): Promise<void> {
+export interface ResendVerificationResult {
+  email: string;
+  verificationToken: string;
+  verificationExpires: Date;
+}
+
+export async function resendVerificationEmail(
+  email: string,
+): Promise<ResendVerificationResult | null> {
   const user = await User.findOne({ email: email.toLowerCase() });
 
   // Always return silently — don't reveal whether email exists
   if (!user) {
-    return;
+    return null;
   }
 
   if (user.emailVerified) {
-    return; // Already verified
+    return null; // Already verified
   }
 
   // Generate new verification token
@@ -340,8 +350,17 @@ export async function resendVerificationEmail(email: string): Promise<void> {
     emailVerificationExpires: verificationExpires,
   });
 
-  // Send verification email (controller handles this)
   auditLogger.emailVerificationSent({ email: user.email, ip: "unknown" });
+
+  // Plaintext token returned for the controller to email, mirroring
+  // the register flow (registerUser): only its SHA-256 hash is stored
+  // above. Unknown / already-verified addresses return null above, so
+  // callers keep silent-success semantics (no account enumeration).
+  return {
+    email: user.email,
+    verificationToken,
+    verificationExpires,
+  };
 }
 
 /**

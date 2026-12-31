@@ -5,9 +5,13 @@ import {
 } from "../utils/dashboardOnboarding";
 
 describe("dashboard onboarding (#7)", () => {
-  it("treats missing or all-zero data as empty", () => {
-    expect(isDashboardEmpty(undefined)).toBe(true);
-    expect(isDashboardEmpty(null)).toBe(true);
+  it("treats missing data as unknown, not empty (AUD-20)", () => {
+    // A failed/not-yet-loaded overview must never look like a new account.
+    expect(isDashboardEmpty(undefined)).toBe(false);
+    expect(isDashboardEmpty(null)).toBe(false);
+  });
+
+  it("treats all-zero data as empty", () => {
     expect(isDashboardEmpty({})).toBe(true);
     expect(
       isDashboardEmpty({

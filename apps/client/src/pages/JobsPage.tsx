@@ -661,15 +661,30 @@ export default function JobsPage() {
           globalLocationInput={globalLocationInput}
           onLocationChange={setGlobalLocationInput}
           globalWorkType={globalWorkType}
-          onWorkTypeChange={setGlobalWorkType}
+          onWorkTypeChange={(v) => {
+            setGlobalWorkType(v);
+            setGlobalPage(1);
+          }}
           globalEmploymentType={globalEmploymentType}
-          onEmploymentTypeChange={setGlobalEmploymentType}
+          onEmploymentTypeChange={(v) => {
+            setGlobalEmploymentType(v);
+            setGlobalPage(1);
+          }}
           globalSalaryMin={globalSalaryMin}
-          onSalaryMinChange={setGlobalSalaryMin}
+          onSalaryMinChange={(v) => {
+            setGlobalSalaryMin(v);
+            setGlobalPage(1);
+          }}
           globalSortBy={globalSortBy}
-          onSortByChange={setGlobalSortBy}
+          onSortByChange={(v) => {
+            setGlobalSortBy(v);
+            setGlobalPage(1);
+          }}
           globalHideGhosts={globalHideGhosts}
-          onHideGhostsChange={setGlobalHideGhosts}
+          onHideGhostsChange={(v) => {
+            setGlobalHideGhosts(v);
+            setGlobalPage(1);
+          }}
           showSaveSearch={shouldShowSaveSearch(
             submittedQuery,
             submittedLocation,

@@ -125,3 +125,124 @@ describe("workday heading-scoped marker", () => {
     ).toBe(true);
   });
 });
+
+describe("AUD-44 URL/title-only signals never fire alone", () => {
+  it("greenhouse: does not fire on a thank-you URL with no confirmation heading", () => {
+    expect(
+      greenhouseDetector.isApplicationSubmitted({
+        url: "https://boards.greenhouse.io/acme/jobs/123/thank-you",
+        document: docWith("<p>whatever</p>", "Acme"),
+      }),
+    ).toBe(false);
+  });
+
+  it("greenhouse: does not fire on a thank-you URL with only a job-title heading", () => {
+    expect(
+      greenhouseDetector.isApplicationSubmitted({
+        url: "https://boards.greenhouse.io/acme/jobs/123/thank-you",
+        document: docWith("<h1>Senior Engineer</h1><p>done</p>", "Acme"),
+      }),
+    ).toBe(false);
+  });
+
+  it("lever: does not fire on a thank-you URL with no confirmation heading", () => {
+    expect(
+      leverDetector.isApplicationSubmitted({
+        url: "https://jobs.lever.co/acme/abc-123/thank-you",
+        document: docWith("<p>done</p>"),
+      }),
+    ).toBe(false);
+  });
+
+  it("ashby: does not fire on an applications/success URL with no confirmation heading", () => {
+    expect(
+      ashbyDetector.isApplicationSubmitted({
+        url: "https://jobs.ashbyhq.com/acme/uuid/applications/success/abc",
+        document: docWith("<p>done</p>"),
+      }),
+    ).toBe(false);
+  });
+
+  it("workday: does not fire on an Application Complete title with no confirmation heading", () => {
+    expect(
+      workdayDetector.isApplicationSubmitted({
+        url: "https://acme.wd1.myworkdayjobs.com/en-US/Ext/job/x/JR-1/apply",
+        document: docWith("<p>ok</p>", "Application Complete"),
+      }),
+    ).toBe(false);
+  });
+
+  it("workday: does not fire on an Application Complete title with only a job-title heading", () => {
+    expect(
+      workdayDetector.isApplicationSubmitted({
+        url: "https://acme.wd1.myworkdayjobs.com/x",
+        document: docWith("<h1>Data Engineer</h1>", "Application Complete"),
+      }),
+    ).toBe(false);
+  });
+});
+
+describe("AUD-44 URL/title corroborate a generic confirmation heading", () => {
+  it("greenhouse: fires on a thank-you URL + generic thank-you heading", () => {
+    expect(
+      greenhouseDetector.isApplicationSubmitted({
+        url: "https://boards.greenhouse.io/acme/jobs/123/thank-you",
+        document: docWith("<h2>Thank you!</h2>"),
+      }),
+    ).toBe(true);
+  });
+
+  it("greenhouse: a generic thank-you heading alone (no corroborating URL) does not fire", () => {
+    expect(
+      greenhouseDetector.isApplicationSubmitted({
+        url: "https://boards.greenhouse.io/acme/jobs/123",
+        document: docWith("<h2>Thank you!</h2>"),
+      }),
+    ).toBe(false);
+  });
+
+  it("lever: fires on a thank-you URL + generic thank-you heading", () => {
+    expect(
+      leverDetector.isApplicationSubmitted({
+        url: "https://jobs.lever.co/acme/abc-123/thank-you",
+        document: docWith("<h2>Thank you!</h2>"),
+      }),
+    ).toBe(true);
+  });
+
+  it("ashby: fires on an applications/success URL + generic thank-you heading", () => {
+    expect(
+      ashbyDetector.isApplicationSubmitted({
+        url: "https://jobs.ashbyhq.com/acme/uuid/applications/success/abc",
+        document: docWith("<h2>Thank you!</h2>"),
+      }),
+    ).toBe(true);
+  });
+
+  it("workday: fires on an Application Complete title + generic thank-you heading", () => {
+    expect(
+      workdayDetector.isApplicationSubmitted({
+        url: "https://acme.wd1.myworkdayjobs.com/x",
+        document: docWith("<h2>Thank you!</h2>", "Application Complete"),
+      }),
+    ).toBe(true);
+  });
+
+  it("workday: a generic thank-you heading alone (no corroborating title) does not fire", () => {
+    expect(
+      workdayDetector.isApplicationSubmitted({
+        url: "https://acme.wd1.myworkdayjobs.com/x",
+        document: docWith("<h2>Thank you!</h2>", "Data Engineer"),
+      }),
+    ).toBe(false);
+  });
+
+  it("workday: fires on an Application complete heading even without a title signal", () => {
+    expect(
+      workdayDetector.isApplicationSubmitted({
+        url: "https://acme.wd1.myworkdayjobs.com/x",
+        document: docWith("<h2>Application complete</h2>", "Confirmation"),
+      }),
+    ).toBe(true);
+  });
+});

@@ -15,7 +15,7 @@ interface IApplication {
     workType?: string;
     jdRawText?: string;
     parsedJD?: unknown;
-  };
+  } | null;
   resumeId: {
     _id: string;
     versionLabel?: string;
@@ -24,7 +24,7 @@ interface IApplication {
     skills?: Array<{ name: string }>;
     experience?: unknown[];
     projects?: unknown[];
-  };
+  } | null;
   status: string;
   timelineEvents?: Array<{
     event: string;
@@ -36,7 +36,7 @@ interface IApplication {
 export default function InterviewModePage() {
   const { id } = useParams<{ id: string }>();
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: queryKeys.applications.detail(id),
     queryFn: () =>
       api.get<{ application: IApplication }>(`/applications/${id}`),
@@ -50,6 +50,33 @@ export default function InterviewModePage() {
     return (
       <div className="h-screen flex items-center justify-center">
         <div className="animate-spin w-8 h-8 border-3 border-primary border-t-transparent rounded-full" />
+      </div>
+    );
+  }
+
+  if (isError && data === undefined) {
+    return (
+      <div className="p-8 text-center" role="alert">
+        <h2 className="text-xl font-semibold mb-2">
+          Couldn't load this application
+        </h2>
+        <p className="text-muted-foreground">
+          Something went wrong while loading it. Please try again - this is a
+          loading error, not a missing application.
+        </p>
+        <button
+          type="button"
+          onClick={() => void refetch()}
+          className="mt-4 px-4 py-2 bg-primary text-white text-sm rounded-lg hover:bg-primary/90 cursor-pointer"
+        >
+          Retry
+        </button>
+        <Link
+          to="/tracker"
+          className="inline-block mt-4 ml-4 text-primary hover:underline"
+        >
+          Back to Tracker
+        </Link>
       </div>
     );
   }
@@ -86,8 +113,14 @@ export default function InterviewModePage() {
             ← Back to Tracker
           </Link>
           <span className="text-gray-700">|</span>
-          <h1 className="font-semibold">{job.jobTitle}</h1>
-          <span className="text-primary font-medium">@ {job.companyName}</span>
+          <h1 className="font-semibold">
+            {job?.jobTitle ?? "Job details unavailable"}
+          </h1>
+          {job?.companyName ? (
+            <span className="text-primary font-medium">
+              @ {job.companyName}
+            </span>
+          ) : null}
           <span
             className={`text-xs px-2 py-0.5 rounded-full ${app.status === "interview" ? "bg-purple-500/20 text-purple-300" : "bg-gray-800 text-gray-400"}`}
           >
@@ -126,14 +159,16 @@ export default function InterviewModePage() {
 
             {/* JD Header */}
             <div className="space-y-1">
-              <h2 className="text-2xl font-bold">{job.jobTitle}</h2>
+              <h2 className="text-2xl font-bold">
+                {job?.jobTitle ?? "Job details unavailable"}
+              </h2>
               <p className="text-xl text-primary font-medium">
-                {job.companyName}
+                {job?.companyName ?? "Unknown company"}
               </p>
-              {(job.location || job.workType) && (
+              {(job?.location || job?.workType) && (
                 <div className="flex gap-2 mt-2 text-sm text-gray-400">
-                  {job.location && <span>{job.location}</span>}
-                  {job.workType && <span>· {job.workType}</span>}
+                  {job?.location && <span>{job.location}</span>}
+                  {job?.workType && <span>· {job.workType}</span>}
                 </div>
               )}
             </div>
@@ -141,7 +176,7 @@ export default function InterviewModePage() {
             {/* Raw JD Text */}
             <article className="bg-gray-900 rounded-xl p-6 border border-gray-800 leading-relaxed text-sm text-gray-300">
               <pre className="whitespace-pre-wrap font-sans">
-                {job.jdRawText || "No raw JD text available."}
+                {job?.jdRawText || "No raw JD text available."}
               </pre>
             </article>
           </div>
@@ -162,14 +197,14 @@ export default function InterviewModePage() {
               <h2 className="text-2xl font-bold text-gray-900">
                 Your Tailored Resume
               </h2>
-              {resume.versionLabel && (
+              {resume?.versionLabel && (
                 <p className="text-sm text-gray-500 mt-1">
                   {resume.versionLabel}
                 </p>
               )}
 
               {/* Summary */}
-              {resume.tailoredSummary && (
+              {resume?.tailoredSummary && (
                 <div className="mt-4 bg-blue-50/50 p-4 rounded-lg border border-blue-100">
                   <p className="text-sm text-gray-700 leading-relaxed italic">
                     {resume.tailoredSummary}
@@ -179,7 +214,7 @@ export default function InterviewModePage() {
             </div>
 
             {/* Skills Section */}
-            {resume.skills && resume.skills.length > 0 && (
+            {resume?.skills && resume.skills.length > 0 && (
               <section>
                 <h3 className="text-sm font-bold uppercase tracking-wide text-gray-500 mb-2">
                   Skills
@@ -198,7 +233,7 @@ export default function InterviewModePage() {
             )}
 
             {/* Experience Section */}
-            {resume.experience && resume.experience.length > 0 && (
+            {resume?.experience && resume.experience.length > 0 && (
               <section>
                 <h3 className="text-sm font-bold uppercase tracking-wide text-gray-500 mb-3">
                   Experience
@@ -240,7 +275,7 @@ export default function InterviewModePage() {
             )}
 
             {/* Projects Section */}
-            {resume.projects && resume.projects.length > 0 && (
+            {resume?.projects && resume.projects.length > 0 && (
               <section>
                 <h3 className="text-sm font-bold uppercase tracking-wide text-gray-500 mb-3">
                   Projects
@@ -278,13 +313,19 @@ export default function InterviewModePage() {
             )}
 
             {/* Fallback when no resume data */}
-            {!resume.tailoredSummary &&
-              (!resume.skills || resume.skills.length === 0) && (
+            {!resume?.tailoredSummary &&
+              (!resume?.skills || resume.skills.length === 0) && (
                 <div className="text-center py-12 text-gray-400">
                   <Eye className="w-12 h-12 mx-auto mb-3 opacity-30" />
-                  <p>No resume content available.</p>
+                  {!resume ? (
+                    <p>No resume attached</p>
+                  ) : (
+                    <p>No resume content available.</p>
+                  )}
                   <p className="text-sm">
-                    Generate a tailored resume first to see it here.
+                    {!resume
+                      ? "Attach or generate a tailored resume to see it here."
+                      : "Generate a tailored resume first to see it here."}
                   </p>
                   <Link
                     to="/tailor"

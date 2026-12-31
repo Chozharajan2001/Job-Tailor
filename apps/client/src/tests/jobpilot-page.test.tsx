@@ -1,4 +1,4 @@
-﻿import { describe, it, expect, vi } from "vitest";
+﻿import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 
 const spies = vi.hoisted(() => ({
@@ -6,6 +6,7 @@ const spies = vi.hoisted(() => ({
   send: vi.fn(),
   compose: vi.fn(),
   find: vi.fn(),
+  approvePending: false,
 }));
 
 vi.mock("../hooks/useGoogle", () => ({
@@ -32,9 +33,9 @@ vi.mock("../hooks/useGoogle", () => ({
 }));
 
 vi.mock("../hooks/useJobPilot", () => {
-  const mutation = (fn: (id: string) => void) => ({
+  const mutation = (fn: (id: string) => void, isPending = false) => ({
     mutate: fn,
-    isPending: false,
+    isPending,
   });
   return {
     useContacts: () => ({
@@ -66,6 +67,11 @@ vi.mock("../hooks/useJobPilot", () => {
               companyName: "Acme Corp",
               jobTitle: "Senior Frontend Engineer",
             },
+            {
+              _id: "j2",
+              companyName: "Globex",
+              jobTitle: "Product Designer",
+            },
           ],
         },
       },
@@ -94,7 +100,7 @@ vi.mock("../hooks/useJobPilot", () => {
       },
     }),
     useComposeOutreach: () => mutation(spies.compose),
-    useApproveOutreach: () => mutation(spies.approve),
+    useApproveOutreach: () => mutation(spies.approve, spies.approvePending),
     useSendOutreach: () => mutation(spies.send),
     usePollReplies: () => mutation(vi.fn()),
     useCreateFollowUp: () => mutation(vi.fn()),
@@ -111,6 +117,12 @@ vi.mock("../services/api", () => ({
 import JobPilotPage from "../pages/JobPilotPage";
 
 describe("JobPilotPage (#15)", () => {
+  beforeEach(() => {
+    spies.approvePending = false;
+    spies.find.mockReset();
+    spies.approve.mockReset();
+    spies.compose.mockReset();
+  });
   it("renders contacts, gmail-connected state and outreach actions", () => {
     render(<JobPilotPage />);
     expect(screen.getByText(/jobpilot/i)).toBeInTheDocument();
@@ -127,5 +139,55 @@ describe("JobPilotPage (#15)", () => {
   it("send is not offered before approval (draft state)", () => {
     render(<JobPilotPage />);
     expect(screen.queryByText(/^send$/i)).not.toBeInTheDocument();
+  });
+
+  it("clears referral matches when the job changes (AUD-22)", () => {
+    const match = {
+      contact: {
+        id: "c1",
+        firstName: "Priya",
+        lastName: "Sharma",
+        email: "priya@acme.com",
+        linkedinUrl: null,
+        company: "Acme Corp",
+        title: "Senior Frontend Engineer",
+        source: "linkedin-csv",
+        lastContactedAt: null,
+      },
+      score: 9,
+      reasons: ["Same company"],
+    };
+    spies.find.mockImplementationOnce(
+      (
+        _jobId: string,
+        opts: { onSuccess: (res: { data: unknown[] }) => void },
+      ) => {
+        opts.onSuccess({ data: [match] });
+      },
+    );
+    render(<JobPilotPage />);
+    fireEvent.change(screen.getByLabelText(/job for referral search/i), {
+      target: { value: "j1" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /find people/i }));
+    expect(
+      screen.getByRole("button", { name: /compose pitch/i }),
+    ).toBeInTheDocument();
+    // Changing job must not leave the old job's matches composable
+    // against the new job.
+    fireEvent.change(screen.getByLabelText(/job for referral search/i), {
+      target: { value: "j2" },
+    });
+    expect(
+      screen.queryByRole("button", { name: /compose pitch/i }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("disables Approve while its mutation is pending (AUD-22)", () => {
+    spies.approvePending = true;
+    render(<JobPilotPage />);
+    expect(
+      screen.getByRole("button", { name: /approve pitch/i }),
+    ).toBeDisabled();
   });
 });

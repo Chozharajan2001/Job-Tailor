@@ -38,11 +38,14 @@ describe("htmlToText / humanizeSlug", () => {
 });
 
 describe("greenhouse", () => {
-  it("detects via thank-you URL", () => {
+  it("detects via thank-you URL + confirmation heading (AUD-44)", () => {
     expect(
       greenhouseDetector.isApplicationSubmitted({
         url: "https://boards.greenhouse.io/acme/jobs/1/thank-you",
-        document: docWith("<p>whatever</p>", "Acme"),
+        document: docWith(
+          "<h1>Thanks for applying!</h1><p>whatever</p>",
+          "Acme",
+        ),
       }),
     ).toBe(true);
   });
@@ -101,11 +104,11 @@ describe("greenhouse", () => {
 });
 
 describe("lever", () => {
-  it("detects via thank-you URL", () => {
+  it("detects via thank-you URL + confirmation heading (AUD-44)", () => {
     expect(
       leverDetector.isApplicationSubmitted({
         url: "https://jobs.lever.co/acme/uuid/thank-you",
-        document: docWith("<p>done</p>"),
+        document: docWith("<h1>Thanks for your application</h1><p>done</p>"),
       }),
     ).toBe(true);
   });
@@ -136,11 +139,11 @@ describe("lever", () => {
 });
 
 describe("ashby", () => {
-  it("detects via applications/success URL", () => {
+  it("detects via applications/success URL + confirmation heading (AUD-44)", () => {
     expect(
       ashbyDetector.isApplicationSubmitted({
         url: "https://jobs.ashbyhq.com/acme/uuid/applications/success/abc",
-        document: docWith("<p>done</p>"),
+        document: docWith("<h1>Application submitted</h1><p>done</p>"),
       }),
     ).toBe(true);
   });
@@ -199,11 +202,14 @@ describe("ashby", () => {
 });
 
 describe("workday", () => {
-  it("detects via title", () => {
+  it("detects via corroborating title + generic confirmation heading (AUD-44)", () => {
     expect(
       workdayDetector.isApplicationSubmitted({
         url: "https://acme.wd1.myworkdayjobs.com/en-US/Ext/job/x/JR-1/apply",
-        document: docWith("<p>ok</p>", "Application Complete"),
+        document: docWith(
+          "<h1>Thank you!</h1><p>ok</p>",
+          "Application Complete",
+        ),
       }),
     ).toBe(true);
   });
