@@ -2,7 +2,7 @@
 
 > Last updated: 2026-12-30 (test baseline re-measured - see Verified; feature record below as of 2026-10-05. Tier 1.5 remediation: H1–H5 fixed and test-pinned, H6 cross-tab refresh lock + H7 registration gate + H8 SSRF pinned lookup shipped 2026-09-30, H9 retracted as a false finding; M2 static 5xx bodies and M3 admin-key hardening shipped 2026-10-05, M4 closed as won't-fix; Tier 1 complete — discovery shipped, #16 ghost-listing detection shipped, extension code-complete with 2 open sub-items, ATS engine v2 done)
 > Prioritized next-work roadmap lives in [docs/project/roadmap.md](./roadmap.md). This file records what is built.
-> Codebase audit 2026-12-31: report-first findings AUD-01..58 in [audit-2026-12-31.md](./audit-2026-12-31.md) (3 P1 / 25 P2 / 30 P3); Batches A–B (AUD-01–04, 06, 10, 13–16, 18–22, 29, 42, 44, 47–50) implemented 2026-12-31; Batches C–G sequenced there, pending.
+> Codebase audit 2026-12-31: report-first findings AUD-01..58 in [audit-2026-12-31.md](./audit-2026-12-31.md) (3 P1 / 25 P2 / 30 P3); Batches A–C (AUD-01–04, 06–10, 13–16, 18–22, 29, 32, 35–37, 41, 42, 44, 47–50) implemented 2026-12-31; Batches D–G sequenced there, pending.
 
 ## Tier 1 Feature 2 Code-Complete (2 Open Sub-Items): Chrome Extension Auto-Track
 

@@ -486,6 +486,35 @@ export async function getScoreCohorts(
   res.json({ success: true, data: { cohorts: rows } });
 }
 
+/**
+ * AUD-37: malformed ids are client errors, not server failures.
+ * `logInteraction` now propagates them (BSON/CastError) instead of
+ * swallowing; these handlers pre-check the user-supplied id and map
+ * propagated id errors to the same 400 INVALID_INPUT used for other
+ * bad input here. Every other failure stays the static 500 below.
+ */
+function isValidCanonicalJobId(value: unknown): boolean {
+  return typeof value === "string" && mongoose.Types.ObjectId.isValid(value);
+}
+
+function isInvalidIdError(err: unknown): boolean {
+  const name = (err as { name?: unknown } | null)?.name;
+  return name === "BSONError" || name === "CastError";
+}
+
+function invalidCanonicalJobIdBody(): {
+  success: false;
+  error: { code: string; message: string };
+} {
+  return {
+    success: false,
+    error: {
+      code: "INVALID_INPUT",
+      message: "canonicalJobId must be a valid id",
+    },
+  };
+}
+
 export async function trackSearchClick(
   req: Request,
   res: Response,
@@ -501,12 +530,19 @@ export async function trackSearchClick(
       });
     }
 
+    if (!isValidCanonicalJobId(canonicalJobId)) {
+      return res.status(400).json(invalidCanonicalJobIdBody());
+    }
+
     await AnalyticsService.logInteraction(userId, canonicalJobId, "click");
 
     return res.status(200).json({
       success: true,
     });
   } catch (err: any) {
+    if (isInvalidIdError(err)) {
+      return res.status(400).json(invalidCanonicalJobIdBody());
+    }
     console.error("❌ trackSearchClick error:", err);
     return res.status(500).json({
       success: false,
@@ -546,6 +582,10 @@ export async function submitFeedback(
       });
     }
 
+    if (!isValidCanonicalJobId(canonicalJobId)) {
+      return res.status(400).json(invalidCanonicalJobIdBody());
+    }
+
     await AnalyticsService.logInteraction(
       userId,
       canonicalJobId,
@@ -557,6 +597,9 @@ export async function submitFeedback(
       success: true,
     });
   } catch (err: any) {
+    if (isInvalidIdError(err)) {
+      return res.status(400).json(invalidCanonicalJobIdBody());
+    }
     console.error("❌ submitFeedback error:", err);
     return res.status(500).json({
       success: false,

@@ -162,4 +162,30 @@ const jobSchema = new Schema<IJob>(
 jobSchema.index({ userId: 1, status: 1 });
 jobSchema.index({ userId: 1, savedAt: -1 });
 
+// AUD-32 backstop for the extension find-then-create upsert
+// (services/job-upsert.service.ts). Job is per-user (userId is required;
+// see ADR-0001 two job universes: global CanonicalJob vs per-user Job),
+// and the upsert already treats (userId, jobLink) as the Job identity --
+// the same link legitimately repeats ACROSS users, never within one.
+// Manual POST /jobs creation does not dedupe, so this index also makes a
+// manual duplicate-link create fail with E11000 instead of silently
+// minting a second Job for the same posting. The partial filter admits
+// only non-empty string links (manual jobs may omit jobLink entirely);
+// $type/$gt are used because $nin/$ne are not supported in partial-index
+// expressions.
+// MIGRATION RISK: if production already holds duplicate (userId, jobLink)
+// rows (from the pre-fix race, or intentional manual duplicates), index
+// creation FAILS at deploy. Dedupe first (keep one survivor per
+// (userId, jobLink); repoint its Applications/Resumes) before shipping.
+jobSchema.index(
+  { userId: 1, jobLink: 1 },
+  {
+    unique: true,
+    name: "userId_jobLink_unique",
+    partialFilterExpression: {
+      $and: [{ jobLink: { $type: "string" } }, { jobLink: { $gt: "" } }],
+    },
+  },
+);
+
 export const Job = mongoose.model<IJob>("Job", jobSchema);

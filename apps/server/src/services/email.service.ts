@@ -1,5 +1,6 @@
 import { createTransport, type Transporter } from "nodemailer";
 import { config } from "../config/index.js";
+import { logger } from "../utils/logger.js";
 
 let transporter: Transporter | null = null;
 
@@ -57,23 +58,23 @@ export async function sendPasswordResetEmail(
   to: string,
   resetUrl: string,
   expiresAt: Date,
-): Promise<void> {
+): Promise<boolean> {
   const transport = getTransporter();
 
   if (!transport) {
     if (config.nodeEnv === "production") {
       // Never leak reset links into production logs; the API still returns a
       // generic success to prevent user enumeration.
-      console.error(
-        "❌ Email service: password reset email could not be sent — SMTP is not configured",
+      logger.error(
+        "Email service: password reset email could not be sent - SMTP is not configured",
       );
-      return;
+      return false;
     }
     // Dev fallback: log to console if no SMTP configured
     console.log("\n🔑 Password Reset Link (Email not configured):");
     console.log(`   ${resetUrl}`);
     console.log(`   Expires: ${expiresAt.toISOString()}\n`);
-    return;
+    return false;
   }
 
   const { from, fromName, frontendUrl } = config.email;
@@ -184,10 +185,13 @@ ${frontendUrl}
   try {
     const info = await transport.sendMail(mailOptions);
     console.log(`✅ Password reset email sent to ${to}: ${info.messageId}`);
+    return true;
   } catch (error) {
-    console.error(`❌ Failed to send password reset email to ${to}:`, error);
+    logger.error({ err: error, to }, "Failed to send password reset email");
     // Don't throw - we don't want to reveal whether the email exists
-    // The API will still return success to prevent user enumeration
+    // The API will still return success to prevent user enumeration.
+    // Internal callers see the failure via the boolean result + error log.
+    return false;
   }
 }
 
@@ -198,22 +202,22 @@ export async function sendVerificationEmail(
   to: string,
   verificationUrl: string,
   expiresAt: Date,
-): Promise<void> {
+): Promise<boolean> {
   const transport = getTransporter();
 
   if (!transport) {
     if (config.nodeEnv === "production") {
       // Never leak verification links into production logs
-      console.error(
-        "❌ Email service: verification email could not be sent — SMTP is not configured",
+      logger.error(
+        "Email service: verification email could not be sent - SMTP is not configured",
       );
-      return;
+      return false;
     }
     // Dev fallback: log to console if no SMTP configured
     console.log("\n🔑 Email Verification Link (Email not configured):");
     console.log(`   ${verificationUrl}`);
     console.log(`   Expires: ${expiresAt.toISOString()}\n`);
-    return;
+    return false;
   }
 
   const { from, fromName, frontendUrl } = config.email;
@@ -324,8 +328,10 @@ ${frontendUrl}
   try {
     const info = await transport.sendMail(mailOptions);
     console.log(`✅ Verification email sent to ${to}: ${info.messageId}`);
+    return true;
   } catch (error) {
-    console.error(`❌ Failed to send verification email to ${to}:`, error);
+    logger.error({ err: error, to }, "Failed to send verification email");
+    return false;
   }
 }
 

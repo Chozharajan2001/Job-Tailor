@@ -261,4 +261,38 @@ resumeSchema.index(
   { unique: true, partialFilterExpression: { jobId: { $exists: true } } },
 );
 
+// AUD-32: atomic guard for the profile-resume singleton. createProfileResume
+// (POST /resumes) is check-then-create (findOne, then create), so two
+// parallel calls could both miss the pre-check and persist two master
+// resumes. This partial unique index makes the database the arbiter; the
+// controller catches E11000 and re-reads the winner, mapping it to the
+// same 409 PROFILE_RESUME_EXISTS the pre-check returns.
+// Scope: the filter matches how the singleton is identified there
+// (findOne({ userId, isProfileResume: true }) for the structured master
+// created by POST /resumes). Those rows always carry the schema-default
+// sourceFormat "pdf-template", so the filter is
+// { isProfileResume: true, sourceFormat: { $in: ["pdf-template"] } }
+// ($ne is not supported in partial-index expressions). Legacy rows with
+// no sourceFormat sit outside this index. DOCX
+// masters (sourceFormat: "docx") are exempt by design: upload-docx and
+// Google import intentionally append versioned profile resumes (the
+// latest by createdAt wins in DOCX tailoring), so a blanket
+// { isProfileResume: true } guard would break master re-upload.
+// MIGRATION RISK: if production already holds duplicate pdf-template
+// profile resumes for a user (exactly the race this fixes), index
+// creation FAILS
+// at deploy time. Dedupe first (keep one per user, unset isProfileResume
+// on the rest and repoint any references) before shipping this index.
+resumeSchema.index(
+  { userId: 1 },
+  {
+    unique: true,
+    name: "userId_profile_resume_unique",
+    partialFilterExpression: {
+      isProfileResume: true,
+      sourceFormat: { $in: ["pdf-template"] },
+    },
+  },
+);
+
 export const Resume = mongoose.model<IResume>("Resume", resumeSchema);

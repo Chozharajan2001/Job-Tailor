@@ -359,13 +359,13 @@ export async function uploadResumePDF(
 
   try {
     const existingResumes = await Resume.countDocuments({ userId });
-    const nextVersion = existingResumes + 1;
+    let nextVersion = existingResumes + 1;
 
     // Clean original name for versionLabel
     const originalNameClean = req.file.originalname
       .replace(/\.[^/.]+$/, "")
       .replace(/[^a-zA-Z0-9_\-\s]/g, "");
-    const versionLabel = `${originalNameClean}_v${nextVersion}`;
+    let versionLabel = `${originalNameClean}_v${nextVersion}`;
 
     // Read the temp file buffer and upload to Cloudinary
     const buffer = fs.readFileSync(req.file.path);
@@ -380,30 +380,56 @@ export async function uploadResumePDF(
       }
     }
 
-    const resume = await Resume.create({
-      userId,
-      version: nextVersion,
-      versionLabel,
-      pdfUrl,
-      status: "draft",
-      skills: [],
-      experience: [],
-      projects: [],
-      sectionOrder: ["skills", "experience", "projects", "education"],
-      atsScore: {
-        overallScore: 0,
-        keywordMatchScore: 0,
-        semanticMatchScore: 0,
-        sectionCompletenessScore: 0,
-        formatScore: 0,
-        breakdown: {
-          matchedSkills: [],
-          missingSkills: [],
-          weakSkills: [],
-          actionItems: [],
-        },
-      },
-    });
+    // AUD-32: count+1 version allocation races a parallel upload. Retry
+    // the insert on E11000 with a recomputed version (never below the
+    // current max + 1), bounded at 4 attempts. The Cloudinary upload above
+    // already happened, so only the DB row is retried.
+    let resume: unknown = null;
+    for (let attempt = 1; attempt <= 4; attempt += 1) {
+      try {
+        resume = await Resume.create({
+          userId,
+          version: nextVersion,
+          versionLabel,
+          pdfUrl,
+          status: "draft",
+          skills: [],
+          experience: [],
+          projects: [],
+          sectionOrder: ["skills", "experience", "projects", "education"],
+          atsScore: {
+            overallScore: 0,
+            keywordMatchScore: 0,
+            semanticMatchScore: 0,
+            sectionCompletenessScore: 0,
+            formatScore: 0,
+            breakdown: {
+              matchedSkills: [],
+              missingSkills: [],
+              weakSkills: [],
+              actionItems: [],
+            },
+          },
+        });
+        break;
+      } catch (createErr) {
+        if ((createErr as { code?: number })?.code === 11000 && attempt < 4) {
+          const fresh = await Resume.findOne({ userId })
+            .sort({ version: -1 })
+            .select("version")
+            .lean()
+            .exec();
+          const count = await Resume.countDocuments({ userId });
+          nextVersion = Math.max(
+            count + 1,
+            (fresh?.version ?? nextVersion) + 1,
+          );
+          versionLabel = `${originalNameClean}_v${nextVersion}`;
+          continue;
+        }
+        throw createErr;
+      }
+    }
 
     res.status(201).json({
       success: true,
@@ -699,20 +725,49 @@ export async function createProfileResume(
       },
     };
 
-    const resume = await Resume.create({
-      userId,
-      version: 1,
-      versionLabel,
-      templateId: templateId ?? "classic",
-      tailoredSummary: tailoredSummary || "",
-      skills: validatedSkills,
-      experience: validatedExperience,
-      projects: validatedProjects,
-      sectionOrder: validatedSectionOrder,
-      atsScore: atsScore || defaultATSScore,
-      status: "draft",
-      isProfileResume: true,
-    });
+    // AUD-32: the check above races a parallel create. The partial unique
+    // singleton index (Resume.model: one pdf-template profile resume per user)
+    // is the arbiter -- on E11000 re-read the winner and return the same
+    // 409 PROFILE_RESUME_EXISTS the pre-check produces.
+    let resume;
+    try {
+      resume = await Resume.create({
+        userId,
+        version: 1,
+        versionLabel,
+        templateId: templateId ?? "classic",
+        tailoredSummary: tailoredSummary || "",
+        skills: validatedSkills,
+        experience: validatedExperience,
+        projects: validatedProjects,
+        sectionOrder: validatedSectionOrder,
+        atsScore: atsScore || defaultATSScore,
+        status: "draft",
+        isProfileResume: true,
+      });
+    } catch (createErr) {
+      if ((createErr as { code?: number })?.code === 11000) {
+        const winner = await Resume.findOne({
+          userId,
+          isProfileResume: true,
+        })
+          .lean()
+          .exec();
+        if (winner) {
+          res.status(409).json({
+            success: false,
+            error: {
+              code: "PROFILE_RESUME_EXISTS",
+              message:
+                "Profile resume already exists. Use PUT /resumes/profile to update it.",
+              existingResumeId: winner._id,
+            },
+          });
+          return;
+        }
+      }
+      throw createErr;
+    }
 
     res.status(201).json({ success: true, data: { resume } });
   } catch (error) {
@@ -874,41 +929,67 @@ export async function uploadResumeDocx(
     await upsertProfileFromParsed(userId, parsedData);
 
     const existingResumes = await Resume.countDocuments({ userId });
-    const nextVersion = existingResumes + 1;
+    let nextVersion = existingResumes + 1;
     const originalNameClean = req.file.originalname
       .replace(/\.[^/.]+$/, "")
       .replace(/[^a-zA-Z0-9_\-\s]/g, "");
-    const versionLabel = `${originalNameClean}_v${nextVersion}`;
+    let versionLabel = `${originalNameClean}_v${nextVersion}`;
 
     const docxUrl = await uploadToCloudinary(buffer, versionLabel, "docx");
     cleanup();
 
-    const resume = await Resume.create({
-      userId,
-      isProfileResume: true,
-      version: nextVersion,
-      versionLabel,
-      docxUrl,
-      sourceFormat: "docx",
-      status: "draft",
-      skills: [],
-      experience: [],
-      projects: [],
-      sectionOrder: ["skills", "experience", "projects", "education"],
-      atsScore: {
-        overallScore: 0,
-        keywordMatchScore: 0,
-        semanticMatchScore: 0,
-        sectionCompletenessScore: 0,
-        formatScore: 0,
-        breakdown: {
-          matchedSkills: [],
-          missingSkills: [],
-          weakSkills: [],
-          actionItems: [],
-        },
-      },
-    });
+    // AUD-32: retry the insert on E11000 (bounded at 4 attempts) with a
+    // recomputed version, mirroring the other upload/generate paths. The
+    // Cloudinary upload above already happened, so only the DB row is
+    // retried; a persistent collision rethrows into the outer catch.
+    let resume: unknown = null;
+    for (let attempt = 1; attempt <= 4; attempt += 1) {
+      try {
+        resume = await Resume.create({
+          userId,
+          isProfileResume: true,
+          version: nextVersion,
+          versionLabel,
+          docxUrl,
+          sourceFormat: "docx",
+          status: "draft",
+          skills: [],
+          experience: [],
+          projects: [],
+          sectionOrder: ["skills", "experience", "projects", "education"],
+          atsScore: {
+            overallScore: 0,
+            keywordMatchScore: 0,
+            semanticMatchScore: 0,
+            sectionCompletenessScore: 0,
+            formatScore: 0,
+            breakdown: {
+              matchedSkills: [],
+              missingSkills: [],
+              weakSkills: [],
+              actionItems: [],
+            },
+          },
+        });
+        break;
+      } catch (createErr) {
+        if ((createErr as { code?: number })?.code === 11000 && attempt < 4) {
+          const fresh = await Resume.findOne({ userId })
+            .sort({ version: -1 })
+            .select("version")
+            .lean()
+            .exec();
+          const count = await Resume.countDocuments({ userId });
+          nextVersion = Math.max(
+            count + 1,
+            (fresh?.version ?? nextVersion) + 1,
+          );
+          versionLabel = `${originalNameClean}_v${nextVersion}`;
+          continue;
+        }
+        throw createErr;
+      }
+    }
 
     res.status(201).json({
       success: true,
