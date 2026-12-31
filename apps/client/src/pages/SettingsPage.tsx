@@ -7,6 +7,7 @@ import EmailDigestPreferences from "../components/settings/EmailDigestPreference
 import GamificationPreferences from "../components/settings/GamificationPreferences";
 import GooglePreferences from "../components/settings/GooglePreferences";
 import AnswerVaultPreferences from "../components/settings/AnswerVaultPreferences";
+import { SkeletonBlock } from "../components/ui/Loading";
 
 interface ApiKeyRow {
   id: string;
@@ -145,7 +146,7 @@ export default function SettingsPage() {
       <div className="bg-white rounded-xl border p-5 shadow-sm space-y-3">
         <h2 className="font-semibold">Your keys</h2>
         {isLoading ? (
-          <div className="animate-pulse h-16 bg-gray-100 rounded-xl" />
+          <SkeletonBlock className="h-16" />
         ) : keys.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             No keys yet — issue one above to connect the extension.

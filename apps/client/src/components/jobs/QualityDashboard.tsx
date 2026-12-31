@@ -1,3 +1,4 @@
+import { InlineLoading } from "../ui/Loading";
 interface VerificationStates {
   verified?: number;
   unverified?: number;
@@ -78,9 +79,8 @@ export function QualityDashboard({
       </div>
 
       {!analyticsData ? (
-        <div className="py-12 bg-white border rounded-xl shadow-sm flex flex-col items-center justify-center space-y-2 text-muted-foreground text-sm">
-          <div className="animate-spin w-6 h-6 border-2 border-primary border-t-transparent rounded-full" />
-          <span>Loading analytics metrics...</span>
+        <div className="py-12 bg-white border rounded-xl shadow-sm flex items-center justify-center">
+          <InlineLoading label="Loading analytics metrics..." />
         </div>
       ) : (
         <>

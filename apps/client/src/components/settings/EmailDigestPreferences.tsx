@@ -1,3 +1,4 @@
+import { SkeletonBlock } from "../ui/Loading";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Mail } from "lucide-react";
@@ -60,7 +61,7 @@ export default function EmailDigestPreferences() {
         <Mail className="w-4 h-4" /> Email digest
       </h2>
       {isLoading ? (
-        <div className="animate-pulse h-16 bg-gray-100 rounded-xl" />
+        <SkeletonBlock className="h-16" />
       ) : (
         <>
           <label className="flex items-center gap-2 text-sm cursor-pointer">

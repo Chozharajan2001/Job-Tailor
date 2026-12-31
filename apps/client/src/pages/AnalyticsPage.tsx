@@ -1,3 +1,4 @@
+import { PageSkeleton } from "../components/ui/Loading";
 import {
   useAnalyticsOverview,
   useAnalyticsTimeSeries,
@@ -28,14 +29,10 @@ export default function AnalyticsPage() {
   if (isLoading) {
     return (
       <div className="p-8">
-        <div className="animate-pulse space-y-6">
-          <div className="h-8 bg-gray-200 rounded w-48" />
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-64 bg-gray-200 rounded-xl" />
-            ))}
-          </div>
-        </div>
+        <PageSkeleton
+          cardClassName="h-64"
+          gridClassName="grid grid-cols-1 lg:grid-cols-2 gap-6"
+        />
       </div>
     );
   }

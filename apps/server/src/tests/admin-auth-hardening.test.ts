@@ -140,13 +140,16 @@ describe("M3 admin key length policy", () => {
 describe("M3 admin route limiter", () => {
   let app: any;
 
+  // 120s: importing the full app graph under Vitest transform takes
+  // >60s on this machine (measured ~16s raw via tsx); the default
+  // hook timeout intermittently kills this suite (seen 2026-12-31).
   beforeAll(async () => {
     // requireAdminKey reads the value per request, so configuring it here is
     // enough — no need to re-import the app with a different environment.
     config.sourcePollAdminKey = GOOD;
     const mod = await import("../app.js");
     app = mod.default;
-  });
+  }, 120_000);
 
   afterAll(() => {
     config.sourcePollAdminKey = "";
