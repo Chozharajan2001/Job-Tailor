@@ -209,7 +209,7 @@ export async function exchangeCode(
         lastRefreshAt: new Date(),
       },
     },
-    { upsert: true, new: true, setDefaultsOnInsert: true },
+    { upsert: true, returnDocument: "after", setDefaultsOnInsert: true },
   ).exec();
 
   return getGoogleStatus(userId);

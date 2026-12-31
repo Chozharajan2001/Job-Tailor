@@ -125,7 +125,7 @@ export async function updateJob(req: Request, res: Response): Promise<void> {
   const job = await Job.findOneAndUpdate(
     { _id: req.params.id, userId },
     updates,
-    { new: true },
+    { returnDocument: "after" },
   )
     .lean<IJob>()
     .exec();
