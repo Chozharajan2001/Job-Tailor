@@ -1,4 +1,4 @@
-import { SavedSearch } from '../models/SavedSearch.model.js';
+import { SavedSearch } from "../models/SavedSearch.model.js";
 
 export class SavedSearchService {
   /**
@@ -11,14 +11,17 @@ export class SavedSearchService {
       query?: string;
       filters?: { location?: string; workType?: string; companyName?: string };
       alertSubscription?: { emailEnabled: boolean; inAppEnabled: boolean };
-    }
+    },
   ) {
     return await SavedSearch.create({
       userId,
       name: data.name,
       query: data.query,
       filters: data.filters || {},
-      alertSubscription: data.alertSubscription || { emailEnabled: false, inAppEnabled: true },
+      alertSubscription: data.alertSubscription || {
+        emailEnabled: false,
+        inAppEnabled: true,
+      },
     });
   }
 
@@ -26,7 +29,10 @@ export class SavedSearchService {
    * List all saved search configurations for a specific user.
    */
   static async listSavedSearches(userId: string) {
-    return await SavedSearch.find({ userId }).sort({ createdAt: -1 }).lean().exec();
+    return await SavedSearch.find({ userId })
+      .sort({ createdAt: -1 })
+      .lean()
+      .exec();
   }
 
   /**
@@ -40,12 +46,12 @@ export class SavedSearchService {
       query?: string;
       filters?: { location?: string; workType?: string; companyName?: string };
       alertSubscription?: { emailEnabled: boolean; inAppEnabled: boolean };
-    }
+    },
   ) {
     return await SavedSearch.findOneAndUpdate(
       { _id: id, userId },
       { $set: data },
-      { new: true }
+      { returnDocument: "after" },
     ).exec();
   }
 

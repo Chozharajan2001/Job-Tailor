@@ -282,7 +282,7 @@ export async function updateStatus(req: Request, res: Response): Promise<void> {
         previousStatus: existingApplication.status,
       },
     },
-    { new: true },
+    { returnDocument: "after" },
   )
     .lean()
     .exec();
@@ -353,7 +353,7 @@ export async function addNote(req: Request, res: Response): Promise<void> {
         },
       },
     },
-    { new: true },
+    { returnDocument: "after" },
   )
     .lean()
     .exec();
@@ -407,7 +407,7 @@ export async function addReminder(req: Request, res: Response): Promise<void> {
         },
       },
     },
-    { new: true },
+    { returnDocument: "after" },
   )
     .lean()
     .exec();
@@ -555,7 +555,7 @@ export async function recordOutcome(
         ? { $push: { timelineEvents: { $each: newEvents } } }
         : {}),
     },
-    { new: true },
+    { returnDocument: "after" },
   )
     .lean()
     .exec();

@@ -222,7 +222,10 @@ export async function generateResume(
  */
 export async function listResumes(req: Request, res: Response): Promise<void> {
   const userId = req.user!.userId;
-  const { jobId } = req.query;
+  // Express 5 query values can be string | ParsedQs | arrays;
+  // Mongoose 9 filter types reject non-strings (coerce to undefined).
+  const jobId =
+    typeof req.query.jobId === "string" ? req.query.jobId : undefined;
 
   const query: Record<string, unknown> = { userId };
   if (jobId) query.jobId = jobId;
@@ -264,7 +267,7 @@ export async function updateResume(req: Request, res: Response): Promise<void> {
   const resume = await Resume.findOneAndUpdate(
     { _id: req.params.id, userId },
     req.body,
-    { new: true },
+    { returnDocument: "after" },
   )
     .lean<IResume>()
     .exec();
@@ -441,7 +444,8 @@ export async function getReusableResume(
   res: Response,
 ): Promise<void> {
   const userId = req.user!.userId;
-  const { jobId } = req.query;
+  const jobId =
+    typeof req.query.jobId === "string" ? req.query.jobId : undefined;
 
   // If jobId provided, get latest resume for that job
   if (jobId) {
@@ -736,7 +740,7 @@ export async function updateProfileResume(
     const profileResume = await Resume.findOneAndUpdate(
       { userId, isProfileResume: true },
       req.body,
-      { new: true },
+      { returnDocument: "after" },
     )
       .lean<IResume>()
       .exec();

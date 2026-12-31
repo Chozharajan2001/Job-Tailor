@@ -28,7 +28,7 @@ export async function getOrCreateProfile(userId: string): Promise<IProfile> {
         links: {},
       },
     },
-    { new: true, upsert: true, runValidators: true },
+    { returnDocument: "after", upsert: true, runValidators: true },
   )
     .lean<IProfile>()
     .exec();
@@ -61,7 +61,7 @@ export async function updateProfile(
   const profile = await Profile.findOneAndUpdate(
     { userId },
     { ...updates },
-    { new: true, runValidators: true },
+    { returnDocument: "after", runValidators: true },
   )
     .lean<IProfile>()
     .exec();
@@ -86,7 +86,7 @@ export async function addSkill(
   const profile = await Profile.findOneAndUpdate(
     { userId },
     { $push: { skills: skillData } },
-    { new: true, runValidators: true },
+    { returnDocument: "after", runValidators: true },
   )
     .lean<IProfile>()
     .exec();
@@ -110,7 +110,7 @@ export async function updateSkill(
   const result = await Profile.findOneAndUpdate(
     { userId, "skills._id": skillId },
     { $set: setObj },
-    { new: true },
+    { returnDocument: "after" },
   )
     .lean<IProfile>()
     .exec();
@@ -125,7 +125,7 @@ export async function deleteSkill(
   const profile = await Profile.findOneAndUpdate(
     { userId },
     { $pull: { skills: { _id: skillId } } },
-    { new: true },
+    { returnDocument: "after" },
   )
     .lean<IProfile>()
     .exec();
@@ -145,7 +145,7 @@ export async function addExperience(
   const profile = await Profile.findOneAndUpdate(
     { userId },
     { $push: { experience: expData } },
-    { new: true, runValidators: true },
+    { returnDocument: "after", runValidators: true },
   )
     .lean<IProfile>()
     .exec();
@@ -169,7 +169,7 @@ export async function updateExperience(
   const result = await Profile.findOneAndUpdate(
     { userId, "experience._id": expId },
     { $set: setObj },
-    { new: true, runValidators: true },
+    { returnDocument: "after", runValidators: true },
   )
     .lean<IProfile>()
     .exec();
@@ -184,7 +184,7 @@ export async function deleteExperience(
   const profile = await Profile.findOneAndUpdate(
     { userId },
     { $pull: { experience: { _id: expId } } },
-    { new: true },
+    { returnDocument: "after" },
   )
     .lean<IProfile>()
     .exec();
@@ -204,7 +204,7 @@ export async function addProject(
   const profile = await Profile.findOneAndUpdate(
     { userId },
     { $push: { projects: projectData } },
-    { new: true, runValidators: true },
+    { returnDocument: "after", runValidators: true },
   )
     .lean<IProfile>()
     .exec();
@@ -228,7 +228,7 @@ export async function updateProject(
   const result = await Profile.findOneAndUpdate(
     { userId, "projects._id": projectId },
     { $set: setObj },
-    { new: true, runValidators: true },
+    { returnDocument: "after", runValidators: true },
   )
     .lean<IProfile>()
     .exec();
@@ -243,7 +243,7 @@ export async function deleteProject(
   const profile = await Profile.findOneAndUpdate(
     { userId },
     { $pull: { projects: { _id: projectId } } },
-    { new: true },
+    { returnDocument: "after" },
   )
     .lean<IProfile>()
     .exec();
@@ -273,7 +273,7 @@ export async function upsertProfileFromParsed(
       certifications: parsedData.certifications || [],
       links: parsedData.links || {},
     },
-    { new: true, upsert: true, runValidators: true },
+    { returnDocument: "after", upsert: true, runValidators: true },
   )
     .lean<IProfile>()
     .exec();
@@ -337,7 +337,7 @@ export async function addEducation(
   const profile = await Profile.findOneAndUpdate(
     { userId },
     { $push: { education: eduData } },
-    { new: true, runValidators: true },
+    { returnDocument: "after", runValidators: true },
   )
     .lean<IProfile>()
     .exec();
@@ -361,7 +361,7 @@ export async function updateEducation(
   const result = await Profile.findOneAndUpdate(
     { userId, "education._id": eduId },
     { $set: setObj },
-    { new: true, runValidators: true },
+    { returnDocument: "after", runValidators: true },
   )
     .lean<IProfile>()
     .exec();
@@ -376,7 +376,7 @@ export async function deleteEducation(
   const profile = await Profile.findOneAndUpdate(
     { userId },
     { $pull: { education: { _id: eduId } } },
-    { new: true },
+    { returnDocument: "after" },
   )
     .lean<IProfile>()
     .exec();
@@ -396,7 +396,7 @@ export async function addCertification(
   const profile = await Profile.findOneAndUpdate(
     { userId },
     { $push: { certifications: certData } },
-    { new: true, runValidators: true },
+    { returnDocument: "after", runValidators: true },
   )
     .lean<IProfile>()
     .exec();
@@ -420,7 +420,7 @@ export async function updateCertification(
   const result = await Profile.findOneAndUpdate(
     { userId, "certifications._id": certId },
     { $set: setObj },
-    { new: true, runValidators: true },
+    { returnDocument: "after", runValidators: true },
   )
     .lean<IProfile>()
     .exec();
@@ -435,7 +435,7 @@ export async function deleteCertification(
   const profile = await Profile.findOneAndUpdate(
     { userId },
     { $pull: { certifications: { _id: certId } } },
-    { new: true },
+    { returnDocument: "after" },
   )
     .lean<IProfile>()
     .exec();

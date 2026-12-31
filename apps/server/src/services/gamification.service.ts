@@ -291,7 +291,7 @@ export async function getOrCreateProfile(
         dailyGoals: { tailored: 1, applied: 1 },
       },
     },
-    { upsert: true, new: true },
+    { upsert: true, returnDocument: "after" },
   ).exec();
   return profile as IGamificationProfile;
 }

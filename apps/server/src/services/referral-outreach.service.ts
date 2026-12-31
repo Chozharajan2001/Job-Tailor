@@ -411,7 +411,9 @@ export async function getOutreachDetail(
   return {
     outreach,
     thread: {
-      messages: (thread?.messages ?? []) as Array<Record<string, unknown>>,
+      messages: (thread?.messages ?? []) as unknown as Array<
+        Record<string, unknown>
+      >,
     },
   };
 }

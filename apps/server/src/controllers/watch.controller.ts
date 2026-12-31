@@ -1,5 +1,5 @@
-import { Request, Response } from 'express';
-import { Watch } from '../models/Watch.model.js';
+import { Request, Response } from "express";
+import { Watch } from "../models/Watch.model.js";
 
 /**
  * POST /api/v1/search/watches — Create a new company/title watch.
@@ -14,7 +14,10 @@ export async function createWatch(req: Request, res: Response): Promise<void> {
     if (existing) {
       res.status(400).json({
         success: false,
-        error: { code: 'WATCH_EXISTS', message: 'You are already watching this keyword.' },
+        error: {
+          code: "WATCH_EXISTS",
+          message: "You are already watching this keyword.",
+        },
       });
       return;
     }
@@ -31,10 +34,13 @@ export async function createWatch(req: Request, res: Response): Promise<void> {
       data: { watch },
     });
   } catch (error) {
-    console.error('Create watch error:', error);
+    console.error("Create watch error:", error);
     res.status(500).json({
       success: false,
-      error: { code: 'WATCH_CREATE_FAILED', message: 'Failed to create watch keyword.' },
+      error: {
+        code: "WATCH_CREATE_FAILED",
+        message: "Failed to create watch keyword.",
+      },
     });
   }
 }
@@ -53,10 +59,13 @@ export async function listWatches(req: Request, res: Response): Promise<void> {
       data: { watches },
     });
   } catch (error) {
-    console.error('List watches error:', error);
+    console.error("List watches error:", error);
     res.status(500).json({
       success: false,
-      error: { code: 'WATCHES_FETCH_FAILED', message: 'Failed to retrieve watched keywords.' },
+      error: {
+        code: "WATCHES_FETCH_FAILED",
+        message: "Failed to retrieve watched keywords.",
+      },
     });
   }
 }
@@ -73,13 +82,16 @@ export async function toggleWatch(req: Request, res: Response): Promise<void> {
     const watch = await Watch.findOneAndUpdate(
       { _id: watchId, userId },
       { $set: { isEnabled } },
-      { new: true }
+      { returnDocument: "after" },
     ).exec();
 
     if (!watch) {
       res.status(404).json({
         success: false,
-        error: { code: 'WATCH_NOT_FOUND', message: 'Watch not found or access denied.' },
+        error: {
+          code: "WATCH_NOT_FOUND",
+          message: "Watch not found or access denied.",
+        },
       });
       return;
     }
@@ -89,10 +101,13 @@ export async function toggleWatch(req: Request, res: Response): Promise<void> {
       data: { watch },
     });
   } catch (error) {
-    console.error('Toggle watch error:', error);
+    console.error("Toggle watch error:", error);
     res.status(500).json({
       success: false,
-      error: { code: 'WATCH_UPDATE_FAILED', message: 'Failed to update watch status.' },
+      error: {
+        code: "WATCH_UPDATE_FAILED",
+        message: "Failed to update watch status.",
+      },
     });
   }
 }
@@ -105,12 +120,18 @@ export async function deleteWatch(req: Request, res: Response): Promise<void> {
   const watchId = req.params.id;
 
   try {
-    const result = await Watch.findOneAndDelete({ _id: watchId, userId }).exec();
+    const result = await Watch.findOneAndDelete({
+      _id: watchId,
+      userId,
+    }).exec();
 
     if (!result) {
       res.status(404).json({
         success: false,
-        error: { code: 'WATCH_NOT_FOUND', message: 'Watch not found or access denied.' },
+        error: {
+          code: "WATCH_NOT_FOUND",
+          message: "Watch not found or access denied.",
+        },
       });
       return;
     }
@@ -118,13 +139,16 @@ export async function deleteWatch(req: Request, res: Response): Promise<void> {
     res.json({
       success: true,
       data: { success: true },
-      message: 'Watch deleted successfully.',
+      message: "Watch deleted successfully.",
     });
   } catch (error) {
-    console.error('Delete watch error:', error);
+    console.error("Delete watch error:", error);
     res.status(500).json({
       success: false,
-      error: { code: 'WATCH_DELETE_FAILED', message: 'Failed to delete watched keyword.' },
+      error: {
+        code: "WATCH_DELETE_FAILED",
+        message: "Failed to delete watched keyword.",
+      },
     });
   }
 }
