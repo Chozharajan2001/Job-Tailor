@@ -111,20 +111,50 @@ async function ensureThread(userId: string, outreachId: string): Promise<void> {
   ).exec();
 }
 
+type OutreachMessageInput = {
+  direction: "in" | "out";
+  body: string;
+  gmailMessageId?: string;
+  classification?: "positive" | "negative" | "question";
+};
+
 async function appendMessage(
   userId: string,
   outreachId: string,
-  message: {
-    direction: "in" | "out";
-    body: string;
-    gmailMessageId?: string;
-    classification?: "positive" | "negative" | "question";
-  },
+  message: OutreachMessageInput,
 ): Promise<void> {
   await ensureThread(userId, outreachId);
   await OutreachThread.updateOne(
     { outreachId, userId },
     { $push: { messages: { ...message, createdAt: new Date() } } },
+  ).exec();
+}
+
+/**
+ * AUD-53: append many messages in ONE $push/$each instead of one
+ * ensureThread + updateOne per message. This is safe where a plain
+ * Promise.all of appendMessage calls would not be: ensureThread runs
+ * exactly once (no per-message thread-creation upserts racing each
+ * other), the $each array order is the append order (MongoDB appends
+ * $each elements in the given order in a single atomic update), and
+ * each element still gets its own createdAt assigned in array order.
+ */
+async function appendMessages(
+  userId: string,
+  outreachId: string,
+  messages: OutreachMessageInput[],
+): Promise<void> {
+  if (messages.length === 0) return;
+  await ensureThread(userId, outreachId);
+  await OutreachThread.updateOne(
+    { outreachId, userId },
+    {
+      $push: {
+        messages: {
+          $each: messages.map((m) => ({ ...m, createdAt: new Date() })),
+        },
+      },
+    },
   ).exec();
 }
 
@@ -291,15 +321,19 @@ export async function pollOutreachReplies(
       )
     : { classification: "question" as const, answerBody: undefined };
 
-  for (const message of fresh) {
-    await appendMessage(userId, String(outreach._id), {
-      direction: "in",
+  // AUD-53: one batched $push/$each for all fresh messages (order and
+  // the latest-only classification preserved; see appendMessages).
+  await appendMessages(
+    userId,
+    String(outreach._id),
+    fresh.map((message) => ({
+      direction: "in" as const,
       body: message.body,
       gmailMessageId: message.gmailMessageId,
       classification:
         message === latest ? classified.classification : undefined,
-    });
-  }
+    })),
+  );
 
   outreach.status =
     classified.classification === "positive"

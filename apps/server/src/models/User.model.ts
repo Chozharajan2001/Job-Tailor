@@ -164,5 +164,16 @@ const userSchema = new Schema<IUser>(
 // Sparse indexes for single-query lookups of hashed verification/reset tokens
 userSchema.index({ emailVerificationToken: 1 }, { sparse: true });
 userSchema.index({ resetPasswordToken: 1 }, { sparse: true });
+// AUD-38: digest run query ({ "emailDigest.enabled": true,
+// "emailDigest.frequency": { $in: [...] } } in email-digest.service).
+// Partial so only opted-in users are indexed. Plain non-unique
+// index: safe to build on a live collection.
+userSchema.index(
+  { "emailDigest.enabled": 1, "emailDigest.frequency": 1 },
+  {
+    name: "emailDigest_enabled_frequency",
+    partialFilterExpression: { "emailDigest.enabled": true },
+  },
+);
 
 export const User = mongoose.model<IUser>("User", userSchema);

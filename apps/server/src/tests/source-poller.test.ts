@@ -219,6 +219,24 @@ describe("source-poller", () => {
     expect(second.duplicates).toBe(1);
   });
 
+  it("counts a repeated posting within the same poll as created + duplicate (AUD-25b)", async () => {
+    const posting = {
+      id: 1,
+      title: "Eng",
+      absolute_url: "https://gh/acme/within-poll-dup",
+      location: { name: "Remote" },
+      content: "<p>same body twice</p>",
+    };
+    mockGreenhouseList([posting, { ...posting }]);
+
+    const result = await pollSource(testSourceId);
+    expect(result.fetched).toBe(2);
+    expect(result.created).toBe(1);
+    expect(result.duplicates).toBe(1);
+    const count = await CanonicalJob.countDocuments({});
+    expect(count).toBe(1);
+  });
+
   it("boosts trust and resets errorCount on success", async () => {
     mockGreenhouseList([]);
     // Seed an errorCount to verify it resets.

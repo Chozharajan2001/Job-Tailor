@@ -27,6 +27,10 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const DAILY_INTERVAL_MS = 20 * 60 * 60 * 1000;
 const WEEKLY_INTERVAL_MS = 6.5 * DAY_MS;
 const UNSUBSCRIBE_TTL_MS = 30 * DAY_MS;
+/** Users processed per batch in runEmailDigest (AUD-24). Per-user work is
+ * independent (feed read + own mail send + own document save) and the SMTP
+ * transporter is pooled (maxConnections 5), so small batches are safe. */
+const DIGEST_CONCURRENCY = 5;
 
 export interface DigestJobLike {
   _id: unknown;
@@ -209,13 +213,24 @@ export async function runEmailDigest(
     "emailDigest.frequency": { $in: [...frequencyFilter] },
   }).exec();
 
-  for (const user of users) {
-    summary.considered += 1;
+  // Bounded batches (AUD-24): with the feed now capped per user, the
+  // remaining sequential cost is per-user latency. Each user is fully
+  // independent -- own feed read, own send, own document save; no shared
+  // mutable state (outcomes are returned and aggregated by the caller).
+  const processUser = async (
+    user: (typeof users)[number],
+  ): Promise<EmailDigestRunSummary> => {
+    const outcome: EmailDigestRunSummary = {
+      considered: 1,
+      sent: 0,
+      skipped: 0,
+      jobsSent: 0,
+    };
     try {
       const prefs = user.emailDigest as IEmailDigestPreferences | undefined;
       if (!isDigestDue(prefs, now)) {
-        summary.skipped += 1;
-        continue;
+        outcome.skipped += 1;
+        return outcome;
       }
       const limit =
         prefs?.frequency === "daily" ? DIGEST_DAILY_LIMIT : DIGEST_WEEKLY_LIMIT;
@@ -229,8 +244,8 @@ export async function runEmailDigest(
       );
       const candidates = filterDigestCandidates(feed.feed, sentIds, limit);
       if (candidates.length === 0) {
-        summary.skipped += 1;
-        continue;
+        outcome.skipped += 1;
+        return outcome;
       }
       const html = buildEmailDigestHTML(
         candidates,
@@ -240,8 +255,8 @@ export async function runEmailDigest(
       const subject = `Your JobTailor digest: ${candidates.length} new match${candidates.length === 1 ? "" : "es"}`;
       const delivered = await sendEmailDigestHtml(user.email, subject, html);
       if (!delivered) {
-        summary.skipped += 1;
-        continue;
+        outcome.skipped += 1;
+        return outcome;
       }
       user.digestHistory = [
         ...(user.digestHistory || []),
@@ -252,11 +267,23 @@ export async function runEmailDigest(
         lastSent: now,
       };
       await user.save();
-      summary.sent += 1;
-      summary.jobsSent += candidates.length;
+      outcome.sent += 1;
+      outcome.jobsSent += candidates.length;
     } catch (err) {
-      summary.skipped += 1;
+      outcome.skipped += 1;
       console.error("EmailDigest: failed for user", user._id.toString(), err);
+    }
+    return outcome;
+  };
+
+  for (let i = 0; i < users.length; i += DIGEST_CONCURRENCY) {
+    const batch = users.slice(i, i + DIGEST_CONCURRENCY);
+    const outcomes = await Promise.all(batch.map((user) => processUser(user)));
+    for (const outcome of outcomes) {
+      summary.considered += outcome.considered;
+      summary.sent += outcome.sent;
+      summary.skipped += outcome.skipped;
+      summary.jobsSent += outcome.jobsSent;
     }
   }
   return summary;

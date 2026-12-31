@@ -162,12 +162,38 @@ export async function createApplication(
 /**
  * GET /api/v1/applications — List all applications (for Kanban board data).
  */
+// AUD-38: bounded list window. The tracker kanban renders every
+// application, so the default stays high enough to preserve today's
+// results for realistic histories (500 most recently updated), with
+// explicit limit/skip honoured up to a hard cap of 1000. Response
+// shape is unchanged.
+const APPLICATIONS_DEFAULT_LIMIT = 500;
+const APPLICATIONS_MAX_LIMIT = 1000;
+
+function parseListLimit(raw: unknown): number {
+  const n = Number(raw);
+  return Number.isInteger(n) && n > 0
+    ? Math.min(n, APPLICATIONS_MAX_LIMIT)
+    : APPLICATIONS_DEFAULT_LIMIT;
+}
+
+function parseListSkip(raw: unknown): number {
+  const n = Number(raw);
+  return Number.isInteger(n) && n > 0 ? n : 0;
+}
+
 export async function listApplications(
   req: Request,
   res: Response,
 ): Promise<void> {
   const userId = req.user!.userId;
   const status = req.query.status as string;
+  const limit = parseListLimit(
+    (req.query as Record<string, unknown> | undefined)?.limit,
+  );
+  const skip = parseListSkip(
+    (req.query as Record<string, unknown> | undefined)?.skip,
+  );
 
   const query: Record<string, unknown> = { userId };
   if (status) query.status = status;
@@ -177,6 +203,8 @@ export async function listApplications(
     .populate("jobId", "companyName jobTitle location workType")
     .populate("resumeId", "versionLabel atsScore")
     .sort({ updatedAt: -1 })
+    .skip(skip)
+    .limit(limit)
     .lean<IApplication[]>()
     .exec();
 

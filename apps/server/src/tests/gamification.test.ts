@@ -275,6 +275,28 @@ describe("gamification service (#22)", () => {
     expect(summary.streak).toBe(2);
   });
 
+  it("streak counts distinct days once even with duplicate same-day awards (AUD-53)", async () => {
+    const userId = await makeUser("streak-distinct");
+    const seeds: Array<[string, Date]> = [
+      ["resume:ds-today-a:tailored", daysAgo(0)],
+      ["resume:ds-today-b:tailored", daysAgo(0)],
+      ["resume:ds-yesterday:tailored", daysAgo(1)],
+      ["resume:ds-gap-3d:tailored", daysAgo(3)],
+    ];
+    for (const [eventKey, at] of seeds) {
+      await seedLedgerEntry({
+        userId,
+        eventKey,
+        eventType: "resume_tailored",
+        points: 10,
+        at,
+      });
+    }
+    const summary = await getSummary(userId);
+    // today (x2 counts once) + yesterday, then a gap at 2 days ago
+    expect(summary.streak).toBe(2);
+  });
+
   it("season rollover archives once and is idempotent on re-run", async () => {
     const userId = await makeUser("rollover");
     const past = new Date(

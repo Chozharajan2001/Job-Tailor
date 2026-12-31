@@ -217,12 +217,29 @@ async function streakForUser(
   userId: Types.ObjectId | string,
   now: Date,
 ): Promise<number> {
-  const entries = await PointsLedger.find({ userId })
-    .select("createdAt")
-    .lean()
-    .exec();
+  // AUD-53/AUD-38: aggregate DISTINCT UTC award days in Mongo instead
+  // of loading the user's full ledger into memory on every award.
+  // $dateToString with timezone UTC yields exactly the dayKeyFor()
+  // strings (ISO date portion, UTC), and computeStreakDays applies
+  // the unchanged today/yesterday-anchored consecutive-day rules to
+  // that distinct-day set, so the streak value is identical.
+  // (Aggregation pipelines do not cast string ids, hence ObjectId.)
+  const rows = await PointsLedger.aggregate<{ _id: string }>([
+    { $match: { userId: new mongoose.Types.ObjectId(String(userId)) } },
+    {
+      $group: {
+        _id: {
+          $dateToString: {
+            format: "%Y-%m-%d",
+            date: "$createdAt",
+            timezone: "UTC",
+          },
+        },
+      },
+    },
+  ]).exec();
   return computeStreakDays(
-    entries.map((e) => dayKeyFor(new Date(e.createdAt))),
+    rows.map((r) => r._id),
     now,
   );
 }
@@ -241,14 +258,19 @@ async function badgeMetrics(
   seasonId: string,
   now: Date,
 ): Promise<BadgeMetrics> {
-  const totals = await seasonTotals(userId, seasonId);
+  // AUD-53: season totals and the distinct-days streak are
+  // independent reads - run them concurrently.
+  const [totals, streak] = await Promise.all([
+    seasonTotals(userId, seasonId),
+    streakForUser(userId, now),
+  ]);
   return {
     tailored: totals.counts.resume_tailored,
     applied: totals.counts.application_applied,
     interview: totals.counts.outcome_interview,
     offer: totals.counts.outcome_offer,
     seasonPoints: totals.points,
-    streak: await streakForUser(userId, now),
+    streak,
   };
 }
 
@@ -263,17 +285,31 @@ export async function evaluateBadges(
 ): Promise<string[]> {
   const seasonId = seasonIdFor(now);
   const metrics = await badgeMetrics(userId, seasonId, now);
-  const earnedNow: string[] = [];
-  for (const rule of BADGE_RULES) {
-    if (metrics[rule.metric] >= rule.target) {
-      const res = await EarnedBadge.updateOne(
-        { userId, badgeId: rule.id, seasonId },
-        { $setOnInsert: { userId, badgeId: rule.id, seasonId, earnedAt: now } },
-        { upsert: true },
-      ).exec();
-      if (res.upsertedCount > 0) earnedNow.push(rule.id);
-    }
-  }
+  // AUD-53: one bulkWrite replaces an awaited updateOne per rule.
+  // $setOnInsert + the (userId, badgeId, seasonId) unique index keep
+  // this idempotent exactly as the sequential version was.
+  const qualifying = BADGE_RULES.filter(
+    (rule) => metrics[rule.metric] >= rule.target,
+  );
+  if (qualifying.length === 0) return [];
+  const res = await EarnedBadge.bulkWrite(
+    qualifying.map((rule) => ({
+      updateOne: {
+        filter: { userId, badgeId: rule.id, seasonId },
+        update: {
+          $setOnInsert: { userId, badgeId: rule.id, seasonId, earnedAt: now },
+        },
+        upsert: true,
+      },
+    })),
+  );
+  // bulkWrite reports upserts keyed by originating operation index;
+  // an index present there was newly inserted by this call (the same
+  // signal the old per-rule upsertedCount check used), and iterating
+  // `qualifying` preserves BADGE_RULES order in the result.
+  const earnedNow = qualifying
+    .filter((_, idx) => res.upsertedIds[idx] !== undefined)
+    .map((rule) => rule.id);
   return earnedNow;
 }
 

@@ -119,6 +119,12 @@ const applicationSchema = new Schema<IApplication>(
 // Compound indexes for efficient queries
 applicationSchema.index({ userId: 1, status: 1 });
 applicationSchema.index({ userId: 1, jobId: 1 }, { unique: true });
+// AUD-38: tracker list query ({userId} sorted by updatedAt desc).
+// Plain non-unique index: safe to build on a live collection.
+applicationSchema.index(
+  { userId: 1, updatedAt: -1 },
+  { name: "userId_updatedAt" },
+);
 
 export const Application = mongoose.model<IApplication>(
   "Application",

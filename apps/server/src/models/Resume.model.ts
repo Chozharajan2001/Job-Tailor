@@ -253,6 +253,10 @@ const resumeSchema = new Schema<IResume>(
 // Indexes for querying resumes
 resumeSchema.index({ userId: 1, jobId: 1 }); // For job-specific resumes
 resumeSchema.index({ userId: 1, isProfileResume: 1 }); // For profile-based resumes
+// AUD-38: per-user resume lists sorted newest-first (analytics
+// resume-performance, recent-resumes). Plain non-unique index: safe
+// to build on a live collection.
+resumeSchema.index({ userId: 1, createdAt: -1 }, { name: "userId_createdAt" });
 // Atomic guard for the M9 resume-version race: two parallel generates must
 // never share a version number. Partial so profile resumes (no jobId) are
 // unaffected — only job-specific versions collide here.

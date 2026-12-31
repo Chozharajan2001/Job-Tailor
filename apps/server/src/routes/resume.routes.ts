@@ -32,8 +32,18 @@ const router = Router();
 router.use(authenticate);
 
 // ─── Validation Schemas ────────────────────────────────────────
+// AUD-38: generous bounds on resume content, shared by the create,
+// update and projected-score schemas below. Sizes are far above any
+// legitimate resume (a 10-year career rarely exceeds ~50 skills,
+// ~10 roles, ~20 projects and a few KB of prose per field; the upload
+// ceiling elsewhere is 10MB) while rejecting multi-MB prompt/storage
+// abuse. yearsOfExperience caps mirror profile.routes.ts.
+const SHORT_TEXT_MAX = 200;
+const LONG_TEXT_MAX = 10_000;
+const ID_MAX = 100;
+
 const generateSchema = z.object({
-  jobId: z.string().min(1, "jobId is required"),
+  jobId: z.string().min(1, "jobId is required").max(ID_MAX),
   templateId: z
     .enum(["classic", "modern", "minimal", "professional", "compact"])
     .optional(),
@@ -49,60 +59,61 @@ const generateSchema = z.object({
 
 const idParamSchema = z.object({ id: z.string() });
 const listQuery = z.object({
-  jobId: z.string().optional(),
+  jobId: z.string().max(ID_MAX).optional(),
 });
 
 const quickATSSchema = z.object({
-  jobId: z.string().min(1, "jobId is required"),
+  jobId: z.string().min(1, "jobId is required").max(ID_MAX),
 });
 
 // ─── Shared resume content schemas ─────────────────────────────
 const skillSchema = z.object({
-  name: z.string(),
-  category: z.string(),
-  yearsOfExperience: z.number(),
+  name: z.string().max(SHORT_TEXT_MAX),
+  category: z.string().max(SHORT_TEXT_MAX),
+  yearsOfExperience: z.number().min(0).max(50),
   proficiency: z.enum(["beginner", "intermediate", "advanced", "expert"]),
   isHighlighted: z.boolean().default(false),
 });
 
 const experienceSchema = z.object({
-  company: z.string(),
-  role: z.string(),
-  startDate: z.string(),
-  endDate: z.string().nullable().optional(),
-  location: z.string().optional(),
+  company: z.string().max(SHORT_TEXT_MAX),
+  role: z.string().max(SHORT_TEXT_MAX),
+  startDate: z.string().max(100),
+  endDate: z.string().max(100).nullable().optional(),
+  location: z.string().max(SHORT_TEXT_MAX).optional(),
   isCurrentRole: z.boolean().default(false),
-  description: z.string().optional(),
+  description: z.string().max(LONG_TEXT_MAX).optional(),
   bullets: z
     .array(
       z.object({
-        id: z.string(),
-        text: z.string(),
-        tags: z.array(z.string()).optional(),
+        id: z.string().max(ID_MAX),
+        text: z.string().max(2_000),
+        tags: z.array(z.string().max(100)).max(50).optional(),
         usedInResumes: z.number().optional(),
       }),
     )
+    .max(100)
     .optional(),
 });
 
 const projectSchema = z.object({
-  name: z.string(),
-  description: z.string(),
-  techStack: z.array(z.string()).optional(),
-  tags: z.array(z.string()).optional(),
-  link: z.string().optional(),
-  github: z.string().optional(),
-  startDate: z.string().optional(),
-  endDate: z.string().optional(),
-  highlights: z.array(z.string()).optional(),
+  name: z.string().max(SHORT_TEXT_MAX),
+  description: z.string().max(LONG_TEXT_MAX),
+  techStack: z.array(z.string().max(SHORT_TEXT_MAX)).max(100).optional(),
+  tags: z.array(z.string().max(100)).max(100).optional(),
+  link: z.string().max(2_000).optional(),
+  github: z.string().max(2_000).optional(),
+  startDate: z.string().max(100).optional(),
+  endDate: z.string().max(100).optional(),
+  highlights: z.array(z.string().max(2_000)).max(100).optional(),
 });
 
 const projectedScoreSchema = z.object({
-  jobId: z.string().min(1, "jobId is required"),
-  tailoredSummary: z.string().optional(),
-  skills: z.array(skillSchema).optional(),
-  experience: z.array(experienceSchema).optional(),
-  projects: z.array(projectSchema).optional(),
+  jobId: z.string().min(1, "jobId is required").max(ID_MAX),
+  tailoredSummary: z.string().max(LONG_TEXT_MAX).optional(),
+  skills: z.array(skillSchema).max(200).optional(),
+  experience: z.array(experienceSchema).max(100).optional(),
+  projects: z.array(projectSchema).max(100).optional(),
 });
 
 // Preview scoring calls the semantic phase; bound it like feedback writes.
@@ -127,49 +138,58 @@ const atsScoreSchema = z.object({
   sectionCompletenessScore: z.number(),
   formatScore: z.number(),
   breakdown: z.object({
-    matchedSkills: z.array(z.any()),
-    missingSkills: z.array(z.any()),
-    weakSkills: z.array(z.any()),
-    actionItems: z.array(z.string()),
+    matchedSkills: z.array(z.any()).max(500),
+    missingSkills: z.array(z.any()).max(500),
+    weakSkills: z.array(z.any()).max(500),
+    actionItems: z.array(z.string().max(2_000)).max(500),
   }),
   parsability: z
     .object({
       verified: z.boolean(),
       checkedAt: z.string().optional(),
-      sectionsFound: z.array(z.string()).optional(),
-      sectionsMissing: z.array(z.string()).optional(),
+      sectionsFound: z
+        .array(z.string().max(SHORT_TEXT_MAX))
+        .max(100)
+        .optional(),
+      sectionsMissing: z
+        .array(z.string().max(SHORT_TEXT_MAX))
+        .max(100)
+        .optional(),
       skillsFound: z.number().optional(),
       skillsTotal: z.number().optional(),
-      issues: z.array(z.string()).optional(),
+      issues: z.array(z.string().max(1_000)).max(100).optional(),
     })
     .optional(),
 });
 
 const createProfileResumeSchema = z.object({
-  versionLabel: z.string().min(1, "versionLabel is required"),
+  versionLabel: z
+    .string()
+    .min(1, "versionLabel is required")
+    .max(SHORT_TEXT_MAX),
   templateId: z
     .enum(["classic", "modern", "minimal", "professional", "compact"])
     .optional(),
-  tailoredSummary: z.string().optional(),
-  skills: z.array(skillSchema).optional(),
-  experience: z.array(experienceSchema).optional(),
-  projects: z.array(projectSchema).optional(),
-  sectionOrder: z.array(z.string()).optional(),
+  tailoredSummary: z.string().max(LONG_TEXT_MAX).optional(),
+  skills: z.array(skillSchema).max(200).optional(),
+  experience: z.array(experienceSchema).max(100).optional(),
+  projects: z.array(projectSchema).max(100).optional(),
+  sectionOrder: z.array(z.string().max(100)).max(50).optional(),
   atsScore: atsScoreSchema.optional(),
 });
 
 // Strict allowlist for resume updates — blocks mass assignment of
 // ownership/control fields (userId, jobId, version, isProfileResume, pdfUrl, status)
 const resumeUpdateFieldsSchema = z.object({
-  versionLabel: z.string().min(1).optional(),
+  versionLabel: z.string().min(1).max(SHORT_TEXT_MAX).optional(),
   templateId: z
     .enum(["classic", "modern", "minimal", "professional", "compact"])
     .optional(),
-  tailoredSummary: z.string().optional(),
-  skills: z.array(skillSchema).optional(),
-  experience: z.array(experienceSchema).optional(),
-  projects: z.array(projectSchema).optional(),
-  sectionOrder: z.array(z.string()).optional(),
+  tailoredSummary: z.string().max(LONG_TEXT_MAX).optional(),
+  skills: z.array(skillSchema).max(200).optional(),
+  experience: z.array(experienceSchema).max(100).optional(),
+  projects: z.array(projectSchema).max(100).optional(),
+  sectionOrder: z.array(z.string().max(100)).max(50).optional(),
   atsScore: atsScoreSchema.optional(),
 });
 

@@ -90,6 +90,11 @@ const coverLetterUpdateSchema = z.object({
 });
 
 const listQuery = z.object({
+  // AUD-38 (Batch E): explicit paging over HTTP (default 500/cap 1000
+  // enforced in the controller); without these the validateQuery strip
+  // dropped limit/skip before the handler could honour them.
+  limit: z.coerce.number().int().min(1).max(1000).optional(),
+  skip: z.coerce.number().int().min(0).optional(),
   status: z
     .enum([
       "saved",

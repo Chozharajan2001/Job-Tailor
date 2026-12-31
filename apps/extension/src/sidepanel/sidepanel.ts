@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Copilot side panel (#14): capture, fill, attach, advance (never
  * submit), learn-from-edits, and the background-tab queue. Every
  * string from a page is rendered via textContent (never innerHTML).
@@ -23,6 +23,13 @@ interface FillReport {
     label: string;
     descriptor?: unknown;
   }>;
+}
+
+interface AnswerEntry {
+  index: number;
+  answer: string;
+  label: string;
+  descriptor?: unknown;
 }
 
 const root = document.getElementById("root");
@@ -273,37 +280,44 @@ async function render(): Promise<void> {
         setStatus("Fill failed on this page.", "err");
         return;
       }
-      const answers: Array<{
-        index: number;
-        answer: string;
-        label: string;
-        descriptor?: unknown;
-      }> = [];
+      // AUD-53: answer open questions in parallel instead of one
+      // server round-trip at a time. The questions are independent
+      // and each entry carries its own index/descriptor, so
+      // completion order does not matter; Promise.all preserves
+      // the openQuestions order in the result array regardless.
+      // The answer_used audit event still fires once per answered
+      // question, as that answer resolves.
       const answerJobId = await capturedJobIdForActiveTab();
-      for (const q of fill.openQuestions ?? []) {
-        const answerRes = await toBackground({
-          type: "COPILOT_ANSWER",
-          question: q.label,
-          jobId: answerJobId,
-        });
-        const data = answerRes.data as
-          | { answer?: string; source?: string }
-          | undefined;
-        if (answerRes.ok && data?.answer) {
-          answers.push({
-            index: q.index,
-            answer: data.answer,
-            label: q.label,
-            descriptor: q.descriptor,
-          });
-          await toBackground({
-            type: "COPILOT_AUDIT",
-            event: "answer_used",
-            jobId: answerJobId,
-            details: { label: q.label, source: data.source ?? "unknown" },
-          });
-        }
-      }
+      const answerEntries = await Promise.all(
+        (fill.openQuestions ?? []).map(
+          async (q): Promise<AnswerEntry | null> => {
+            const answerRes = await toBackground({
+              type: "COPILOT_ANSWER",
+              question: q.label,
+              jobId: answerJobId,
+            });
+            const data = answerRes.data as
+              | { answer?: string; source?: string }
+              | undefined;
+            if (!answerRes.ok || !data?.answer) return null;
+            await toBackground({
+              type: "COPILOT_AUDIT",
+              event: "answer_used",
+              jobId: answerJobId,
+              details: { label: q.label, source: data.source ?? "unknown" },
+            });
+            return {
+              index: q.index,
+              answer: data.answer,
+              label: q.label,
+              descriptor: q.descriptor,
+            };
+          },
+        ),
+      );
+      const answers: AnswerEntry[] = answerEntries.filter(
+        (entry): entry is AnswerEntry => entry !== null,
+      );
       if (answers.length > 0) {
         await toTab({ type: "COPILOT_ANSWER_AND_FILL", answers });
       }

@@ -127,6 +127,13 @@ const canonicalJobSchema = new Schema<ICanonicalJobDocument>(
 canonicalJobSchema.index({ companyName: 1, jobTitle: 1, location: 1 });
 canonicalJobSchema.index({ firstSeenAt: -1 });
 canonicalJobSchema.index({ isActive: 1, ghostEvaluatedAt: 1 });
+// AUD-38: feed filter + sort (active, verification state, newest
+// lastSeenAt first). Plain non-unique index: safe to build on a live
+// collection (background build, no document rewrites or constraints).
+canonicalJobSchema.index(
+  { isActive: 1, verificationState: 1, lastSeenAt: -1 },
+  { name: "active_verification_lastSeen" },
+);
 
 // Create text index for scoring text searches
 canonicalJobSchema.index(

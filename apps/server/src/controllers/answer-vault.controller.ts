@@ -48,7 +48,12 @@ export async function listAnswersHandler(
   req: Request,
   res: Response,
 ): Promise<void> {
-  const entries = await listAnswers(req.user!.userId);
+  const limit = Number(req.query.limit);
+  const skip = Number(req.query.skip);
+  const entries = await listAnswers(req.user!.userId, {
+    limit: Number.isFinite(limit) && limit > 0 ? limit : undefined,
+    skip: Number.isFinite(skip) && skip > 0 ? skip : undefined,
+  });
   res.json({ success: true, data: entries.map(entryToClient) });
 }
 
@@ -57,7 +62,15 @@ export async function exportAnswers(
   req: Request,
   res: Response,
 ): Promise<void> {
-  const entries = await listAnswers(req.user!.userId);
+  // AUD-38 (Batch E): export must exceed the list bound — page through
+  // in max-size windows until a short page ends the vault.
+  const PAGE = 1000;
+  const entries = [];
+  for (let skip = 0; ; skip += PAGE) {
+    const page = await listAnswers(req.user!.userId, { limit: PAGE, skip });
+    entries.push(...page);
+    if (page.length < PAGE) break;
+  }
   res.json({ success: true, data: entries.map(entryToClient) });
 }
 

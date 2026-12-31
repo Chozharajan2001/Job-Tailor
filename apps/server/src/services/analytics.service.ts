@@ -129,21 +129,27 @@ export class AnalyticsService {
    */
   static async getAnalyticsDashboard(): Promise<any> {
     try {
-      // 1. Total search query count
-      const totalQueries = await SearchQueryLog.countDocuments({});
-
-      // 2. Top search queries
-      const topQueries = await SearchQueryLog.aggregate([
-        { $match: { query: { $ne: "" } } },
-        { $group: { _id: "$query", count: { $sum: 1 } } },
-        { $sort: { count: -1 } },
-        { $limit: 10 },
-      ]);
-
-      // 3. Verification state breakdown
-      const rawStates = await CanonicalJob.aggregate([
-        { $group: { _id: "$verificationState", count: { $sum: 1 } } },
-      ]);
+      // AUD-53: total/top queries, verification breakdown, the source
+      // list, and the click/import counts are all independent reads
+      // (only the per-source aggregations below depend on `sources`),
+      // so they fan out in one Promise.all instead of six sequential
+      // awaits. No write ordering is involved, so results are identical.
+      const [totalQueries, topQueries, rawStates, sources, clicks, imports] =
+        await Promise.all([
+          SearchQueryLog.countDocuments({}),
+          SearchQueryLog.aggregate([
+            { $match: { query: { $ne: "" } } },
+            { $group: { _id: "$query", count: { $sum: 1 } } },
+            { $sort: { count: -1 } },
+            { $limit: 10 },
+          ]),
+          CanonicalJob.aggregate([
+            { $group: { _id: "$verificationState", count: { $sum: 1 } } },
+          ]),
+          SourceRegistry.find({}).exec(),
+          JobInteractionLog.countDocuments({ interactionType: "click" }),
+          JobInteractionLog.countDocuments({ interactionType: "import" }),
+        ]);
 
       const verificationStates = {
         unverified: 0,
@@ -162,7 +168,6 @@ export class AnalyticsService {
       // 4. Source metrics and health details. Two grouped aggregations
       // for ALL sources (#21: per-source queries were 2N round-trips,
       // untenable at 200+ sources).
-      const sources = await SourceRegistry.find({}).exec();
       const sourceIds = sources.map((s) => s._id);
       const [stateAgg, ghostAgg] = await Promise.all([
         CanonicalJob.aggregate([
@@ -221,13 +226,8 @@ export class AnalyticsService {
         },
       }));
 
-      // 5. Click-Through Rate (CTR) approximation
-      const clicks = await JobInteractionLog.countDocuments({
-        interactionType: "click",
-      });
-      const imports = await JobInteractionLog.countDocuments({
-        interactionType: "import",
-      });
+      // 5. Click-Through Rate (CTR) approximation (clicks/imports were
+      // counted in the Promise.all above - AUD-53)
       const ctr =
         totalQueries > 0 ? parseFloat((clicks / totalQueries).toFixed(4)) : 0;
       const importRate =
