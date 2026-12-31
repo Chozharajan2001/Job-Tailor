@@ -18,23 +18,21 @@ import { NvidiaNimAdapter } from "../nvidia-nim-adapter.js";
  */
 const mockCreate = vi.fn();
 vi.mock("openai", () => {
+  // Vitest 5: mock implementations used with `new` must be real
+  // constructors (arrow-function impls are no longer constructable).
   return {
-    default: vi.fn().mockImplementation(() => {
-      return {
-        chat: { completions: { create: mockCreate } },
-      };
-    }),
+    default: class FakeOpenAI {
+      chat = { completions: { create: mockCreate } };
+    },
   };
 });
 
 const mockGenerateContent = vi.fn();
 vi.mock("@google/genai", () => {
   return {
-    GoogleGenAI: vi.fn().mockImplementation(() => {
-      return {
-        models: { generateContent: mockGenerateContent },
-      };
-    }),
+    GoogleGenAI: class FakeGoogleGenAI {
+      models = { generateContent: mockGenerateContent };
+    },
   };
 });
 
